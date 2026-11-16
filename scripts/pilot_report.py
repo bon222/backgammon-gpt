@@ -60,7 +60,8 @@ def measure_dataset(path):
          "first_player_wins": 0, "tokens_used": {n: set() for n in SCHEMES},
          "point_abs_counts": Counter(), "bar_max": 0, "pipdiff": [], "positions": {},
          "split_positions": {"train": set(), "val": set(), "test": set()},
-         "split_positions_late": {"train": set(), "val": set(), "test": set()}}
+         "split_positions_late": {"train": set(), "val": set(), "test": set()},
+         "order_turns": 0, "order_desc": 0}
     for g in load_games(path):
         turns = g["turns"]
         m["turns"].append(len(turns))
@@ -85,6 +86,10 @@ def measure_dataset(path):
                 "pass": not t["hops"],
                 "partial_play": 0 < len(t["hops"]) < (4 if dbl else 2),
             }
+            if len(t["hops"]) >= 2:  # hop order convention: sorted by from-point, high first?
+                m["order_turns"] += 1
+                froms = [h[0] for h in t["hops"]]
+                m["order_desc"] += froms == sorted(froms, reverse=True)
             for k, v in ev.items():
                 if v:
                     m["events_turns"][k] += 1
@@ -311,6 +316,17 @@ def write_report(results, bench, dup, path):
         n = len(m["turns"])
         w(f"| {r} | {100 * m['winners']['x'] / n:.1f}% | {100 * m['winners']['o'] / n:.1f}% | "
           f"{m['winners'][None]} | {100 * m['first_player_wins'] / n:.1f}% |")
+    w("")
+    w("## Order of hops inside a turn")
+    w("")
+    w("Hops are stored in the order they were played. Random/heuristic plays use OpenSpiel's smallest "
+      "action id among equivalent ones; gnubg plays use gnubg's own order. If the regimes differ here, "
+      "the model has to learn a different *ordering convention* per regime.")
+    w("")
+    w("| regime | turns with 2+ hops | hops written highest from-point first |")
+    w("|---|---|---|")
+    for r, m in results.items():
+        w(f"| {r} | {m['order_turns']:,} | {100 * m['order_desc'] / m['order_turns']:.1f}% |")
     w("")
     if dup:
         w("## OpenSpiel duplicate action ids")

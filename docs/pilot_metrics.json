@@ -139,11 +139,11 @@
     "pass": 23387
    },
    "events_games": {
+    "hit": 4997,
+    "partial_play": 4665,
     "bar_entry": 4997,
     "double": 5000,
-    "partial_play": 4665,
     "bear_off": 5000,
-    "hit": 4997,
     "pass": 4715
    },
    "n_turns_total": 490154,
@@ -171,6 +171,8 @@
     "15": 18
    },
    "bar_max": 6,
+   "order_turns": 449430,
+   "order_desc": 339302,
    "disk_bytes": 9312386,
    "distinct_boards": 455980
   },
@@ -313,12 +315,12 @@
     "pass": 17784
    },
    "events_games": {
+    "hit": 4771,
+    "partial_play": 4201,
     "bar_entry": 4771,
     "double": 5000,
-    "partial_play": 4201,
-    "bear_off": 5000,
     "pass": 4205,
-    "hit": 4771
+    "bear_off": 5000
    },
    "n_turns_total": 255553,
    "winners": {
@@ -345,6 +347,8 @@
     "15": 6
    },
    "bar_max": 4,
+   "order_turns": 229128,
+   "order_desc": 201384,
    "disk_bytes": 4113383,
    "distinct_boards": 218755
   },
@@ -487,9 +491,9 @@
     "partial_play": 10258
    },
    "events_games": {
-    "bar_entry": 4811,
-    "hit": 4811,
     "double": 5000,
+    "hit": 4811,
+    "bar_entry": 4811,
     "bear_off": 5000,
     "pass": 4014,
     "partial_play": 3842
@@ -518,6 +522,8 @@
     "14": 102
    },
    "bar_max": 6,
+   "order_turns": 237837,
+   "order_desc": 216478,
    "disk_bytes": 4617504,
    "distinct_boards": 233254
   }
@@ -525,33 +531,33 @@
  "benchmark": {
   "random": {
    "games": 200,
-   "seconds": 1.4883573055267334,
-   "games_per_second": 134.37633507581668,
-   "ms_per_turn": 0.07495001034982039
+   "seconds": 1.5198369026184082,
+   "games_per_second": 131.59306742416612,
+   "ms_per_turn": 0.0765352453730692
   },
   "heuristic": {
    "games": 200,
-   "seconds": 0.9665889739990234,
-   "games_per_second": 206.91318169350654,
-   "ms_per_turn": 0.09475433526115316
+   "seconds": 0.9771609306335449,
+   "games_per_second": 204.67457685841927,
+   "ms_per_turn": 0.09579069999348544
   },
   "gnubg 0-ply": {
    "games": 200,
-   "seconds": 1.098170280456543,
-   "games_per_second": 182.1211187001472,
-   "ms_per_turn": 0.09517031635813701
+   "seconds": 1.084089994430542,
+   "games_per_second": 184.48652881909248,
+   "ms_per_turn": 0.09395008184682746
   },
   "gnubg 1-ply": {
    "games": 40,
-   "seconds": 1.4339537620544434,
-   "games_per_second": 27.8949022335919,
-   "ms_per_turn": 0.6614177869254813
+   "seconds": 1.3790099620819092,
+   "games_per_second": 29.00631692291148,
+   "ms_per_turn": 0.6360747057573382
   },
   "gnubg 2-ply": {
    "games": 10,
-   "seconds": 4.879441738128662,
-   "games_per_second": 2.049414776665649,
-   "ms_per_turn": 9.120451846969463
+   "seconds": 4.960328817367554,
+   "games_per_second": 2.0159953842146696,
+   "ms_per_turn": 9.271642649285146
   }
  },
  "duplicate_actions": {

@@ -16,11 +16,11 @@ gnubg settings: 0-ply, cubeless, Jacoby off (gammons count, as in money play). E
 
 | player | games timed | games/s | ms per turn | est. hours for 25k games on 1 core | on 8 cores |
 |---|---|---|---|---|---|
-| random | 200 | 134.4 | 0.07 | 0.05 | 0.01 |
-| heuristic | 200 | 206.9 | 0.09 | 0.03 | 0.00 |
-| gnubg 0-ply | 200 | 182.1 | 0.10 | 0.04 | 0.00 |
-| gnubg 1-ply | 40 | 27.9 | 0.66 | 0.25 | 0.03 |
-| gnubg 2-ply | 10 | 2.0 | 9.12 | 3.39 | 0.42 |
+| random | 200 | 131.6 | 0.08 | 0.05 | 0.01 |
+| heuristic | 200 | 204.7 | 0.10 | 0.03 | 0.00 |
+| gnubg 0-ply | 200 | 184.5 | 0.09 | 0.04 | 0.00 |
+| gnubg 1-ply | 40 | 29.0 | 0.64 | 0.24 | 0.03 |
+| gnubg 2-ply | 10 | 2.0 | 9.27 | 3.44 | 0.43 |
 
 ## Game length
 
@@ -152,6 +152,16 @@ Game-level splitting guarantees no *game* is in two splits, but identical *posit
 | random | 50.7% | 49.3% | 0 | 52.2% |
 | heuristic | 51.2% | 48.8% | 0 | 50.2% |
 | gnubg | 50.1% | 49.9% | 0 | 51.8% |
+
+## Order of hops inside a turn
+
+Hops are stored in the order they were played. Random/heuristic plays use OpenSpiel's smallest action id among equivalent ones; gnubg plays use gnubg's own order. If the regimes differ here, the model has to learn a different *ordering convention* per regime.
+
+| regime | turns with 2+ hops | hops written highest from-point first |
+|---|---|---|
+| random | 449,430 | 75.5% |
+| heuristic | 229,128 | 87.9% |
+| gnubg | 237,837 | 91.0% |
 
 ## OpenSpiel duplicate action ids
 

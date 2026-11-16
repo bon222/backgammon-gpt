@@ -1,0 +1,90 @@
+# PROGRESS: weeks 1–2 foundation
+
+Session: 2026-11-16, an AI agent (Claude Code) working from `Agent Brief - Foundation (Weeks 1-2).md`. All work is in this local git repo. **No remote was created and nothing was pushed.**
+
+**Test status:** `uv run pytest` → **91 passed** (3.4 s), including the gnubg tests (gnubg is installed on this machine).
+
+## Done
+
+| # | Scope item | Status | Where |
+|---|---|---|---|
+| 1 | Environment: uv + Python 3.12, exact pins, torch MPS confirmed | ✅ `MPS available: True` | `pyproject.toml`, `uv.lock`, `.python-version` |
+| 2 | OpenSpiel exploration, with runnable examples | ✅ | `docs/openspiel_notes.md`, `examples/01–04` |
+| 3 | GNU Backgammon (time-boxed ~2 h) | ✅ **working** (built from official source, under 15 min); heuristic fallback also implemented | `docs/engine.md`, `scripts/build_gnubg.sh`, `bgpt/gnubg_*.py`, `bgpt/players.py` |
+| 4 | Transcript generator: exact board after every turn, manifests, game-level splits | ✅ | `bgpt/generate.py`, `bgpt/splits.py`, `manifests/` |
+| 5 | 2–3 candidate tokenisations with encode/decode | ✅ 3 schemes: `hop`, `split`, `split_abs` | `bgpt/tokenizers.py` |
+| 6 | Round-trip and OpenSpiel replay tests, incl. edge cases | ✅ doubles, hits, bar entry, bear-off, forced pass, one-die plays, partial doubles, plus negative tests | `tests/` |
+| 7 | 5,000-game pilot per regime, measured by script | ✅ random, heuristic and gnubg (0-ply) | `docs/pilot_report.md` (by `scripts/pilot_report.py`) |
+| 8 | Decision memo | ✅ 7 decisions + smaller ones; **nothing frozen** | `docs/decisions_needed.md` |
+| 9 | Data-loader stub `(input_ids, loss_mask)` | ✅ dice + result masked; configurable | `bgpt/dataloader.py` |
+| – | Hand-off docs | ✅ | `README.md`, `docs/WALKTHROUGH.md` (5 exercises), this file |
+
+## Key findings (details in the docs)
+
+- **OpenSpiel follows the standard movement rules.** An independent rules implementation agreed on **all 98,953 turns** of 1,000 random games, including 16,165 doubles (`docs/rules_check_output.txt`).
+- **Quirks the code handles:**
+  - a double is **two decision nodes** for the same player;
+  - action ids have **duplicates** (23.6 ids vs 13.0 distinct plays per decision in random play);
+  - the opening roll's **parity** decides who starts;
+  - the borne-off count is not exposed;
+  - there is a **500-turn cap**, never hit in the pilot (longest game 416 turns).
+- **gnubg works** from Python: 0.05 ms/move at 0-ply after a single-threaded rebuild (the threaded build had a ~12 ms polling floor). It needed 0 fallbacks over 5,000 games and beats the heuristic 88.2% ± 2.0. The heuristic beats random 98.0% ± 0.9.
+- **Context length:**
+  - random-legal games are ~1.8× longer than engine games;
+  - `hop` tokens per game: random mean 611, p95 1,064, max 2,610; gnubg mean 342, max 961;
+  - a 1,536 context fits 99.3% of random games and 100% of engine games.
+- **Data volume:** 25k games per regime is only **5–21%** of the 100–160M-token rule of thumb. Generation is cheap (5k games in 6–16 s on 8 workers), so the real limit is training compute, which can only be measured once the model exists.
+- **Possible confound:** the hop *order* convention differs between regimes (highest-from-point-first in 75.5% of random turns vs 91.0% for gnubg). See decision 8.2.
+
+## Not done / limitations (deliberate, or left for Aaron)
+
+- **Out of scope (Aaron's work):** GPT model, training loop, probes, controls, training runs, report and slides. Only the loader was checked, by building arrays.
+- **Full datasets** (25k+ per regime) were not generated: that is week 3, and the size is decision 6.
+- **Canonical hop ordering** is not implemented, because it is a tokenisation decision (8.2).
+- **gnubg signature:** the source tarball's GPG signature was not verified (no `gpg` here). Its SHA-256 is pinned in `scripts/build_gnubg.sh` instead.
+- **PyPI `gnubg` wheel:** not installed (unvetted third-party binary). It is documented as an option in `docs/engine.md` §5.
+- **Doubles rule:** the rules check uses positions from random play. It is strong evidence, not a proof, that OpenSpiel's per-half doubles rule never differs from the standard rule.
+
+## Blockers
+
+None.
+
+## Suggested next steps (week 3 onward)
+
+1. Read `docs/WALKTHROUGH.md` and do its 5 exercises (exercise 4 builds your probe-label extractor).
+2. Make the decisions in `docs/decisions_needed.md` and log them with dates in `Overview.md` → "Decisions log". Settle tokenisation, context length, hop order and dataset size **before** generating the full datasets.
+3. Write the GPT yourself (nanoGPT-style). Feed it `bgpt.dataloader.load_split`, and measure tokens/second on MPS at your chosen context length. That number sets the token budget (decision 6).
+4. Generate the full datasets. Use a new seed if the pilots' seed-0 games should stay separate. For example:
+
+   ```bash
+   uv run python -m bgpt.generate --regime random --games 200000 --seed 1
+   ```
+
+   ```bash
+   uv run python -m bgpt.generate --regime gnubg --games 300000 --seed 1
+   ```
+
+5. Week-3 milestone from the proposal: the random-weight and embedding-only controls.
+
+## Every system change made in this session
+
+| change | where | how to undo |
+|---|---|---|
+| Homebrew: installed `glib` 2.90.1 and `pkgconf` 3.0.10 (on request) and `json-c` 0.19 (as a dependency), 12:18 | `/opt/homebrew` | `brew uninstall glib pkgconf json-c` (check nothing else needs them first) |
+| Built GNU Backgammon 1.08.003 from the official source (build tree) | `~/.local/opt/gnubg-src/` (54 MB) | `rm -rf ~/.local/opt/gnubg-src` |
+| Installed GNU Backgammon (headless, single-threaded, embedded Python 3.12) | `~/.local/opt/gnubg/` (20 MB) | `rm -rf ~/.local/opt/gnubg` |
+| gnubg created its preferences folder on first run (empty `backup/`) | `~/.gnubg/` | `rm -rf ~/.gnubg` |
+| Downloaded the gnubg source tarball + `.sig`; logs of the first failed in-repo builds | `third_party/gnubg/src/` (git-ignored) | delete the folder |
+| Project virtual environment (uv) | `.venv/` (git-ignored) | delete; recreate with `uv sync` |
+| Repo-local git identity (`user.name`, `user.email`), because no global git identity is set | `.git/config` only | `git config --local --unset user.name` / `user.email` |
+
+Why gnubg lives outside the repo: libtool cannot build in a path containing spaces, and this project's path has several (`docs/engine.md` §1). Nothing else was installed or changed. Already present and used without changes: Homebrew `readline` 8.3.3, `uv`, `~/.local/bin/python3.12` (3.12.13) and Xcode clang.
+
+## Environment notes
+
+- The machine reports **Apple M5 Pro**, macOS 26.6.2 (arm64). The proposal and brief say M2; nothing here depends on the chip.
+- System `python3` is 3.9.6; everything uses the uv venv's 3.12.13.
+
+## Commit log
+
+`git log --oneline` lists every step: skeleton → tokenisers/replay/tests → pilot/scripts → docs.
