@@ -1,0 +1,13 @@
+# Generated datasets (regenerate with the commands in README.md).
+# Manifests are copied to manifests/ and small samples to samples/, which ARE committed.
+data/
+
+# Downloaded third-party sources (gnubg tarball); see docs/engine.md.
+third_party/
+
+# Python / tooling
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.DS_Store

@@ -1,0 +1,23 @@
+[project]
+name = "backgammon-gpt"
+version = "0.1.0"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "numpy==2.5.5",
+    "open-spiel==2.0.2",
+    "pytest==9.2.0",
+    "torch==2.15.0",
+]
+
+# Install the `bgpt/` folder as an editable package so scripts, examples and
+# tests can all `import bgpt`.
+[build-system]
+requires = ["uv_build>=0.11,<0.12"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = "bgpt"
+module-root = ""
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
