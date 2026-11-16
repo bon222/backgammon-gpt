@@ -44,6 +44,7 @@ bash scripts/build_gnubg.sh
 | Generate the heuristic-engine pilot | `uv run python -m bgpt.generate --regime heuristic --games 5000 --seed 0` | `data/heuristic_s0_n5000/` |
 | Generate the gnubg pilot | `uv run python -m bgpt.generate --regime gnubg --games 5000 --seed 0` | `data/gnubg_s0_n5000/` |
 | Run all tests | `uv run pytest` | stdout |
+| Replay every pilot game from its tokens (all schemes) | `uv run python scripts/replay_all.py` | stdout (saved copy: `docs/replay_check_output.txt`) |
 | Pilot measurements | `uv run python scripts/pilot_report.py` | `docs/pilot_report.md`, `docs/pilot_metrics.json` |
 | Engine strength | `uv run python scripts/engine_match.py` | `docs/engine_strength.md` |
 | Committed samples | `uv run python scripts/make_samples.py` | `samples/` |

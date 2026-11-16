@@ -28,6 +28,7 @@ Session: 2026-11-16, an AI agent (Claude Code) working from `Agent Brief - Found
   - the opening roll's **parity** decides who starts;
   - the borne-off count is not exposed;
   - there is a **500-turn cap**, never hit in the pilot (longest game 416 turns).
+- **Tokens rebuild every board.** All 15,000 pilot games (1,022,632 turns) were replayed from their tokens under all 3 schemes. Every board and winner matches the saved one (`scripts/replay_all.py`, `docs/replay_check_output.txt`).
 - **gnubg works** from Python: 0.05 ms/move at 0-ply after a single-threaded rebuild (the threaded build had a ~12 ms polling floor). It needed 0 fallbacks over 5,000 games and beats the heuristic 88.2% ± 2.0. The heuristic beats random 98.0% ± 0.9.
 - **Context length:**
   - random-legal games are ~1.8× longer than engine games;

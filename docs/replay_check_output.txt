@@ -1,0 +1,15 @@
+gnubg_s0_n5000: 5000 games, 276925 turns
+  scheme hop      : every board and winner identical in 5000/5000 games
+  scheme split    : every board and winner identical in 5000/5000 games
+  scheme split_abs: every board and winner identical in 5000/5000 games
+  replay's action == original action at 313805/313805 decision nodes
+heuristic_s0_n5000: 5000 games, 255553 turns
+  scheme hop      : every board and winner identical in 5000/5000 games
+  scheme split    : every board and winner identical in 5000/5000 games
+  scheme split_abs: every board and winner identical in 5000/5000 games
+  replay's action == original action at 291366/291366 decision nodes
+random_s0_n5000: 5000 games, 490154 turns
+  scheme hop      : every board and winner identical in 5000/5000 games
+  scheme split    : every board and winner identical in 5000/5000 games
+  scheme split_abs: every board and winner identical in 5000/5000 games
+  replay's action == original action at 559612/559612 decision nodes
