@@ -1,0 +1,577 @@
+{
+ "datasets": {
+  "random": {
+   "manifest": {
+    "dataset": "random_s0_n5000",
+    "regime": "random",
+    "seed": 0,
+    "num_games": 5000,
+    "game_seed_rule": "game i uses seed = dataset_seed * 1_000_000 + i; dice rng = Random(f'{seed}:dice'), policy rng = Random(f'{seed}:policy')",
+    "players": {
+     "x": "random",
+     "o": "random"
+    },
+    "settings": {
+     "openspiel_game": "backgammon",
+     "openspiel_params": {
+      "max_player_turns": 500,
+      "scoring_type": "winloss_scoring",
+      "hyper_backgammon": false
+     },
+     "random_mode": "play",
+     "gnubg_plies": null,
+     "cube": "none (cubeless)"
+    },
+    "split": {
+     "fractions": [
+      0.9,
+      0.05,
+      0.05
+     ],
+     "seed": 0,
+     "counts": {
+      "train": 4500,
+      "val": 250,
+      "test": 250
+     }
+    },
+    "stats": {
+     "total_turns": 490154,
+     "no_result_games": 0,
+     "engine_fallbacks": 0
+    },
+    "timing": {
+     "seconds": 15.48,
+     "workers": 8,
+     "games_per_second": 323.02,
+     "machine": "arm64",
+     "platform": "macOS-26.6.2-arm64-arm-64bit"
+    },
+    "versions": {
+     "python": "3.12.13",
+     "open_spiel": "2.0.2"
+    },
+    "git": {
+     "commit": "472b77e65f0cbc50785c07fd60c00343e6ee0d7d",
+     "dirty": false
+    },
+    "created": "2026-11-16T12:33:50",
+    "files": [
+     "games.jsonl.gz",
+     "splits.json",
+     "manifest.json"
+    ]
+   },
+   "turns": {
+    "mean": 98.0308,
+    "median": 90.0,
+    "p95": 172.0,
+    "p99": 233.02000000000044,
+    "max": 416.0,
+    "min": 33.0
+   },
+   "hops": {
+    "mean": 210.7588,
+    "median": 193.0,
+    "p95": 371.0500000000002,
+    "p99": 510.0,
+    "max": 933.0,
+    "min": 69.0
+   },
+   "tokens": {
+    "hop": {
+     "mean": 610.5594,
+     "median": 558.0,
+     "p95": 1064.0500000000002,
+     "p99": 1442.0100000000002,
+     "max": 2610.0,
+     "min": 209.0
+    },
+    "split": {
+     "mean": 821.3182,
+     "median": 751.0,
+     "p95": 1436.0500000000002,
+     "p99": 1953.0100000000002,
+     "max": 3543.0,
+     "min": 278.0
+    },
+    "split_abs": {
+     "mean": 821.3182,
+     "median": 751.0,
+     "p95": 1436.0500000000002,
+     "p99": 1953.0100000000002,
+     "max": 3543.0,
+     "min": 278.0
+    }
+   },
+   "loss_tokens": {
+    "hop": {
+     "mean": 412.4978,
+     "median": 377.0,
+     "p95": 721.0,
+     "p99": 978.0500000000011,
+     "max": 1776.0,
+     "min": 141.0
+    },
+    "split": {
+     "mean": 623.2566,
+     "median": 570.0,
+     "p95": 1091.0500000000002,
+     "p99": 1490.0300000000007,
+     "max": 2709.0,
+     "min": 210.0
+    },
+    "split_abs": {
+     "mean": 623.2566,
+     "median": 570.0,
+     "p95": 1091.0500000000002,
+     "p99": 1490.0300000000007,
+     "max": 2709.0,
+     "min": 210.0
+    }
+   },
+   "events_turns": {
+    "double": 80220,
+    "hit": 143526,
+    "bar_entry": 147687,
+    "bear_off": 45426,
+    "partial_play": 18724,
+    "pass": 23387
+   },
+   "events_games": {
+    "bar_entry": 4997,
+    "double": 5000,
+    "partial_play": 4665,
+    "bear_off": 5000,
+    "hit": 4997,
+    "pass": 4715
+   },
+   "n_turns_total": 490154,
+   "winners": {
+    "o": 2464,
+    "x": 2536
+   },
+   "first_player_wins": 2610,
+   "point_abs_counts": {
+    "0": 5485423,
+    "1": 3078947,
+    "2": 1342104,
+    "3": 743152,
+    "4": 476956,
+    "5": 313122,
+    "6": 142216,
+    "7": 80316,
+    "8": 45614,
+    "9": 26720,
+    "10": 14812,
+    "11": 7788,
+    "12": 4346,
+    "13": 1770,
+    "14": 392,
+    "15": 18
+   },
+   "bar_max": 6,
+   "disk_bytes": 9312386,
+   "distinct_boards": 455980
+  },
+  "heuristic": {
+   "manifest": {
+    "dataset": "heuristic_s0_n5000",
+    "regime": "heuristic",
+    "seed": 0,
+    "num_games": 5000,
+    "game_seed_rule": "game i uses seed = dataset_seed * 1_000_000 + i; dice rng = Random(f'{seed}:dice'), policy rng = Random(f'{seed}:policy')",
+    "players": {
+     "x": "heuristic",
+     "o": "heuristic"
+    },
+    "settings": {
+     "openspiel_game": "backgammon",
+     "openspiel_params": {
+      "max_player_turns": 500,
+      "scoring_type": "winloss_scoring",
+      "hyper_backgammon": false
+     },
+     "random_mode": null,
+     "gnubg_plies": null,
+     "cube": "none (cubeless)"
+    },
+    "split": {
+     "fractions": [
+      0.9,
+      0.05,
+      0.05
+     ],
+     "seed": 0,
+     "counts": {
+      "train": 4500,
+      "val": 250,
+      "test": 250
+     }
+    },
+    "stats": {
+     "total_turns": 255553,
+     "no_result_games": 0,
+     "engine_fallbacks": 0
+    },
+    "timing": {
+     "seconds": 5.21,
+     "workers": 8,
+     "games_per_second": 960.59,
+     "machine": "arm64",
+     "platform": "macOS-26.6.2-arm64-arm-64bit"
+    },
+    "versions": {
+     "python": "3.12.13",
+     "open_spiel": "2.0.2"
+    },
+    "git": {
+     "commit": "472b77e65f0cbc50785c07fd60c00343e6ee0d7d",
+     "dirty": false
+    },
+    "created": "2026-11-16T12:33:56",
+    "files": [
+     "games.jsonl.gz",
+     "splits.json",
+     "manifest.json"
+    ]
+   },
+   "turns": {
+    "mean": 51.1106,
+    "median": 50.0,
+    "p95": 66.0,
+    "p99": 75.0,
+    "max": 108.0,
+    "min": 30.0
+   },
+   "hops": {
+    "mean": 107.2452,
+    "median": 106.0,
+    "p95": 132.0,
+    "p99": 148.0,
+    "max": 193.0,
+    "min": 73.0
+   },
+   "tokens": {
+    "hop": {
+     "mean": 318.2444,
+     "median": 312.0,
+     "p95": 405.0500000000002,
+     "p99": 457.0100000000002,
+     "max": 645.0,
+     "min": 201.0
+    },
+    "split": {
+     "mean": 425.4896,
+     "median": 418.0,
+     "p95": 538.0,
+     "p99": 600.0100000000002,
+     "max": 838.0,
+     "min": 276.0
+    },
+    "split_abs": {
+     "mean": 425.4896,
+     "median": 418.0,
+     "p95": 538.0,
+     "p99": 600.0100000000002,
+     "max": 838.0,
+     "min": 276.0
+    }
+   },
+   "loss_tokens": {
+    "hop": {
+     "mean": 214.0232,
+     "median": 210.0,
+     "p95": 271.0,
+     "p99": 303.0100000000002,
+     "max": 427.0,
+     "min": 138.0
+    },
+    "split": {
+     "mean": 321.2684,
+     "median": 316.0,
+     "p95": 403.0,
+     "p99": 451.0,
+     "max": 620.0,
+     "min": 212.0
+    },
+    "split_abs": {
+     "mean": 321.2684,
+     "median": 316.0,
+     "p95": 403.0,
+     "p99": 451.0,
+     "max": 620.0,
+     "min": 212.0
+    }
+   },
+   "events_turns": {
+    "double": 41469,
+    "partial_play": 10598,
+    "bear_off": 54862,
+    "hit": 19156,
+    "bar_entry": 19296,
+    "pass": 17784
+   },
+   "events_games": {
+    "bar_entry": 4771,
+    "double": 5000,
+    "partial_play": 4201,
+    "bear_off": 5000,
+    "pass": 4205,
+    "hit": 4771
+   },
+   "n_turns_total": 255553,
+   "winners": {
+    "o": 2439,
+    "x": 2561
+   },
+   "first_player_wins": 2511,
+   "point_abs_counts": {
+    "0": 3602209,
+    "1": 383969,
+    "2": 1116092,
+    "3": 476390,
+    "4": 263776,
+    "5": 157860,
+    "6": 72410,
+    "7": 32830,
+    "8": 15746,
+    "9": 7162,
+    "10": 2926,
+    "11": 1176,
+    "12": 398,
+    "13": 280,
+    "14": 42,
+    "15": 6
+   },
+   "bar_max": 4,
+   "disk_bytes": 4113383,
+   "distinct_boards": 218755
+  },
+  "gnubg": {
+   "manifest": {
+    "dataset": "gnubg_s0_n5000",
+    "regime": "gnubg",
+    "seed": 0,
+    "num_games": 5000,
+    "game_seed_rule": "game i uses seed = dataset_seed * 1_000_000 + i; dice rng = Random(f'{seed}:dice'), policy rng = Random(f'{seed}:policy')",
+    "players": {
+     "x": "gnubg",
+     "o": "gnubg"
+    },
+    "settings": {
+     "openspiel_game": "backgammon",
+     "openspiel_params": {
+      "max_player_turns": 500,
+      "scoring_type": "winloss_scoring",
+      "hyper_backgammon": false
+     },
+     "random_mode": null,
+     "gnubg_plies": 0,
+     "cube": "none (cubeless)"
+    },
+    "split": {
+     "fractions": [
+      0.9,
+      0.05,
+      0.05
+     ],
+     "seed": 0,
+     "counts": {
+      "train": 4500,
+      "val": 250,
+      "test": 250
+     }
+    },
+    "stats": {
+     "total_turns": 276925,
+     "no_result_games": 0,
+     "engine_fallbacks": 0
+    },
+    "timing": {
+     "seconds": 6.35,
+     "workers": 8,
+     "games_per_second": 787.9,
+     "machine": "arm64",
+     "platform": "macOS-26.6.2-arm64-arm-64bit"
+    },
+    "versions": {
+     "python": "3.12.13",
+     "open_spiel": "2.0.2"
+    },
+    "git": {
+     "commit": "472b77e65f0cbc50785c07fd60c00343e6ee0d7d",
+     "dirty": false
+    },
+    "created": "2026-11-16T12:34:02",
+    "files": [
+     "games.jsonl.gz",
+     "splits.json",
+     "manifest.json"
+    ]
+   },
+   "turns": {
+    "mean": 55.385,
+    "median": 52.0,
+    "p95": 84.0,
+    "p99": 105.0,
+    "max": 161.0,
+    "min": 30.0
+   },
+   "hops": {
+    "mean": 111.4974,
+    "median": 107.0,
+    "p95": 158.0,
+    "p99": 192.01000000000022,
+    "max": 290.0,
+    "min": 57.0
+   },
+   "tokens": {
+    "hop": {
+     "mean": 342.037,
+     "median": 321.0,
+     "p95": 510.0,
+     "p99": 627.0200000000004,
+     "max": 961.0,
+     "min": 200.0
+    },
+    "split": {
+     "mean": 453.5344,
+     "median": 427.0,
+     "p95": 665.0,
+     "p99": 814.0200000000004,
+     "max": 1251.0,
+     "min": 265.0
+    },
+    "split_abs": {
+     "mean": 453.5344,
+     "median": 427.0,
+     "p95": 665.0,
+     "p99": 814.0200000000004,
+     "max": 1251.0,
+     "min": 265.0
+    }
+   },
+   "loss_tokens": {
+    "hop": {
+     "mean": 229.267,
+     "median": 215.0,
+     "p95": 340.0,
+     "p99": 415.0,
+     "max": 637.0,
+     "min": 136.0
+    },
+    "split": {
+     "mean": 340.7644,
+     "median": 322.0,
+     "p95": 493.0500000000002,
+     "p99": 606.0200000000004,
+     "max": 927.0,
+     "min": 197.0
+    },
+    "split_abs": {
+     "mean": 340.7644,
+     "median": 322.0,
+     "p95": 493.0500000000002,
+     "p99": 606.0200000000004,
+     "max": 927.0,
+     "min": 197.0
+    }
+   },
+   "events_turns": {
+    "double": 44944,
+    "hit": 38013,
+    "bar_entry": 38377,
+    "bear_off": 56362,
+    "pass": 29998,
+    "partial_play": 10258
+   },
+   "events_games": {
+    "bar_entry": 4811,
+    "hit": 4811,
+    "double": 5000,
+    "bear_off": 5000,
+    "pass": 4014,
+    "partial_play": 3842
+   },
+   "n_turns_total": 276925,
+   "winners": {
+    "o": 2495,
+    "x": 2505
+   },
+   "first_player_wins": 2591,
+   "point_abs_counts": {
+    "0": 3456741,
+    "1": 734177,
+    "2": 1417640,
+    "3": 615474,
+    "4": 252130,
+    "5": 132940,
+    "6": 22890,
+    "7": 7558,
+    "8": 3300,
+    "9": 1658,
+    "10": 776,
+    "11": 580,
+    "12": 128,
+    "13": 106,
+    "14": 102
+   },
+   "bar_max": 6,
+   "disk_bytes": 4617504,
+   "distinct_boards": 233254
+  }
+ },
+ "benchmark": {
+  "random": {
+   "games": 200,
+   "seconds": 1.4883573055267334,
+   "games_per_second": 134.37633507581668,
+   "ms_per_turn": 0.07495001034982039
+  },
+  "heuristic": {
+   "games": 200,
+   "seconds": 0.9665889739990234,
+   "games_per_second": 206.91318169350654,
+   "ms_per_turn": 0.09475433526115316
+  },
+  "gnubg 0-ply": {
+   "games": 200,
+   "seconds": 1.098170280456543,
+   "games_per_second": 182.1211187001472,
+   "ms_per_turn": 0.09517031635813701
+  },
+  "gnubg 1-ply": {
+   "games": 40,
+   "seconds": 1.4339537620544434,
+   "games_per_second": 27.8949022335919,
+   "ms_per_turn": 0.6614177869254813
+  },
+  "gnubg 2-ply": {
+   "games": 10,
+   "seconds": 4.879441738128662,
+   "games_per_second": 2.049414776665649,
+   "ms_per_turn": 9.120451846969463
+  }
+ },
+ "duplicate_actions": {
+  "random": {
+   "decision_nodes": 21865,
+   "mean_legal_action_ids": 23.635490509947406,
+   "mean_distinct_plays": 13.0391493254059,
+   "share_nodes_with_duplicates": 0.7237594328836039
+  },
+  "heuristic": {
+   "decision_nodes": 11700,
+   "mean_legal_action_ids": 13.68119658119658,
+   "mean_distinct_plays": 7.277264957264958,
+   "share_nodes_with_duplicates": 0.7716239316239316
+  },
+  "gnubg": {
+   "decision_nodes": 12345,
+   "mean_legal_action_ids": 20.989145402997163,
+   "mean_distinct_plays": 10.988983394086675,
+   "share_nodes_with_duplicates": 0.753665451599838
+  }
+ }
+}

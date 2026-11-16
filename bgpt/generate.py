@@ -207,9 +207,12 @@ def generate(regime, num_games, seed, out_root=REPO / "data", workers=None,
         "files": ["games.jsonl.gz", "splits.json", "manifest.json"],
     }
     (out / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
-    mdir = REPO / "manifests"
-    mdir.mkdir(exist_ok=True)
-    shutil.copy(out / "manifest.json", mdir / f"{name}.json")
+    # Keep a committed copy of the manifest for datasets in the repo's data/
+    # folder (data/ itself is git-ignored). Test runs elsewhere are not copied.
+    if Path(out_root).resolve() == (REPO / "data").resolve():
+        mdir = REPO / "manifests"
+        mdir.mkdir(exist_ok=True)
+        shutil.copy(out / "manifest.json", mdir / f"{name}.json")
     print(f"wrote {out}  ({num_games} games, {elapsed:.1f}s, {num_games / elapsed:.1f} games/s)")
     return out
 

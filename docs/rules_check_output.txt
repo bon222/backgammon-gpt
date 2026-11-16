@@ -1,0 +1,5 @@
+$ uv run python examples/04_rules_check.py 1000
+double identical             16165
+double turns checked         16165
+non-double identical         82788
+non-double turns checked     82788

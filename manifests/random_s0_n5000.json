@@ -1,8 +1,8 @@
 {
-  "dataset": "random_s11_n60",
+  "dataset": "random_s0_n5000",
   "regime": "random",
-  "seed": 11,
-  "num_games": 60,
+  "seed": 0,
+  "num_games": 5000,
   "game_seed_rule": "game i uses seed = dataset_seed * 1_000_000 + i; dice rng = Random(f'{seed}:dice'), policy rng = Random(f'{seed}:policy')",
   "players": {
     "x": "random",
@@ -25,22 +25,22 @@
       0.05,
       0.05
     ],
-    "seed": 11,
+    "seed": 0,
     "counts": {
-      "train": 54,
-      "val": 3,
-      "test": 3
+      "train": 4500,
+      "val": 250,
+      "test": 250
     }
   },
   "stats": {
-    "total_turns": 5664,
+    "total_turns": 490154,
     "no_result_games": 0,
     "engine_fallbacks": 0
   },
   "timing": {
-    "seconds": 0.33,
-    "workers": 2,
-    "games_per_second": 179.13,
+    "seconds": 15.48,
+    "workers": 8,
+    "games_per_second": 323.02,
     "machine": "arm64",
     "platform": "macOS-26.6.2-arm64-arm-64bit"
   },
@@ -49,10 +49,10 @@
     "open_spiel": "2.0.2"
   },
   "git": {
-    "commit": "a56e11fc78ed54bcea4fd57c287be4aba76290e6",
+    "commit": "472b77e65f0cbc50785c07fd60c00343e6ee0d7d",
     "dirty": false
   },
-  "created": "2026-11-16T12:33:01",
+  "created": "2026-11-16T12:33:50",
   "files": [
     "games.jsonl.gz",
     "splits.json",

@@ -1,12 +1,12 @@
 {
-  "dataset": "random_s7_n30",
-  "regime": "random",
-  "seed": 7,
-  "num_games": 30,
+  "dataset": "heuristic_s0_n5000",
+  "regime": "heuristic",
+  "seed": 0,
+  "num_games": 5000,
   "game_seed_rule": "game i uses seed = dataset_seed * 1_000_000 + i; dice rng = Random(f'{seed}:dice'), policy rng = Random(f'{seed}:policy')",
   "players": {
-    "x": "random",
-    "o": "random"
+    "x": "heuristic",
+    "o": "heuristic"
   },
   "settings": {
     "openspiel_game": "backgammon",
@@ -15,7 +15,7 @@
       "scoring_type": "winloss_scoring",
       "hyper_backgammon": false
     },
-    "random_mode": "play",
+    "random_mode": null,
     "gnubg_plies": null,
     "cube": "none (cubeless)"
   },
@@ -25,22 +25,22 @@
       0.05,
       0.05
     ],
-    "seed": 7,
+    "seed": 0,
     "counts": {
-      "train": 27,
-      "val": 2,
-      "test": 1
+      "train": 4500,
+      "val": 250,
+      "test": 250
     }
   },
   "stats": {
-    "total_turns": 2835,
+    "total_turns": 255553,
     "no_result_games": 0,
     "engine_fallbacks": 0
   },
   "timing": {
-    "seconds": 0.22,
-    "workers": 3,
-    "games_per_second": 135.21,
+    "seconds": 5.21,
+    "workers": 8,
+    "games_per_second": 960.59,
     "machine": "arm64",
     "platform": "macOS-26.6.2-arm64-arm-64bit"
   },
@@ -49,10 +49,10 @@
     "open_spiel": "2.0.2"
   },
   "git": {
-    "commit": "a56e11fc78ed54bcea4fd57c287be4aba76290e6",
+    "commit": "472b77e65f0cbc50785c07fd60c00343e6ee0d7d",
     "dirty": false
   },
-  "created": "2026-11-16T12:33:02",
+  "created": "2026-11-16T12:33:56",
   "files": [
     "games.jsonl.gz",
     "splits.json",

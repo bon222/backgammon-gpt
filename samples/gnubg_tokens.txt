@@ -1,0 +1,426 @@
+# gnubg_s0_n5000-000000  winner=o  turns=41
+## scheme=hop  (263 tokens)
+<bos>
+O d4 d2 8/4 6/4 eot
+X d6 d3 24/18 18/15 eot
+O d5 d2 13/8 24/22 eot
+X d3 d3 8/5 8/5 6/3 6/3 eot
+O d4 d3 bar/21 24/21 eot
+X d5 d3 15/10 13/10 eot
+O d5 d3 8/3 6/3 eot
+X d4 d3 24/20 8/5 eot
+O d5 d4 13/8 8/4 eot
+X d5 d1 20/15 15/14 eot
+O d5 d3 13/8 8/5 eot
+X d5 d4 14/9 13/9 eot
+O d6 d1 8/2 6/5 eot
+X d4 d3 13/9 9/6 eot
+O d6 d4 13/7 13/9 eot
+X d3 d1 13/10 13/12 eot
+O d2 d1 8/6 6/5 eot
+X d1 d1 12/11 11/10 10/9 6/5 eot
+O d3 d1 9/6 6/5 eot
+X d4 d4 10/6 10/6 10/6 6/2 eot
+O d1 d1 5/4 4/3 3/2 2/1 eot
+X d6 d5 9/3 6/1 eot
+O d4 d4 21/17 17/13 13/9 5/1 eot
+X d6 d4 9/3 9/5 eot
+O d4 d3 21/17 9/6 eot
+X d6 d4 6/off 5/1 eot
+O d4 d2 17/13 7/5 eot
+X d5 d1 5/off 1/off eot
+O d4 d2 13/9 6/4 eot
+X d4 d3 6/2 3/off eot
+O d4 d2 9/5 2/off eot
+X d6 d3 6/off 3/off eot
+O d5 d4 5/off 4/off eot
+X d5 d4 5/off 5/1 eot
+O d6 d6 6/off 6/off 5/off 5/off eot
+X d3 d1 3/off 1/off eot
+O d6 d3 5/off 3/off eot
+X d6 d3 6/off 3/off eot
+O d6 d6 4/off 4/off 4/off 3/off eot
+X d5 d2 5/off 2/off eot
+O d6 d3 1/off 1/off eot
+win_o <eos>
+## scheme=split  (359 tokens)
+<bos>
+O d4 d2 8 4 6 4 eot
+X d6 d3 24 18 18 15 eot
+O d5 d2 13 8 24 22 eot
+X d3 d3 8 5 8 5 6 3 6 3 eot
+O d4 d3 bar 21 24 21 eot
+X d5 d3 15 10 13 10 eot
+O d5 d3 8 3 6 3 eot
+X d4 d3 24 20 8 5 eot
+O d5 d4 13 8 8 4 eot
+X d5 d1 20 15 15 14 eot
+O d5 d3 13 8 8 5 eot
+X d5 d4 14 9 13 9 eot
+O d6 d1 8 2 6 5 eot
+X d4 d3 13 9 9 6 eot
+O d6 d4 13 7 13 9 eot
+X d3 d1 13 10 13 12 eot
+O d2 d1 8 6 6 5 eot
+X d1 d1 12 11 11 10 10 9 6 5 eot
+O d3 d1 9 6 6 5 eot
+X d4 d4 10 6 10 6 10 6 6 2 eot
+O d1 d1 5 4 4 3 3 2 2 1 eot
+X d6 d5 9 3 6 1 eot
+O d4 d4 21 17 17 13 13 9 5 1 eot
+X d6 d4 9 3 9 5 eot
+O d4 d3 21 17 9 6 eot
+X d6 d4 6 off 5 1 eot
+O d4 d2 17 13 7 5 eot
+X d5 d1 5 off 1 off eot
+O d4 d2 13 9 6 4 eot
+X d4 d3 6 2 3 off eot
+O d4 d2 9 5 2 off eot
+X d6 d3 6 off 3 off eot
+O d5 d4 5 off 4 off eot
+X d5 d4 5 off 5 1 eot
+O d6 d6 6 off 6 off 5 off 5 off eot
+X d3 d1 3 off 1 off eot
+O d6 d3 5 off 3 off eot
+X d6 d3 6 off 3 off eot
+O d6 d6 4 off 4 off 4 off 3 off eot
+X d5 d2 5 off 2 off eot
+O d6 d3 1 off 1 off eot
+win_o <eos>
+## scheme=split_abs  (359 tokens)
+<bos>
+O d4 d2 a8 a4 a6 a4 eot
+X d6 d3 a1 a7 a7 a10 eot
+O d5 d2 a13 a8 a24 a22 eot
+X d3 d3 a17 a20 a17 a20 a19 a22 a19 a22 eot
+O d4 d3 bar a21 a24 a21 eot
+X d5 d3 a10 a15 a12 a15 eot
+O d5 d3 a8 a3 a6 a3 eot
+X d4 d3 a1 a5 a17 a20 eot
+O d5 d4 a13 a8 a8 a4 eot
+X d5 d1 a5 a10 a10 a11 eot
+O d5 d3 a13 a8 a8 a5 eot
+X d5 d4 a11 a16 a12 a16 eot
+O d6 d1 a8 a2 a6 a5 eot
+X d4 d3 a12 a16 a16 a19 eot
+O d6 d4 a13 a7 a13 a9 eot
+X d3 d1 a12 a15 a12 a13 eot
+O d2 d1 a8 a6 a6 a5 eot
+X d1 d1 a13 a14 a14 a15 a15 a16 a19 a20 eot
+O d3 d1 a9 a6 a6 a5 eot
+X d4 d4 a15 a19 a15 a19 a15 a19 a19 a23 eot
+O d1 d1 a5 a4 a4 a3 a3 a2 a2 a1 eot
+X d6 d5 a16 a22 a19 a24 eot
+O d4 d4 a21 a17 a17 a13 a13 a9 a5 a1 eot
+X d6 d4 a16 a22 a16 a20 eot
+O d4 d3 a21 a17 a9 a6 eot
+X d6 d4 a19 off a20 a24 eot
+O d4 d2 a17 a13 a7 a5 eot
+X d5 d1 a20 off a24 off eot
+O d4 d2 a13 a9 a6 a4 eot
+X d4 d3 a19 a23 a22 off eot
+O d4 d2 a9 a5 a2 off eot
+X d6 d3 a19 off a22 off eot
+O d5 d4 a5 off a4 off eot
+X d5 d4 a20 off a20 a24 eot
+O d6 d6 a6 off a6 off a5 off a5 off eot
+X d3 d1 a22 off a24 off eot
+O d6 d3 a5 off a3 off eot
+X d6 d3 a19 off a22 off eot
+O d6 d6 a4 off a4 off a4 off a3 off eot
+X d5 d2 a20 off a23 off eot
+O d6 d3 a1 off a1 off eot
+win_o <eos>
+
+# gnubg_s0_n5000-000001  winner=x  turns=44
+## scheme=hop  (266 tokens)
+<bos>
+O d3 d1 8/5 6/5 eot
+X d5 d2 13/8 24/22 eot
+O d5 d1 13/8 6/5 eot
+X d2 d1 24/22 6/5 eot
+O d6 d5 24/18 18/13 eot
+X d6 d6 22/16 22/16 13/7 13/7 eot
+O d6 d3 13/7 24/21 eot
+X d4 d3 8/4 8/5 eot
+O d5 d5 pass eot
+X d6 d3 13/7 7/4 eot
+O d4 d4 pass eot
+X d4 d1 13/9 6/5 eot
+O d6 d6 pass eot
+X d6 d3 9/3 6/3 eot
+O d5 d4 pass eot
+X d2 d2 16/14 16/14 8/6 8/6 eot
+O d4 d2 bar/23 13/9 eot
+X d2 d2 6/4 6/4 4/2 4/2 eot
+O d5 d2 pass eot
+X d5 d1 14/9 14/13 eot
+O d5 d2 pass eot
+X d6 d3 13/7 7/4 eot
+O d2 d2 pass eot
+X d6 d2 9/3 4/2 eot
+O d5 d3 pass eot
+X d5 d1 7/2 7/6 eot
+O d4 d2 pass eot
+X d6 d2 6/off 2/off eot
+O d4 d1 bar/24 13/9 eot
+X d4 d1 5/1 2/1 eot
+O d5 d4 pass eot
+X d2 d1 3/1 1/off eot
+O d6 d6 pass eot
+X d3 d2 6/3 6/4 eot
+O d6 d3 bar/19 19/16 eot
+X d2 d1 2/off 1/off eot
+O d3 d1 9/6 7/6 eot
+X d4 d2 4/off 2/off eot
+O d6 d5 13/7 16/11 eot
+X d5 d1 5/off 1/off eot
+O d5 d5 13/8 11/6 9/4 8/3 eot
+X d5 d3 5/off 3/off eot
+O d3 d1 8/5 7/6 eot
+X d6 d6 4/off 4/off 3/off 3/off eot
+win_x <eos>
+## scheme=split  (342 tokens)
+<bos>
+O d3 d1 8 5 6 5 eot
+X d5 d2 13 8 24 22 eot
+O d5 d1 13 8 6 5 eot
+X d2 d1 24 22 6 5 eot
+O d6 d5 24 18 18 13 eot
+X d6 d6 22 16 22 16 13 7 13 7 eot
+O d6 d3 13 7 24 21 eot
+X d4 d3 8 4 8 5 eot
+O d5 d5 pass eot
+X d6 d3 13 7 7 4 eot
+O d4 d4 pass eot
+X d4 d1 13 9 6 5 eot
+O d6 d6 pass eot
+X d6 d3 9 3 6 3 eot
+O d5 d4 pass eot
+X d2 d2 16 14 16 14 8 6 8 6 eot
+O d4 d2 bar 23 13 9 eot
+X d2 d2 6 4 6 4 4 2 4 2 eot
+O d5 d2 pass eot
+X d5 d1 14 9 14 13 eot
+O d5 d2 pass eot
+X d6 d3 13 7 7 4 eot
+O d2 d2 pass eot
+X d6 d2 9 3 4 2 eot
+O d5 d3 pass eot
+X d5 d1 7 2 7 6 eot
+O d4 d2 pass eot
+X d6 d2 6 off 2 off eot
+O d4 d1 bar 24 13 9 eot
+X d4 d1 5 1 2 1 eot
+O d5 d4 pass eot
+X d2 d1 3 1 1 off eot
+O d6 d6 pass eot
+X d3 d2 6 3 6 4 eot
+O d6 d3 bar 19 19 16 eot
+X d2 d1 2 off 1 off eot
+O d3 d1 9 6 7 6 eot
+X d4 d2 4 off 2 off eot
+O d6 d5 13 7 16 11 eot
+X d5 d1 5 off 1 off eot
+O d5 d5 13 8 11 6 9 4 8 3 eot
+X d5 d3 5 off 3 off eot
+O d3 d1 8 5 7 6 eot
+X d6 d6 4 off 4 off 3 off 3 off eot
+win_x <eos>
+## scheme=split_abs  (342 tokens)
+<bos>
+O d3 d1 a8 a5 a6 a5 eot
+X d5 d2 a12 a17 a1 a3 eot
+O d5 d1 a13 a8 a6 a5 eot
+X d2 d1 a1 a3 a19 a20 eot
+O d6 d5 a24 a18 a18 a13 eot
+X d6 d6 a3 a9 a3 a9 a12 a18 a12 a18 eot
+O d6 d3 a13 a7 a24 a21 eot
+X d4 d3 a17 a21 a17 a20 eot
+O d5 d5 pass eot
+X d6 d3 a12 a18 a18 a21 eot
+O d4 d4 pass eot
+X d4 d1 a12 a16 a19 a20 eot
+O d6 d6 pass eot
+X d6 d3 a16 a22 a19 a22 eot
+O d5 d4 pass eot
+X d2 d2 a9 a11 a9 a11 a17 a19 a17 a19 eot
+O d4 d2 bar a23 a13 a9 eot
+X d2 d2 a19 a21 a19 a21 a21 a23 a21 a23 eot
+O d5 d2 pass eot
+X d5 d1 a11 a16 a11 a12 eot
+O d5 d2 pass eot
+X d6 d3 a12 a18 a18 a21 eot
+O d2 d2 pass eot
+X d6 d2 a16 a22 a21 a23 eot
+O d5 d3 pass eot
+X d5 d1 a18 a23 a18 a19 eot
+O d4 d2 pass eot
+X d6 d2 a19 off a23 off eot
+O d4 d1 bar a24 a13 a9 eot
+X d4 d1 a20 a24 a23 a24 eot
+O d5 d4 pass eot
+X d2 d1 a22 a24 a24 off eot
+O d6 d6 pass eot
+X d3 d2 a19 a22 a19 a21 eot
+O d6 d3 bar a19 a19 a16 eot
+X d2 d1 a23 off a24 off eot
+O d3 d1 a9 a6 a7 a6 eot
+X d4 d2 a21 off a23 off eot
+O d6 d5 a13 a7 a16 a11 eot
+X d5 d1 a20 off a24 off eot
+O d5 d5 a13 a8 a11 a6 a9 a4 a8 a3 eot
+X d5 d3 a20 off a22 off eot
+O d3 d1 a8 a5 a7 a6 eot
+X d6 d6 a21 off a21 off a22 off a22 off eot
+win_x <eos>
+
+# gnubg_s0_n5000-000002  winner=o  turns=46
+## scheme=hop  (288 tokens)
+<bos>
+X d3 d1 8/5 6/5 eot
+O d6 d1 13/7 8/7 eot
+X d5 d2 13/8 24/22 eot
+O d6 d1 13/7 24/23 eot
+X d4 d1 6/2 2/1 eot
+O d6 d4 bar/21 eot
+X d4 d1 6/2 2/1 eot
+O d4 d1 bar/21 7/6 eot
+X d5 d2 13/8 8/6 eot
+O d6 d6 21/15 21/15 15/9 15/9 eot
+X d5 d3 8/3 6/3 eot
+O d5 d2 13/8 8/6 eot
+X d6 d4 13/7 8/4 eot
+O d4 d4 9/5 9/5 7/3 7/3 eot
+X d6 d1 bar/24 13/7 eot
+O d3 d2 13/10 13/11 eot
+X d6 d3 24/18 18/15 eot
+O d3 d2 bar/23 11/8 eot
+X d2 d2 8/6 6/4 4/2 4/2 eot
+O d4 d4 bar/21 21/17 17/13 13/9 eot
+X d6 d5 24/18 18/13 eot
+O d3 d2 8/5 8/6 eot
+X d5 d4 15/10 13/9 eot
+O d5 d5 9/4 8/3 5/off 5/off eot
+X d5 d4 13/8 8/4 eot
+O d3 d2 3/off 6/4 eot
+X d4 d3 9/5 7/4 eot
+O d2 d1 6/4 6/5 eot
+X d6 d1 10/4 7/6 eot
+O d6 d2 6/off 4/2 eot
+X d2 d1 2/off 1/off eot
+O d6 d1 6/off 6/5 eot
+X d6 d5 6/off 5/off eot
+O d4 d1 5/1 1/off eot
+X d3 d2 3/off 2/off eot
+O d5 d3 5/off 3/off eot
+X d4 d3 4/off 3/off eot
+O d6 d2 6/off 2/off eot
+X d4 d2 4/off 5/3 eot
+O d5 d1 6/1 1/off eot
+X d2 d1 6/4 1/off eot
+O d5 d2 5/off 4/2 eot
+X d3 d1 3/off 6/5 eot
+O d2 d1 3/1 1/off eot
+X d6 d2 5/off 5/3 eot
+O d5 d3 4/off 2/off eot
+win_o <eos>
+## scheme=split  (389 tokens)
+<bos>
+X d3 d1 8 5 6 5 eot
+O d6 d1 13 7 8 7 eot
+X d5 d2 13 8 24 22 eot
+O d6 d1 13 7 24 23 eot
+X d4 d1 6 2 2 1 eot
+O d6 d4 bar 21 eot
+X d4 d1 6 2 2 1 eot
+O d4 d1 bar 21 7 6 eot
+X d5 d2 13 8 8 6 eot
+O d6 d6 21 15 21 15 15 9 15 9 eot
+X d5 d3 8 3 6 3 eot
+O d5 d2 13 8 8 6 eot
+X d6 d4 13 7 8 4 eot
+O d4 d4 9 5 9 5 7 3 7 3 eot
+X d6 d1 bar 24 13 7 eot
+O d3 d2 13 10 13 11 eot
+X d6 d3 24 18 18 15 eot
+O d3 d2 bar 23 11 8 eot
+X d2 d2 8 6 6 4 4 2 4 2 eot
+O d4 d4 bar 21 21 17 17 13 13 9 eot
+X d6 d5 24 18 18 13 eot
+O d3 d2 8 5 8 6 eot
+X d5 d4 15 10 13 9 eot
+O d5 d5 9 4 8 3 5 off 5 off eot
+X d5 d4 13 8 8 4 eot
+O d3 d2 3 off 6 4 eot
+X d4 d3 9 5 7 4 eot
+O d2 d1 6 4 6 5 eot
+X d6 d1 10 4 7 6 eot
+O d6 d2 6 off 4 2 eot
+X d2 d1 2 off 1 off eot
+O d6 d1 6 off 6 5 eot
+X d6 d5 6 off 5 off eot
+O d4 d1 5 1 1 off eot
+X d3 d2 3 off 2 off eot
+O d5 d3 5 off 3 off eot
+X d4 d3 4 off 3 off eot
+O d6 d2 6 off 2 off eot
+X d4 d2 4 off 5 3 eot
+O d5 d1 6 1 1 off eot
+X d2 d1 6 4 1 off eot
+O d5 d2 5 off 4 2 eot
+X d3 d1 3 off 6 5 eot
+O d2 d1 3 1 1 off eot
+X d6 d2 5 off 5 3 eot
+O d5 d3 4 off 2 off eot
+win_o <eos>
+## scheme=split_abs  (389 tokens)
+<bos>
+X d3 d1 a17 a20 a19 a20 eot
+O d6 d1 a13 a7 a8 a7 eot
+X d5 d2 a12 a17 a1 a3 eot
+O d6 d1 a13 a7 a24 a23 eot
+X d4 d1 a19 a23 a23 a24 eot
+O d6 d4 bar a21 eot
+X d4 d1 a19 a23 a23 a24 eot
+O d4 d1 bar a21 a7 a6 eot
+X d5 d2 a12 a17 a17 a19 eot
+O d6 d6 a21 a15 a21 a15 a15 a9 a15 a9 eot
+X d5 d3 a17 a22 a19 a22 eot
+O d5 d2 a13 a8 a8 a6 eot
+X d6 d4 a12 a18 a17 a21 eot
+O d4 d4 a9 a5 a9 a5 a7 a3 a7 a3 eot
+X d6 d1 bar a1 a12 a18 eot
+O d3 d2 a13 a10 a13 a11 eot
+X d6 d3 a1 a7 a7 a10 eot
+O d3 d2 bar a23 a11 a8 eot
+X d2 d2 a17 a19 a19 a21 a21 a23 a21 a23 eot
+O d4 d4 bar a21 a21 a17 a17 a13 a13 a9 eot
+X d6 d5 a1 a7 a7 a12 eot
+O d3 d2 a8 a5 a8 a6 eot
+X d5 d4 a10 a15 a12 a16 eot
+O d5 d5 a9 a4 a8 a3 a5 off a5 off eot
+X d5 d4 a12 a17 a17 a21 eot
+O d3 d2 a3 off a6 a4 eot
+X d4 d3 a16 a20 a18 a21 eot
+O d2 d1 a6 a4 a6 a5 eot
+X d6 d1 a15 a21 a18 a19 eot
+O d6 d2 a6 off a4 a2 eot
+X d2 d1 a23 off a24 off eot
+O d6 d1 a6 off a6 a5 eot
+X d6 d5 a19 off a20 off eot
+O d4 d1 a5 a1 a1 off eot
+X d3 d2 a22 off a23 off eot
+O d5 d3 a5 off a3 off eot
+X d4 d3 a21 off a22 off eot
+O d6 d2 a6 off a2 off eot
+X d4 d2 a21 off a20 a22 eot
+O d5 d1 a6 a1 a1 off eot
+X d2 d1 a19 a21 a24 off eot
+O d5 d2 a5 off a4 a2 eot
+X d3 d1 a22 off a19 a20 eot
+O d2 d1 a3 a1 a1 off eot
+X d6 d2 a20 off a20 a22 eot
+O d5 d3 a4 off a2 off eot
+win_o <eos>
+
