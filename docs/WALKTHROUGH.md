@@ -156,16 +156,25 @@ How to read it:
   - The last turn is O bearing off (`1/off 1/off`), then the result token `win_o`.
 - **Step 3, the ids.** These are just positions in the vocabulary list (`<pad>`=0, `<bos>`=1, `X`=3, `O`=4, `d1`…`d6`=5…10, `eot`=12, then the 135 hop tokens). This is all the GPT sees.
 - **Step 4, decoding.** It reverses step 2 exactly, for all 41 turns.
-- **Step 5, replay.** For each turn, `replay.py`:
-  1. applies the chance outcome with these dice (for the first turn, one that also makes O the starter);
-  2. asks OpenSpiel which legal action plays the next hops (`find_action_for_hops`), and applies it;
-  3. on 3-3 does it twice;
-  4. reads the board and compares it with the saved one.
-  All 41 boards match.
-- **Step 6, a probe label.** After X's turn, O is to move. In O's mine/theirs frame:
-  - O has 2 checkers on its 4-point, 4 on its 6-point, and 1 on the bar;
-  - X's checkers appear on O's points, e.g. X's 2 checkers on index 21 are on O's 22-point.
-  The same stored board gives the absolute frame with `signed_counts(board)` (decision 3).
+- **Step 5, replay.**
+  - **Why it exists.** Step 4 only shows that ids → turns loses nothing. Step 5 shows that the turns *alone* fix every board. If that were false, the probes would be asking the model for information it never received.
+  - **What it is given.** Only the decoded turns (player, dice, hops) and the winner. It never sees the saved boards, the hit flags or the stored OpenSpiel action ids, and OpenSpiel, not our own Python code, applies the rules.
+  - **The loop** (`bgpt/replay.py`), starting from a fresh game, for each turn:
+    1. *Dice.* OpenSpiel's dice are a chance node, so replay chooses the outcome with these dice (`dice_to_outcome`). On turn 0 the outcome's parity also decides who starts, so it picks one that makes the recorded player the starter.
+    2. *Whose turn.* It checks that OpenSpiel agrees the recorded player is to move.
+    3. *Hops to actions.* `find_action_for_hops` searches the legal actions for one that plays the next hops and returns `(action, k)`, where k is how many hops it used. Replay applies it and drops those k hops. While the same player is still to move, it repeats.
+    4. *Compare.* It reads OpenSpiel's board and compares it with the saved one: an exact dict match on all 24 points for both sides, plus bar and off.
+  - **Turn 3 (X, 3-3), worked through.** The hops are `8/5 8/5 6/3 6/3`. The first decision node matches `8/5 8/5` (action 432, k = 2). OpenSpiel asks X again, which matches `6/3 6/3` (action 486, k = 2). No hops are left. Nobody told OpenSpiel about the hit: its own rules sent O's blot to the bar. That is the point: the hit is not written in the tokens, but the tokens decide it.
+  - **The end checks.** The game must be over exactly when the transcript ends, and the winner must match. Any mismatch raises `ReplayError`: a hop with no legal action, the wrong player, hops left over, or the game ending early or late. The "teeth" tests in `tests/test_replay.py` show each of these failures firing.
+- **Step 6, one probe label.**
+  - **What it is.** Later, your model reads the tokens up to the 4th `eot`, and you record its hidden vector there. The probe's job is to predict this board from that vector. One `(activation at eot, label)` pair per turn is the probe's training data. Exercise 4 builds the extractor.
+  - **Whose view.** After X's turn, O moves next, so the label is drawn from O's view: "mine" = O and "theirs" = X. Decision 3 explains why the player to move next is the headline frame.
+  - **How to read it.** List position i is O's point i + 1. The first entry is O's 1-point, deepest in O's home board, and the last is O's 24-point, where O's back checkers start. O's point p is the same physical point as X's point 25 − p.
+    - `mine`: 2 on O's 4-point, 4 on the 6, 3 on the 8, 4 on the 13 and 1 on the 24, which is 14 checkers. The 15th is on the bar.
+    - `theirs`: X's checkers, but numbered from O's side. For example, `theirs[21] = 2` is O's 22-point = X's 3-point, the point X just made by hitting with `6/3 6/3`.
+    - `bar [1, 0]` and `off [0, 0]` are `[mine, theirs]`, so they are swapped relative to the absolute board's `[x, o]` order: the saved board says `bar=[0, 1]`.
+    - Pip counts: O = 4×2 + 6×4 + 8×3 + 13×4 + 24×1 + 25×1 (bar) = 157.
+  - **Other frames.** `to_relative(board, 0)` gives X's view of the same position, and `signed_counts(board)` gives the absolute frame (decision 3).
 
 Try `--scheme split_abs` or `--turns 10` to see the other schemes and more of the game.
 
