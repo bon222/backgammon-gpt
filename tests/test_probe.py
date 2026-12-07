@@ -135,3 +135,45 @@ def test_metrics_confusion_and_unseen():
     assert np.trace(np.array(m["confusion"])) == 50 * 24 - 10
     assert m["per_point_acc"][0] == 0.8 and m["per_point_acc"][1] == 1.0
     assert m["seen_frac"] == 0.2 and m["unseen"]["acc"] == 1.0
+
+
+def test_dice_anchor_reads_the_next_turns_low_die(random_games):
+    """anchor='dice' must read the low-die token of turn t+1 and keep the
+    labels of turn t; the last turn (no next turn) is dropped."""
+    tok = get_tokenizer("hop")
+    games = random_games[:2]
+    seqs = [np.array(tok.encode_ids(g), dtype=np.uint8) for g in games]
+    split = {"ids": np.concatenate(seqs),
+             "offsets": np.concatenate([[0], np.cumsum([len(s) for s in seqs])]),
+             "game_index": np.array([g["index"] for g in games])}
+    records = {g["index"]: g for g in games}
+
+    class TokenEcho(torch.nn.Module):
+        """Fake model whose 'residual stream' is just the token id, so we can
+        see which token each position was read at."""
+        def forward(self, x, return_resid=False):
+            r = x.float().unsqueeze(-1)
+            return None, None, [r, r]
+
+    out_eot = collect(TokenEcho(), split, [0, 1], records, "cpu", anchor="eot")
+    out_dice = collect(TokenEcho(), split, [0, 1], records, "cpu", anchor="dice")
+    n_turns = sum(len(g["turns"]) for g in games)
+    assert len(out_dice["type"]) == n_turns - 2  # one dropped per game
+    read = {tok.id_to_token[int(v)] for v in out_dice["acts"][:, 0, 0]}
+    assert read <= {f"d{i}" for i in range(1, 7)}  # always a die
+    assert {tok.id_to_token[int(v)] for v in out_eot["acts"][:, 0, 0]} == {"eot"}
+    # labels of the first game's first turn are the same under both anchors
+    assert (out_dice["rel11"][0] == out_eot["rel11"][0]).all()
+
+
+def test_mlp_probe_learns_a_nonlinear_rule():
+    """XOR-like target: no linear probe can do it, a one-hidden-layer MLP can."""
+    from bgpt.probe import fit_mlp_classifier
+    rng = np.random.default_rng(0)
+    x = rng.normal(size=(4000, 4)).astype(np.float32)
+    y = ((x[:, 0] > 0) ^ (x[:, 1] > 0)).astype(np.int64)[:, None]
+    lin = fit_classifier(x, y, 2, "cpu", steps=800)
+    mlp = fit_mlp_classifier(x, y, 2, "cpu", hidden=32, steps=800)
+    lin_acc = (predict_classes(lin, x, 2, "cpu") == y).mean()
+    mlp_acc = (predict_classes(mlp, x, 2, "cpu") == y).mean()
+    assert lin_acc < 0.7 and mlp_acc > 0.9, (lin_acc, mlp_acc)

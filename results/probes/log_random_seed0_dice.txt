@@ -1,0 +1,2 @@
+loaded 3000 game records in 23s
+random_seed0 init: 195030 train / 94733 test positions (49s)

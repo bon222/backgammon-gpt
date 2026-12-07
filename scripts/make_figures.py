@@ -319,6 +319,36 @@ def fig_h2(constrained):
     plt.close(fig)
 
 
+def fig_anchor(probes_eot, probes_dice):
+    """Where is the board readable: at the eot of turn t, or at turn t+1's
+    dice (where the model must choose the next move)? Same labels."""
+    if not any(p["ckpt"] == "final" for p in probes_dice):
+        return
+    regimes = [r for r in ("random", "gnubg")
+               if any(regime_of(p["run"]) == r and p["ckpt"] == "final" for p in probes_dice)]
+    fig, axes = plt.subplots(1, len(regimes), figsize=(5.2 * len(regimes), 3.8), sharey=True,
+                             squeeze=False)
+    for ax, reg in zip(axes[0], regimes):
+        for probes, marker, name in ((probes_eot, "o", "eot of turn t"),
+                                     (probes_dice, "^", "dice of turn t+1")):
+            for ck, color, ls, lw in (("final", COLORS[reg], "-", 2), ("init", GREY, "--", 1.4)):
+                ys = [np.array([l["rel11"]["acc"] for l in p["layers"]]) for p in probes
+                      if p["ckpt"] == ck and regime_of(p["run"]) == reg and p["dataset"].startswith(reg)]
+                if ys:
+                    ax.plot(np.arange(len(ys[0])), np.mean(ys, 0), color=color, ls=ls, lw=lw,
+                            marker=marker, ms=4.5,
+                            label=f"{'trained' if ck == 'final' else 'random-weight'}: {name}")
+        ax.set_xlabel("layer (0 = embeddings only)")
+        ax.set_ylabel("per-point accuracy (11 classes)")
+        ax.set_title(LABEL[reg], color=COLORS[reg])
+        ax.legend(fontsize=7.5, loc="upper left")
+    fig.suptitle("Where is the board readable? Same board, two read-out positions",
+                 color=INK, fontsize=11, x=0.01, ha="left")
+    fig.tight_layout()
+    fig.savefig(FIG / "fig_anchor.png")
+    plt.close(fig)
+
+
 # ------------------------------------------------------------------ summary tables
 def fmt_ci(v, ci):
     return f"{v:.3f} [{ci[0]:.3f}, {ci[1]:.3f}]"
@@ -370,18 +400,24 @@ def summary_md(probes, play, training, constrained=()):
         L += ["## Board probes (held-out test games)", "",
               "Best layer per model for the 11-class mine/theirs probe; the same "
               "layer's other numbers. `init` = random-weight control. "
-              "Majority = always predict each point's most common class.", "",
-              "| model | ckpt | eval data | best layer | per-point acc [95% CI] | macro acc | exact board | "
-              "unseen-position acc | layer-0 acc (embeddings) | abs-frame acc | 3-class acc | pip-diff R² | majority acc |",
-              "|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
-        for p in sorted(probes, key=lambda p: (p["run"], p["ckpt"], p["dataset"])):
-            b = best_layer(p)
-            r = b["rel11"]
+              "Majority = always predict each point's most common class. "
+              "'eot' = read at the end of turn t (the proposal's position); 'dice' = read at "
+              "turn t+1's dice, where the model must choose its next move (same labels). "
+              "'MLP' = the one-hidden-layer backup probe.", "",
+              "| model | ckpt | eval data | read at / probe | best layer | per-point acc [95% CI] | macro acc | exact board | "
+              "unseen-position acc | layer-0 acc (embeddings) | abs-frame acc (linear) | 3-class acc | pip-diff R² | majority acc |",
+              "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
+        for p in sorted(probes, key=lambda p: (p["run"], p["ckpt"], p["dataset"],
+                                               p.get("anchor", "eot"), bool(p.get("mlp")))):
+            key = "mlp_rel11" if p.get("mlp") else "rel11"
+            b = best_layer(p, key)
+            r = b[key]
             un = (f"{r['unseen']['acc']:.3f} ({100 * (1 - r['seen_frac']):.0f}% of test)"
                   if "unseen" in r else "-")
-            L.append(f"| {p['run']} | {p['ckpt']} | {p['dataset']} | {b['layer']} | "
+            how = f"{p.get('anchor', 'eot')} {'MLP' if p.get('mlp') else 'linear'}"
+            L.append(f"| {p['run']} | {p['ckpt']} | {p['dataset']} | {how} | {b['layer']} | "
                      f"{fmt_ci(r['acc'], r['acc_ci'])} | {r['macro_acc']:.3f} | {r['exact_board']:.3f} | "
-                     f"{un} | {p['layers'][0]['rel11']['acc']:.3f} | {b['abs11']['acc']:.3f} | "
+                     f"{un} | {p['layers'][0][key]['acc']:.3f} | {b['abs11']['acc']:.3f} | "
                      f"{b['rel3']['acc']:.3f} | {b['pip_diff']['r2']:.3f} | "
                      f"{p['baselines']['rel11']['acc']:.3f} |")
         L.append("")
@@ -398,23 +434,26 @@ def summary_md(probes, play, training, constrained=()):
 def main():
     FIG.mkdir(parents=True, exist_ok=True)
     copy_training_logs()
-    probes = load_json_dir(RES / "probes")
+    probes_all = load_json_dir(RES / "probes")
+    probes = [p for p in probes_all if p.get("anchor", "eot") == "eot" and not p.get("mlp")]
+    probes_dice = [p for p in probes_all if p.get("anchor") == "dice" and not p.get("mlp")]
     play = load_json_dir(RES / "play")
     constrained = load_json_dir(RES / "constrained") if (RES / "constrained").exists() else []
     training = load_training()
     fig_probe(probes, "rel11", "acc", "per-point accuracy (11 classes)", "fig_probe_acc.png",
-              "Can a linear probe read the board? (mine/theirs, 11 classes per point)", "rel11")
+              "Linear probe: can the board be read? (mine/theirs, 11 classes per point)", "rel11")
     fig_probe(probes, "rel11", "macro_acc", "macro accuracy (each class equal)", "fig_probe_macro.png",
-              "Same probe, macro accuracy (not dominated by empty points)")
+              "Same probe, macro accuracy")
     fig_probe(probes, "pip_diff", "r2", "R² (pip difference, mine - theirs)", "fig_pip_r2.png",
-              "Can a linear probe read the race (pip difference)?")
+              "Linear probe: the race (pip difference)")
     fig_frames(probes)
     fig_by_type(probes)
     fig_loss(training, play)
     fig_per_point(probes)
     fig_dynamics(probes, training)
     fig_h2(constrained)
-    summary_md(probes, play, training, constrained)
+    fig_anchor(probes, probes_dice)
+    summary_md(probes_all, play, training, constrained)
     print("figures:", sorted(p.name for p in FIG.glob("*.png")))
 
 

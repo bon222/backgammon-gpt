@@ -154,9 +154,21 @@ def load_games_by_index(dataset_dir, wanted, workers=8):
 
 
 # ---------------------------------------------------------------- activations
+ANCHORS = ("eot", "dice")
+
+
 @torch.no_grad()
-def collect(model, split, games, records, device, max_batch_tokens=16384):
-    """Residual stream at every eot token of the chosen games, plus labels.
+def collect(model, split, games, records, device, max_batch_tokens=16384, anchor="eot"):
+    """Residual stream at one token per turn of the chosen games, plus labels.
+
+    The label is always the board after turn t. WHERE we read it (`anchor`):
+      "eot"   the eot token that ends turn t (the proposal's choice). There
+              the model only has to predict the next player token (X/O),
+              which simply alternates, so it does not NEED the board there.
+      "dice"  the second dice token of turn t+1 (eot + 3: player, high die,
+              low die). There the model must predict the first hop of the
+              next move, which needs the board after turn t. The game's last
+              turn has no next turn, so it has no "dice" position.
 
     split    a cache split (bgpt/cache.py); games = row numbers in it
     records  {game index: game record} for those games (labels come from here)
@@ -168,6 +180,7 @@ def collect(model, split, games, records, device, max_batch_tokens=16384):
       game   int64 [positions]       which game each position came from
       key    int64 [positions]       position id (board_key), for seen/unseen
     """
+    assert anchor in ANCHORS, anchor
     eot_id = get_tokenizer("hop").token_to_id[EOT]
     off, ids = split["offsets"], split["ids"]
     model.eval()
@@ -184,6 +197,9 @@ def collect(model, split, games, records, device, max_batch_tokens=16384):
             rec = records[int(split["game_index"][g])]
             lab = game_labels(rec)
             assert len(pos) == len(rec["turns"]), "one eot per turn"
+            if anchor == "dice":  # read at turn t+1's low die; drop the last turn
+                pos = pos[:-1] + 3
+                lab = {k: v[:-1] for k, v in lab.items()}
             acts.append(stack[r, torch.from_numpy(pos).to(device)].half().cpu())
             labels.append(lab)
             game_of.append(np.full(len(pos), g))
@@ -240,6 +256,36 @@ def fit_classifier(x, y, n_classes, device, steps=1500, lr=1e-2, weight_decay=1e
         opt.step()
         sched.step()
     return lin
+
+
+def fit_mlp_classifier(x, y, n_classes, device, hidden=512, steps=3000, lr=3e-3,
+                       weight_decay=1e-4, batch=4096, seed=0):
+    """The BACKUP probe: one hidden layer (d -> 512 -> GELU -> P * n_classes).
+
+    "Not linearly decodable" is not the same as "not represented": the
+    board could be in the activations in a non-linear form. An MLP probe
+    checks that. It is more powerful, so it can also learn more from the
+    controls; only the GAP between trained model and controls means anything.
+    Same training recipe as fit_classifier (Adam, cosine decay, minibatches).
+    """
+    torch.manual_seed(seed)
+    N, d = x.shape
+    P = y.shape[1]
+    mlp = nn.Sequential(nn.Linear(d, hidden), nn.GELU(), nn.Linear(hidden, P * n_classes)).to(device)
+    opt = torch.optim.AdamW(mlp.parameters(), lr=lr, weight_decay=weight_decay)
+    sched = torch.optim.lr_scheduler.CosineAnnealingLR(opt, T_max=steps)
+    xt = torch.from_numpy(x).float().to(device)
+    yt = torch.from_numpy(y).to(device)
+    gen = torch.Generator().manual_seed(seed)
+    for _ in range(steps):
+        idx = torch.randint(0, N, (min(batch, N),), generator=gen).to(device)
+        logits = mlp(xt[idx]).view(-1, P, n_classes)
+        loss = F.cross_entropy(logits.reshape(-1, n_classes), yt[idx].reshape(-1))
+        opt.zero_grad(set_to_none=True)
+        loss.backward()
+        opt.step()
+        sched.step()
+    return mlp
 
 
 @torch.no_grad()
@@ -340,8 +386,9 @@ def majority_baselines(train, test):
     return out
 
 
-def probe_all_layers(train, test, device, layers=None, steps=1500):
-    """Fit and score every probe at every layer. Returns a list of dicts."""
+def probe_all_layers(train, test, device, layers=None, steps=1500, mlp=False):
+    """Fit and score every probe at every layer. Returns a list of dicts.
+    With mlp=True, also the MLP backup probe for the main target (rel11)."""
     n_layers = train["acts"].shape[1]
     results = []
     for layer in (layers if layers is not None else range(n_layers)):
@@ -353,6 +400,11 @@ def probe_all_layers(train, test, device, layers=None, steps=1500):
             pred = predict_classes(lin, xte, k, device)
             res[key] = classification_metrics(pred, test[key], k, test["type"], test["game"],
                                               seen=test.get("seen"))
+        if mlp:
+            net = fit_mlp_classifier(xtr, train["rel11"], 2 * CLASS_CAP + 1, device)
+            pred = predict_classes(net, xte, 2 * CLASS_CAP + 1, device)
+            res["mlp_rel11"] = classification_metrics(pred, test["rel11"], 2 * CLASS_CAP + 1,
+                                                      test["type"], test["game"], seen=test.get("seen"))
         w = fit_ridge(xtr, train["reg"])
         pred = predict_ridge(w, xte)
         for i, name in enumerate(REG_TARGETS):
@@ -360,5 +412,6 @@ def probe_all_layers(train, test, device, layers=None, steps=1500):
         results.append(res)
         print(f"  layer {layer}: rel11 {res['rel11']['acc']:.3f} (macro {res['rel11']['macro_acc']:.3f}, "
               f"exact {res['rel11']['exact_board']:.3f})  abs11 {res['abs11']['acc']:.3f}  "
-              f"rel3 {res['rel3']['acc']:.3f}  pip R2 {res['pip_diff']['r2']:.3f}", flush=True)
+              f"rel3 {res['rel3']['acc']:.3f}  pip R2 {res['pip_diff']['r2']:.3f}"
+              + (f"  MLP rel11 {res['mlp_rel11']['acc']:.3f}" if mlp else ""), flush=True)
     return results

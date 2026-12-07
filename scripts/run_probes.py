@@ -41,6 +41,10 @@ def main():
     ap.add_argument("--steps", type=int, default=1500, help="Adam steps per probe")
     ap.add_argument("--out", default=str(REPO / "results" / "probes"))
     ap.add_argument("--overwrite", action="store_true")
+    ap.add_argument("--mlp", action="store_true", help="also fit the MLP backup probe (rel11)")
+    ap.add_argument("--layers", default=None, help="e.g. 0,4,7 (default: all layers)")
+    ap.add_argument("--anchor", default="eot", choices=("eot", "dice"),
+                    help="read the board at the eot of turn t (proposal) or at turn t+1's dice")
     args = ap.parse_args()
 
     device = pick_device()
@@ -58,21 +62,24 @@ def main():
     out_dir.mkdir(parents=True, exist_ok=True)
     run, dataset = Path(args.run).name, Path(args.data).name
     for ck in args.ckpts.split(","):
-        f = out_dir / f"{run}__{ck}__{dataset}.json"
+        suffix = ("" if args.anchor == "eot" else f"__{args.anchor}") + ("__mlp" if args.mlp else "")
+        f = out_dir / f"{run}__{ck}__{dataset}{suffix}.json"
         if f.exists() and not args.overwrite:
             print(f"skip {f.name} (exists; --overwrite to redo)", flush=True)
             continue
         path = Path(args.run) / f"ckpt_{ck}.pt"
         model, meta = load_checkpoint(path, device)
         t0 = time.time()
-        train = collect(model, tr, tr_games, records, device)
-        test = collect(model, te, te_games, records, device)
+        train = collect(model, tr, tr_games, records, device, anchor=args.anchor)
+        test = collect(model, te, te_games, records, device, anchor=args.anchor)
         test["seen"] = np.isin(test["key"], seen_keys)  # test position also occurs in training
         print(f"{run} {ck}: {len(train['type'])} train / {len(test['type'])} test positions "
               f"({time.time() - t0:.0f}s)", flush=True)
-        layers = probe_all_layers(train, test, device, steps=args.steps)
+        chosen = [int(v) for v in args.layers.split(",")] if args.layers else None
+        layers = probe_all_layers(train, test, device, layers=chosen, steps=args.steps, mlp=args.mlp)
         result = {
-            "run": run, "ckpt": ck, "dataset": dataset, "tokens_seen": int(meta.get("tokens_seen", 0)),
+            "run": run, "ckpt": ck, "dataset": dataset, "anchor": args.anchor, "mlp": args.mlp,
+            "tokens_seen": int(meta.get("tokens_seen", 0)),
             "train_games": args.train_games, "test_games": args.test_games,
             "train_positions": int(len(train["type"])), "test_positions": int(len(test["type"])),
             "test_seen_frac": float(test["seen"].mean()),
