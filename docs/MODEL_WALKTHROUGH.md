@@ -210,9 +210,9 @@ It reads `results/probes`, `results/play` and the training logs, which it copies
 8. Why might the probe read the board better in the mine/theirs frame than the absolute frame, given how the tokens are written?
 9. If the trained model's probe accuracy peaks at layer 5 and drops at layer 8, what story would you tell?
 10. What would it mean if the random-weight control were *as good* as the trained model?
-13. Why do the two relative frames (next mover vs just moved) give exactly the same probe accuracy, while relative vs absolute differ?
 11. The same board is much more readable at the next turn's dice token than at `eot`. Why might a next-token predictor build the board *there* and not earlier? What does that say about "the model has a world model"?
 12. Why is constrained decoding a fairer test of H2 than the free-generation legal rate? What does the random legal player's number tell you?
+13. Why do the two relative frames (next mover vs just moved) give exactly the same probe accuracy, while relative vs absolute differ?
 
 ## 9. What AI wrote, for the paper's AI-use statement
 
