@@ -17,9 +17,12 @@ layer 0), then training put the board into the activations in a linearly
 readable form. That is hypothesis H1.
 
 Targets (decisions 3 and 5 in docs/decisions_needed.md):
-  prev11  like rel11, but from the view of the player who JUST MOVED (the
-          frame the hop tokens of turn t were written in); decision 3's
-          open sub-question
+  (Why not also "mine/theirs of the player who just moved"? For per-point
+  linear probes it is the SAME test: that frame is a fixed relabelling of
+  rel11 (point k <-> 25-k, sign flipped), identical for every position, so
+  the accuracy is identical. Measured once to confirm: 0.550 = 0.550 at eot,
+  0.745 = 0.745 at dice. Only absolute vs relative is a real test, because
+  that mapping depends on who is to move.)
   rel11   per point, 11 classes: signed count from the view of the player to
           move NEXT ("mine" > 0, "theirs" < 0), capped at 5+:
           class = clip(count, -5, 5) + 5  ->  0 = theirs 5+, 5 = empty, 10 = mine 5+
@@ -400,8 +403,7 @@ def probe_all_layers(train, test, device, layers=None, steps=1500, mlp=False):
         xtr, xte = standardise(train["acts"][:, layer].astype(np.float32),
                                test["acts"][:, layer].astype(np.float32))
         res = {"layer": int(layer)}
-        for key, k in (("rel11", 2 * CLASS_CAP + 1), ("abs11", 2 * CLASS_CAP + 1),
-                       ("prev11", 2 * CLASS_CAP + 1), ("rel3", 3)):
+        for key, k in (("rel11", 2 * CLASS_CAP + 1), ("abs11", 2 * CLASS_CAP + 1), ("rel3", 3)):
             lin = fit_classifier(xtr, train[key], k, device, steps=steps)
             pred = predict_classes(lin, xte, k, device)
             res[key] = classification_metrics(pred, test[key], k, test["type"], test["game"],
@@ -418,7 +420,6 @@ def probe_all_layers(train, test, device, layers=None, steps=1500, mlp=False):
         results.append(res)
         print(f"  layer {layer}: rel11 {res['rel11']['acc']:.3f} (macro {res['rel11']['macro_acc']:.3f}, "
               f"exact {res['rel11']['exact_board']:.3f})  abs11 {res['abs11']['acc']:.3f}  "
-              f"prev11 {res['prev11']['acc']:.3f}  "
               f"rel3 {res['rel3']['acc']:.3f}  pip R2 {res['pip_diff']['r2']:.3f}"
               + (f"  MLP rel11 {res['mlp_rel11']['acc']:.3f}" if mlp else ""), flush=True)
     return results

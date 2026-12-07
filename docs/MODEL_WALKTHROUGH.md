@@ -115,6 +115,11 @@ Sanity checks done before the grid:
   The board is **computed where it's used**, in the late layers (5–8), and in the **mine/theirs** frame: 0.745, against 0.558 in the absolute frame.
 - `tests/test_probe.py::test_dice_anchor_reads_the_next_turns_low_die` checks the positions with a fake model whose "activations" are the token ids.
 
+**Which relative frame?** Decision 3 left open whether "mine" should be the player to move next or the player who just moved.
+- For per-point linear probes this **doesn't matter**. One frame is a fixed relabelling of the other: point *k* ↔ 25−*k*, sign flipped. It's the same for every position, and a separate linear probe per point is blind to it.
+- Measured once to confirm: identical accuracies (0.550 = 0.550 at eot, 0.745 = 0.745 at dice).
+- Only **relative vs absolute** is a real test, because that mapping depends on who is to move. So `prev11` was dropped as a probe target.
+
 **The MLP backup probe** (`--mlp`, `fit_mlp_classifier`):
 - One hidden layer (256 → 512 → GELU → 24 × 11), for the main target only.
 - It exists because "not linearly decodable" ≠ "not represented".
@@ -205,6 +210,7 @@ It reads `results/probes`, `results/play` and the training logs, which it copies
 8. Why might the probe read the board better in the mine/theirs frame than the absolute frame, given how the tokens are written?
 9. If the trained model's probe accuracy peaks at layer 5 and drops at layer 8, what story would you tell?
 10. What would it mean if the random-weight control were *as good* as the trained model?
+13. Why do the two relative frames (next mover vs just moved) give exactly the same probe accuracy, while relative vs absolute differ?
 11. The same board is much more readable at the next turn's dice token than at `eot`. Why might a next-token predictor build the board *there* and not earlier? What does that say about "the model has a world model"?
 12. Why is constrained decoding a fairer test of H2 than the free-generation legal rate? What does the random legal player's number tell you?
 

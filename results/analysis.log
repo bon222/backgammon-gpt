@@ -70,3 +70,49 @@ gnubg_seed0 init: 110792 train / 56353 test positions (24s)
   layer 7: rel11 0.600 (macro 0.296, exact 0.016)  abs11 0.598  rel3 0.747  pip R2 -0.002
   layer 8: rel11 0.601 (macro 0.297, exact 0.016)  abs11 0.599  rel3 0.748  pip R2 -0.002
 wrote results/probes/gnubg_seed0__init__gnubg_s1_n300000.json
+gnubg_seed0 10pct: 110792 train / 56353 test positions (31s)
+  layer 0: rel11 0.591 (macro 0.273, exact 0.000)  abs11 0.590  rel3 0.738  pip R2 -0.003
+  layer 1: rel11 0.614 (macro 0.311, exact 0.014)  abs11 0.613  rel3 0.758  pip R2 0.001
+  layer 2: rel11 0.625 (macro 0.331, exact 0.011)  abs11 0.623  rel3 0.771  pip R2 0.013
+  layer 3: rel11 0.630 (macro 0.339, exact 0.014)  abs11 0.627  rel3 0.776  pip R2 0.031
+  layer 4: rel11 0.633 (macro 0.344, exact 0.015)  abs11 0.630  rel3 0.780  pip R2 0.080
+  layer 5: rel11 0.634 (macro 0.347, exact 0.015)  abs11 0.635  rel3 0.782  pip R2 0.127
+  layer 6: rel11 0.635 (macro 0.349, exact 0.014)  abs11 0.638  rel3 0.783  pip R2 0.132
+  layer 7: rel11 0.635 (macro 0.350, exact 0.014)  abs11 0.638  rel3 0.783  pip R2 0.131
+  layer 8: rel11 0.635 (macro 0.349, exact 0.015)  abs11 0.638  rel3 0.783  pip R2 0.131
+wrote results/probes/gnubg_seed0__10pct__gnubg_s1_n300000.json
+gnubg_seed0 25pct: 110792 train / 56353 test positions (31s)
+  layer 0: rel11 0.591 (macro 0.273, exact 0.000)  abs11 0.590  rel3 0.738  pip R2 -0.003
+  layer 1: rel11 0.608 (macro 0.303, exact 0.009)  abs11 0.607  rel3 0.752  pip R2 0.002
+  layer 2: rel11 0.634 (macro 0.347, exact 0.009)  abs11 0.633  rel3 0.783  pip R2 0.006
+  layer 3: rel11 0.637 (macro 0.356, exact 0.014)  abs11 0.638  rel3 0.787  pip R2 0.024
+  layer 4: rel11 0.649 (macro 0.377, exact 0.016)  abs11 0.646  rel3 0.801  pip R2 0.267
+  layer 5: rel11 0.653 (macro 0.384, exact 0.015)  abs11 0.656  rel3 0.804  pip R2 0.307
+  layer 6: rel11 0.653 (macro 0.383, exact 0.016)  abs11 0.658  rel3 0.804  pip R2 0.306
+  layer 7: rel11 0.651 (macro 0.380, exact 0.015)  abs11 0.656  rel3 0.802  pip R2 0.310
+  layer 8: rel11 0.649 (macro 0.374, exact 0.012)  abs11 0.654  rel3 0.800  pip R2 0.298
+wrote results/probes/gnubg_seed0__25pct__gnubg_s1_n300000.json
+gnubg_seed0 50pct: 110792 train / 56353 test positions (32s)
+  layer 0: rel11 0.591 (macro 0.273, exact 0.000)  abs11 0.590  rel3 0.738  pip R2 -0.002
+  layer 1: rel11 0.618 (macro 0.319, exact 0.017)  abs11 0.615  rel3 0.762  pip R2 0.003
+  layer 2: rel11 0.641 (macro 0.365, exact 0.015)  abs11 0.641  rel3 0.791  pip R2 0.013
+  layer 3: rel11 0.648 (macro 0.381, exact 0.019)  abs11 0.645  rel3 0.798  pip R2 0.045
+  layer 4: rel11 0.682 (macro 0.429, exact 0.020)  abs11 0.653  rel3 0.834  pip R2 0.407
+  layer 5: rel11 0.686 (macro 0.437, exact 0.020)  abs11 0.686  rel3 0.838  pip R2 0.463
+  layer 6: rel11 0.687 (macro 0.439, exact 0.019)  abs11 0.691  rel3 0.839  pip R2 0.466
+  layer 7: rel11 0.687 (macro 0.434, exact 0.018)  abs11 0.689  rel3 0.838  pip R2 0.477
+  layer 8: rel11 0.682 (macro 0.424, exact 0.017)  abs11 0.685  rel3 0.834  pip R2 0.463
+wrote results/probes/gnubg_seed0__50pct__gnubg_s1_n300000.json
+gnubg_seed0 final: 110792 train / 56353 test positions (31s)
+  layer 0: rel11 0.591 (macro 0.273, exact 0.000)  abs11 0.591  rel3 0.739  pip R2 -0.003
+  layer 1: rel11 0.638 (macro 0.361, exact 0.019)  abs11 0.635  rel3 0.784  pip R2 0.004
+  layer 2: rel11 0.647 (macro 0.381, exact 0.019)  abs11 0.646  rel3 0.797  pip R2 0.019
+  layer 3: rel11 0.654 (macro 0.396, exact 0.020)  abs11 0.654  rel3 0.804  pip R2 0.074
+  layer 4: rel11 0.685 (macro 0.442, exact 0.022)  abs11 0.663  rel3 0.835  pip R2 0.402
+  layer 5: rel11 0.705 (macro 0.469, exact 0.023)  abs11 0.686  rel3 0.854  pip R2 0.533
+  layer 6: rel11 0.729 (macro 0.498, exact 0.021)  abs11 0.694  rel3 0.872  pip R2 0.632
+  layer 7: rel11 0.753 (macro 0.529, exact 0.019)  abs11 0.696  rel3 0.888  pip R2 0.753
+  layer 8: rel11 0.737 (macro 0.502, exact 0.017)  abs11 0.696  rel3 0.878  pip R2 0.721
+wrote results/probes/gnubg_seed0__final__gnubg_s1_n300000.json
+gnubg_seed0 final on gnubg_s1_n300000: loss 0.2836 (unigram 3.5108)  legal 0.947  sampled-legal 0.890  gnubg-agree 0.639  eq-loss 0.0413  (39s)
+figures: ['fig_anchor.png', 'fig_by_type.png', 'fig_by_type_dice.png', 'fig_dynamics.png', 'fig_dynamics_dice.png', 'fig_frames.png', 'fig_frames_dice.png', 'fig_h2_moves.png', 'fig_loss.png', 'fig_per_point.png', 'fig_per_point_dice.png', 'fig_pip_r2.png', 'fig_pip_r2_dice.png', 'fig_probe_acc.png', 'fig_probe_acc_dice.png', 'fig_probe_macro.png', 'fig_probe_macro_dice.png']

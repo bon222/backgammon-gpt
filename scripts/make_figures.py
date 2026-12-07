@@ -141,11 +141,6 @@ def fig_frames(probes, tag=""):
                 label=f"{LABEL[reg]}: mine/theirs")
         ax.plot(x, np.mean(ab[reg], 0), color=COLORS[reg], marker="^", ms=5, lw=1.4, alpha=0.75,
                 label=f"{LABEL[reg]}: absolute (X/O)")
-        prev = probe_series(probes, "prev11", "acc", "final") if all(
-            "prev11" in p["layers"][0] for p in probes if p["ckpt"] == "final") else {}
-        if reg in prev:
-            ax.plot(x, np.mean(prev[reg], 0), color=COLORS[reg], marker="s", ms=4, lw=1.4, ls="-.",
-                    label=f"{LABEL[reg]}: mine/theirs of the player who just moved")
     ax.set_xlabel("layer (0 = embeddings only)")
     ax.set_ylabel("per-point accuracy (11 classes)")
     ax.set_title(f"Which frame is linearly readable? [{WHERE[tag]}]", loc="left")
@@ -455,9 +450,9 @@ def summary_md(probes, play, training, constrained=()):
               "turn t+1's dice, where the model must choose its next move (same labels). "
               "'MLP' = the one-hidden-layer backup probe.", "",
               "| model | ckpt | eval data | read at / probe | best layer | per-point acc [95% CI] | macro acc | exact board | "
-              "unseen-position acc | layer-0 acc (embeddings) | abs-frame acc (linear) | just-moved-frame acc (its best layer) | "
+              "unseen-position acc | layer-0 acc (embeddings) | abs-frame acc (linear) | "
               "3-class acc | pip-diff R² | majority acc |",
-              "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
+              "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
         for p in sorted(probes, key=lambda p: (p["run"], p["ckpt"], p["dataset"],
                                                p.get("anchor", "eot"), bool(p.get("mlp")))):
             key = "mlp_rel11" if p.get("mlp") else "rel11"
@@ -469,7 +464,6 @@ def summary_md(probes, play, training, constrained=()):
             L.append(f"| {p['run']} | {p['ckpt']} | {p['dataset']} | {how} | {b['layer']} | "
                      f"{fmt_ci(r['acc'], r['acc_ci'])} | {r['macro_acc']:.3f} | {r['exact_board']:.3f} | "
                      f"{un} | {p['layers'][0][key]['acc']:.3f} | {b['abs11']['acc']:.3f} | "
-                     f"{max(l['prev11']['acc'] for l in p['layers']) if 'prev11' in b else float('nan'):.3f} | "
                      f"{b['rel3']['acc']:.3f} | {b['pip_diff']['r2']:.3f} | "
                      f"{p['baselines']['rel11']['acc']:.3f} |")
         L.append("")

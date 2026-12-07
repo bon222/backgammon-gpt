@@ -7,3 +7,41 @@ random_seed0 10pct: 195030 train / 94733 test positions (35s)
   layer 2: rel11 0.505 (macro 0.257, exact 0.001)  abs11 0.504  rel3 0.640  pip R2 0.008
   layer 3: rel11 0.506 (macro 0.258, exact 0.002)  abs11 0.505  rel3 0.642  pip R2 0.080
   layer 4: rel11 0.507 (macro 0.260, exact 0.002)  abs11 0.506  rel3 0.644  pip R2 0.098
+  layer 5: rel11 0.508 (macro 0.261, exact 0.002)  abs11 0.506  rel3 0.645  pip R2 0.111
+  layer 6: rel11 0.508 (macro 0.260, exact 0.002)  abs11 0.506  rel3 0.645  pip R2 0.126
+  layer 7: rel11 0.507 (macro 0.259, exact 0.002)  abs11 0.505  rel3 0.645  pip R2 0.138
+  layer 8: rel11 0.506 (macro 0.258, exact 0.002)  abs11 0.505  rel3 0.644  pip R2 0.137
+wrote results/probes/random_seed0__10pct__random_s1_n200000__dice.json
+random_seed0 25pct: 195030 train / 94733 test positions (44s)
+  layer 0: rel11 0.491 (macro 0.227, exact 0.001)  abs11 0.491  rel3 0.611  pip R2 -0.000
+  layer 1: rel11 0.517 (macro 0.288, exact 0.002)  abs11 0.516  rel3 0.675  pip R2 0.002
+  layer 2: rel11 0.519 (macro 0.291, exact 0.002)  abs11 0.518  rel3 0.678  pip R2 0.011
+  layer 3: rel11 0.523 (macro 0.296, exact 0.002)  abs11 0.519  rel3 0.683  pip R2 0.141
+  layer 4: rel11 0.526 (macro 0.300, exact 0.002)  abs11 0.520  rel3 0.687  pip R2 0.161
+  layer 5: rel11 0.528 (macro 0.302, exact 0.002)  abs11 0.520  rel3 0.689  pip R2 0.183
+  layer 6: rel11 0.528 (macro 0.303, exact 0.002)  abs11 0.521  rel3 0.690  pip R2 0.225
+  layer 7: rel11 0.529 (macro 0.304, exact 0.002)  abs11 0.522  rel3 0.691  pip R2 0.236
+  layer 8: rel11 0.528 (macro 0.302, exact 0.002)  abs11 0.521  rel3 0.690  pip R2 0.236
+wrote results/probes/random_seed0__25pct__random_s1_n200000__dice.json
+random_seed0 50pct: 195030 train / 94733 test positions (45s)
+  layer 0: rel11 0.492 (macro 0.228, exact 0.001)  abs11 0.491  rel3 0.612  pip R2 -0.000
+  layer 1: rel11 0.536 (macro 0.326, exact 0.002)  abs11 0.527  rel3 0.707  pip R2 0.009
+  layer 2: rel11 0.540 (macro 0.331, exact 0.002)  abs11 0.529  rel3 0.710  pip R2 0.018
+  layer 3: rel11 0.554 (macro 0.345, exact 0.002)  abs11 0.532  rel3 0.729  pip R2 0.169
+  layer 4: rel11 0.565 (macro 0.357, exact 0.002)  abs11 0.533  rel3 0.741  pip R2 0.227
+  layer 5: rel11 0.569 (macro 0.361, exact 0.002)  abs11 0.534  rel3 0.745  pip R2 0.262
+  layer 6: rel11 0.571 (macro 0.365, exact 0.003)  abs11 0.535  rel3 0.747  pip R2 0.303
+  layer 7: rel11 0.575 (macro 0.370, exact 0.003)  abs11 0.539  rel3 0.751  pip R2 0.304
+  layer 8: rel11 0.573 (macro 0.367, exact 0.003)  abs11 0.538  rel3 0.749  pip R2 0.300
+wrote results/probes/random_seed0__50pct__random_s1_n200000__dice.json
+skip random_seed0__final__random_s1_n200000__dice.json (exists; --overwrite to redo)
+loaded 3000 game records in 22s
+random_seed0 init: 195030 train / 94733 test positions (40s)
+  layer 0: rel11 0.482 (macro 0.195, exact 0.001)  abs11 0.482  prev11 0.482  rel3 0.590  pip R2 -0.001  MLP rel11 0.490
+  layer 4: rel11 0.492 (macro 0.226, exact 0.001)  abs11 0.491  prev11 0.492  rel3 0.607  pip R2 -0.001  MLP rel11 0.505
+  layer 6: rel11 0.493 (macro 0.229, exact 0.001)  abs11 0.493  prev11 0.493  rel3 0.610  pip R2 -0.000  MLP rel11 0.504
+  layer 8: rel11 0.494 (macro 0.232, exact 0.001)  abs11 0.493  prev11 0.494  rel3 0.611  pip R2 -0.000  MLP rel11 0.504
+wrote results/probes/random_seed0__init__random_s1_n200000__dice__mlp.json
+random_seed0 final: 195030 train / 94733 test positions (44s)
+  layer 0: rel11 0.492 (macro 0.231, exact 0.001)  abs11 0.492  prev11 0.492  rel3 0.613  pip R2 -0.001  MLP rel11 0.490
+  layer 4: rel11 0.592 (macro 0.385, exact 0.010)  abs11 0.544  prev11 0.592  rel3 0.768  pip R2 0.254  MLP rel11 0.613

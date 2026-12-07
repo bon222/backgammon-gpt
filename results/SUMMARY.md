@@ -8,12 +8,14 @@ Greedy decoding. Legal = a complete legal turn per OpenSpiel. gnubg agreement = 
 
 | model | ckpt | eval data | test loss | no-context loss | legal turns | legal (sampled T=1) | gnubg agreement | mean equity loss |
 |---|---|---|---|---|---|---|---|---|
+| gnubg_seed0 | final | gnubg_s1_n300000 | 0.2836 | 3.5108 | 0.947 [0.938, 0.957] | 0.890 | 0.639 [0.617, 0.661] | 0.0413 |
 | random_seed0 | final | random_s1_n200000 | 0.7910 | 3.6417 | 0.763 [0.743, 0.782] | 0.594 | 0.189 [0.172, 0.205] | 0.2960 |
 
 Legal-turn rate by the TRUE turn's type (greedy):
 
 | model | ckpt | eval data | pass | ordinary | hit | bearoff |
 |---|---|---|---|---|---|---|
+| gnubg_seed0 | final | gnubg_s1_n300000 | 0.965 (n=199) | 0.954 (n=1123) | 0.937 (n=252) | 0.927 (n=426) |
 | random_seed0 | final | random_s1_n200000 | 0.831 (n=83) | 0.785 (n=1157) | 0.680 (n=519) | 0.813 (n=241) |
 
 ## Constrained decoding: the model picks among legal turns
@@ -31,15 +33,24 @@ Only turns with at least 2 distinct legal turns. Agreement = same resulting boar
 
 Best layer per model for the 11-class mine/theirs probe; the same layer's other numbers. `init` = random-weight control. Majority = always predict each point's most common class. 'eot' = read at the end of turn t (the proposal's position); 'dice' = read at turn t+1's dice, where the model must choose its next move (same labels). 'MLP' = the one-hidden-layer backup probe.
 
-| model | ckpt | eval data | read at / probe | best layer | per-point acc [95% CI] | macro acc | exact board | unseen-position acc | layer-0 acc (embeddings) | abs-frame acc (linear) | just-moved-frame acc (its best layer) | 3-class acc | pip-diff R² | majority acc |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| random_seed0 | 10pct | random_s1_n200000 | eot linear | 6 | 0.506 [0.503, 0.509] | 0.253 | 0.001 | 0.489 (95% of test) | 0.494 | 0.505 | nan | 0.636 | 0.010 | 0.474 |
-| random_seed0 | 25pct | random_s1_n200000 | eot linear | 6 | 0.516 [0.513, 0.520] | 0.279 | 0.001 | 0.499 (95% of test) | 0.494 | 0.516 | nan | 0.660 | 0.026 | 0.474 |
-| random_seed0 | 50pct | random_s1_n200000 | eot linear | 6 | 0.532 [0.529, 0.535] | 0.314 | 0.002 | 0.515 (95% of test) | 0.494 | 0.529 | nan | 0.696 | 0.129 | 0.474 |
-| random_seed0 | final | random_s1_n200000 | dice linear | 8 | 0.745 [0.742, 0.748] | 0.587 | 0.024 | 0.736 (96% of test) | 0.492 | 0.558 | nan | 0.893 | 0.771 | 0.471 |
-| random_seed0 | final | random_s1_n200000 | eot linear | 7 | 0.550 [0.546, 0.553] | 0.341 | 0.005 | 0.532 (95% of test) | 0.495 | 0.568 | nan | 0.720 | 0.182 | 0.474 |
-| random_seed0 | init | random_s1_n200000 | dice linear | 8 | 0.494 [0.490, 0.497] | 0.232 | 0.001 | 0.478 (96% of test) | 0.482 | 0.493 | nan | 0.611 | -0.000 | 0.471 |
-| random_seed0 | init | random_s1_n200000 | eot linear | 8 | 0.500 [0.497, 0.503] | 0.241 | 0.001 | 0.482 (95% of test) | 0.486 | 0.499 | nan | 0.618 | -0.001 | 0.474 |
+| model | ckpt | eval data | read at / probe | best layer | per-point acc [95% CI] | macro acc | exact board | unseen-position acc | layer-0 acc (embeddings) | abs-frame acc (linear) | 3-class acc | pip-diff R² | majority acc |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| gnubg_seed0 | 10pct | gnubg_s1_n300000 | eot linear | 7 | 0.635 [0.633, 0.638] | 0.350 | 0.014 | 0.610 (87% of test) | 0.591 | 0.638 | 0.783 | 0.131 | 0.524 |
+| gnubg_seed0 | 25pct | gnubg_s1_n300000 | eot linear | 5 | 0.653 [0.651, 0.655] | 0.384 | 0.015 | 0.628 (87% of test) | 0.591 | 0.656 | 0.804 | 0.307 | 0.524 |
+| gnubg_seed0 | 50pct | gnubg_s1_n300000 | eot linear | 6 | 0.687 [0.685, 0.690] | 0.439 | 0.019 | 0.663 (87% of test) | 0.591 | 0.691 | 0.839 | 0.466 | 0.524 |
+| gnubg_seed0 | final | gnubg_s1_n300000 | eot linear | 7 | 0.753 [0.751, 0.755] | 0.529 | 0.019 | 0.734 (87% of test) | 0.591 | 0.696 | 0.888 | 0.753 | 0.524 |
+| gnubg_seed0 | init | gnubg_s1_n300000 | eot linear | 8 | 0.601 [0.598, 0.603] | 0.297 | 0.016 | 0.574 (87% of test) | 0.578 | 0.599 | 0.748 | -0.002 | 0.524 |
+| random_seed0 | 10pct | random_s1_n200000 | dice linear | 5 | 0.508 [0.504, 0.511] | 0.261 | 0.002 | 0.492 (96% of test) | 0.491 | 0.506 | 0.645 | 0.111 | 0.471 |
+| random_seed0 | 10pct | random_s1_n200000 | eot linear | 6 | 0.506 [0.503, 0.509] | 0.253 | 0.001 | 0.489 (95% of test) | 0.494 | 0.505 | 0.636 | 0.010 | 0.474 |
+| random_seed0 | 25pct | random_s1_n200000 | dice linear | 7 | 0.529 [0.525, 0.532] | 0.304 | 0.002 | 0.513 (96% of test) | 0.491 | 0.522 | 0.691 | 0.236 | 0.471 |
+| random_seed0 | 25pct | random_s1_n200000 | eot linear | 6 | 0.516 [0.513, 0.520] | 0.279 | 0.001 | 0.499 (95% of test) | 0.494 | 0.516 | 0.660 | 0.026 | 0.474 |
+| random_seed0 | 50pct | random_s1_n200000 | dice linear | 7 | 0.575 [0.572, 0.579] | 0.370 | 0.003 | 0.561 (96% of test) | 0.492 | 0.539 | 0.751 | 0.304 | 0.471 |
+| random_seed0 | 50pct | random_s1_n200000 | eot linear | 6 | 0.532 [0.529, 0.535] | 0.314 | 0.002 | 0.515 (95% of test) | 0.494 | 0.529 | 0.696 | 0.129 | 0.474 |
+| random_seed0 | final | random_s1_n200000 | dice linear | 8 | 0.745 [0.742, 0.748] | 0.587 | 0.024 | 0.736 (96% of test) | 0.492 | 0.558 | 0.893 | 0.771 | 0.471 |
+| random_seed0 | final | random_s1_n200000 | eot linear | 7 | 0.550 [0.546, 0.553] | 0.341 | 0.005 | 0.532 (95% of test) | 0.495 | 0.568 | 0.720 | 0.182 | 0.474 |
+| random_seed0 | init | random_s1_n200000 | dice linear | 8 | 0.494 [0.490, 0.497] | 0.232 | 0.001 | 0.478 (96% of test) | 0.482 | 0.493 | 0.611 | -0.000 | 0.471 |
+| random_seed0 | init | random_s1_n200000 | dice MLP | 4 | 0.505 [0.501, 0.508] | 0.264 | 0.004 | 0.488 (96% of test) | 0.490 | 0.491 | 0.607 | -0.001 | 0.471 |
+| random_seed0 | init | random_s1_n200000 | eot linear | 8 | 0.500 [0.497, 0.503] | 0.241 | 0.001 | 0.482 (95% of test) | 0.486 | 0.499 | 0.618 | -0.001 | 0.474 |
 
 ## Training runs
 
@@ -47,7 +58,7 @@ Best layer per model for the 11-class mine/theirs probe; the same layer's other 
 |---|---|---|---|
 | gnubg_seed0 | 90.0M | 0.2812 | 42 |
 | random_seed0 | 90.0M | 0.7869 | 49 |
-| random_seed1 | 9.0M | 1.4303 | running |
+| random_seed1 | 30.6M | 1.1869 | running |
 
 ## Error analysis (linear probe, best layer of each trained model)
 
@@ -59,6 +70,15 @@ Best layer per model for the 11-class mine/theirs probe; the same layer's other 
 - Most common errors (share of all errors): theirs 1 read as empty 17.1%; theirs 2 read as theirs 1 8.3%; empty read as theirs 1 8.0%.
 - Per point: my home board (1-6) 0.651, outer boards (7-18) 0.815, their home board (19-24) 0.700.
 - Other targets (R²): pip_diff 0.771, bar_mine 0.608, bar_theirs 0.684, off_mine 0.945, off_theirs 0.929; pip-difference MAE 23.3 pips.
+
+### gnubg_seed0, read at eot, layer 7
+
+- Test positions never seen in training: 86.8%. Accuracy on them 0.734 (all positions 0.753).
+- By the turn just played: ordinary 0.748 (control 0.586); hit 0.735 (control 0.580); bearoff 0.781 (control 0.662).
+- Recall by class: theirs 5+ 0.63, theirs 4 0.32, theirs 3 0.36, theirs 2 0.75, theirs 1 0.15, empty 0.95, mine 1 0.27, mine 2 0.81, mine 3 0.47, mine 4 0.38, mine 5+ 0.72.
+- Most common errors (share of all errors): theirs 1 read as empty 14.8%; mine 1 read as empty 11.1%; theirs 3 read as theirs 2 10.0%.
+- Per point: my home board (1-6) 0.689, outer boards (7-18) 0.831, their home board (19-24) 0.660.
+- Other targets (R²): pip_diff 0.753, bar_mine 0.491, bar_theirs 0.449, off_mine 0.901, off_theirs 0.900; pip-difference MAE 17.2 pips.
 
 ### random_seed0, read at eot, layer 7
 
