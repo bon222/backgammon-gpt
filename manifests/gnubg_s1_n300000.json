@@ -1,0 +1,61 @@
+{
+  "dataset": "gnubg_s1_n300000",
+  "regime": "gnubg",
+  "seed": 1,
+  "num_games": 300000,
+  "game_seed_rule": "game i uses seed = dataset_seed * 1_000_000 + i; dice rng = Random(f'{seed}:dice'), policy rng = Random(f'{seed}:policy')",
+  "players": {
+    "x": "gnubg",
+    "o": "gnubg"
+  },
+  "settings": {
+    "openspiel_game": "backgammon",
+    "openspiel_params": {
+      "max_player_turns": 500,
+      "scoring_type": "winloss_scoring",
+      "hyper_backgammon": false
+    },
+    "random_mode": null,
+    "gnubg_plies": 0,
+    "cube": "none (cubeless)"
+  },
+  "split": {
+    "fractions": [
+      0.9,
+      0.05,
+      0.05
+    ],
+    "seed": 1,
+    "counts": {
+      "train": 270000,
+      "val": 15000,
+      "test": 15000
+    }
+  },
+  "stats": {
+    "total_turns": 16621850,
+    "no_result_games": 1,
+    "engine_fallbacks": 0
+  },
+  "timing": {
+    "seconds": 423.09,
+    "workers": 8,
+    "games_per_second": 709.06,
+    "machine": "arm64",
+    "platform": "macOS-26.6.2-arm64-arm-64bit"
+  },
+  "versions": {
+    "python": "3.12.13",
+    "open_spiel": "2.0.2"
+  },
+  "git": {
+    "commit": "adbf0eda8e96660274a74b610d2abeb10ffc5fc7",
+    "dirty": false
+  },
+  "created": "2026-12-07T13:27:12",
+  "files": [
+    "games.jsonl.gz",
+    "splits.json",
+    "manifest.json"
+  ]
+}
