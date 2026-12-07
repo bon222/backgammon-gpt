@@ -1,0 +1,81 @@
+{
+  "args": {
+    "data": "data/random_s1_n200000",
+    "out": "runs/random_seed1",
+    "seed": 1,
+    "tokens": 90000000.0,
+    "batch_tokens": 16384,
+    "lr": 0.001,
+    "warmup": 0.02,
+    "weight_decay": 0.1,
+    "clip": 1.0,
+    "block_size": 1536,
+    "n_layer": 8,
+    "n_head": 8,
+    "d_model": 256,
+    "val_games": 1000,
+    "evals": 50,
+    "snapshots": "0.1,0.25,0.5",
+    "bench": false,
+    "bench_steps": 20
+  },
+  "model": {
+    "vocab_size": 151,
+    "block_size": 1536,
+    "n_layer": 8,
+    "n_head": 8,
+    "d_model": 256,
+    "dropout": 0.0
+  },
+  "params": 6750464,
+  "device": "mps",
+  "torch": "2.15.0",
+  "git_commit": "7467b3be38926aeac882e070aca49912d1d01996",
+  "data_stats": {
+    "dataset": "random_s1_n200000",
+    "scheme": "hop",
+    "max_len": 1536,
+    "mask_kinds": [
+      "dice",
+      "result"
+    ],
+    "dropped": {
+      "train": {
+        "too_long": 951,
+        "no_result": 0
+      },
+      "val": {
+        "too_long": 43,
+        "no_result": 0
+      },
+      "test": {
+        "too_long": 47,
+        "no_result": 0
+      }
+    },
+    "splits": {
+      "train": {
+        "games": 179049,
+        "tokens": 107479700,
+        "loss_tokens": 72627006,
+        "mean_len": 600.2809286843267,
+        "max_len": 1536
+      },
+      "val": {
+        "games": 9957,
+        "tokens": 5936912,
+        "loss_tokens": 4011714,
+        "mean_len": 596.255096916742,
+        "max_len": 1531
+      },
+      "test": {
+        "games": 9953,
+        "tokens": 5960306,
+        "loss_tokens": 4027318,
+        "mean_len": 598.8451723098564,
+        "max_len": 1526
+      }
+    },
+    "seconds": 10.9
+  }
+}

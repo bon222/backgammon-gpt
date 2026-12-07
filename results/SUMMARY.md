@@ -16,6 +16,17 @@ Legal-turn rate by the TRUE turn's type (greedy):
 |---|---|---|---|---|---|---|
 | random_seed0 | final | random_s1_n200000 | 0.831 (n=83) | 0.785 (n=1157) | 0.680 (n=519) | 0.813 (n=241) |
 
+## Constrained decoding: the model picks among legal turns
+
+Only turns with at least 2 distinct legal turns. Agreement = same resulting board as gnubg 0-ply. Equity loss in gnubg's 0-ply evaluation. The random legal player is the expectation over a uniform choice. 95% CIs bootstrap over games.
+
+| model | ckpt | positions | decisions | gnubg agreement | random-player agreement | equity loss | random-player equity loss | mean P(gnubg move) | P(any legal turn) |
+|---|---|---|---|---|---|---|---|---|---|
+| random_seed0 | final | gnubg_s1_n300000 | 1581 | 0.137 [0.119, 0.156] | 0.127 | 0.233 [0.219, 0.249] | 0.2438 | 0.127 | 0.646 |
+| random_seed0 | final | random_s1_n200000 | 1652 | 0.102 [0.086, 0.119] | 0.115 | 0.352 [0.336, 0.368] | 0.3122 | 0.107 | 0.593 |
+| random_seed0 | init | gnubg_s1_n300000 | 1581 | 0.104 [0.089, 0.119] | 0.127 | 0.230 [0.215, 0.244] | 0.2438 | 0.119 | 0.000 |
+| random_seed0 | init | random_s1_n200000 | 1652 | 0.100 [0.086, 0.116] | 0.115 | 0.339 [0.323, 0.355] | 0.3122 | 0.107 | 0.000 |
+
 ## Board probes (held-out test games)
 
 Best layer per model for the 11-class mine/theirs probe; the same layer's other numbers. `init` = random-weight control. Majority = always predict each point's most common class. 'eot' = read at the end of turn t (the proposal's position); 'dice' = read at turn t+1's dice, where the model must choose its next move (same labels). 'MLP' = the one-hidden-layer backup probe.
@@ -25,12 +36,15 @@ Best layer per model for the 11-class mine/theirs probe; the same layer's other 
 | random_seed0 | 10pct | random_s1_n200000 | eot linear | 6 | 0.506 [0.503, 0.509] | 0.253 | 0.001 | 0.489 (95% of test) | 0.494 | 0.505 | 0.636 | 0.010 | 0.474 |
 | random_seed0 | 25pct | random_s1_n200000 | eot linear | 6 | 0.516 [0.513, 0.520] | 0.279 | 0.001 | 0.499 (95% of test) | 0.494 | 0.516 | 0.660 | 0.026 | 0.474 |
 | random_seed0 | 50pct | random_s1_n200000 | eot linear | 6 | 0.532 [0.529, 0.535] | 0.314 | 0.002 | 0.515 (95% of test) | 0.494 | 0.529 | 0.696 | 0.129 | 0.474 |
+| random_seed0 | final | random_s1_n200000 | dice linear | 8 | 0.745 [0.742, 0.748] | 0.587 | 0.024 | 0.736 (96% of test) | 0.492 | 0.558 | 0.893 | 0.771 | 0.471 |
 | random_seed0 | final | random_s1_n200000 | eot linear | 7 | 0.550 [0.546, 0.553] | 0.341 | 0.005 | 0.532 (95% of test) | 0.495 | 0.568 | 0.720 | 0.182 | 0.474 |
+| random_seed0 | init | random_s1_n200000 | dice linear | 8 | 0.494 [0.490, 0.497] | 0.232 | 0.001 | 0.478 (96% of test) | 0.482 | 0.493 | 0.611 | -0.000 | 0.471 |
 | random_seed0 | init | random_s1_n200000 | eot linear | 8 | 0.500 [0.497, 0.503] | 0.241 | 0.001 | 0.482 (95% of test) | 0.486 | 0.499 | 0.618 | -0.001 | 0.474 |
 
 ## Training runs
 
 | run | tokens seen | final val loss | minutes |
 |---|---|---|---|
-| gnubg_seed0 | 68.4M | 0.3333 | running |
+| gnubg_seed0 | 90.0M | 0.2812 | 42 |
 | random_seed0 | 90.0M | 0.7869 | 49 |
+| random_seed1 | 3.6M | 1.7778 | running |

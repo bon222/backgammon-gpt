@@ -57,3 +57,8 @@ random_seed0 final: 197030 train / 95733 test positions (36s)
 wrote results/probes/random_seed0__final__random_s1_n200000.json
 random_seed0 final on random_s1_n200000: loss 0.7910 (unigram 3.6417)  legal 0.763  sampled-legal 0.594  gnubg-agree 0.189  eq-loss 0.2960  (51s)
 figures: ['fig_by_type.png', 'fig_dynamics.png', 'fig_frames.png', 'fig_loss.png', 'fig_per_point.png', 'fig_pip_r2.png', 'fig_probe_acc.png', 'fig_probe_macro.png']
+=== runs/gnubg_seed0  Mon Dec  7 17:42:30 EST 2026
+loaded 3000 game records in 14s
+gnubg_seed0 init: 110792 train / 56353 test positions (24s)
+  layer 0: rel11 0.578 (macro 0.259, exact 0.000)  abs11 0.577  rel3 0.721  pip R2 -0.003
+  layer 1: rel11 0.584 (macro 0.273, exact 0.004)  abs11 0.582  rel3 0.726  pip R2 -0.003

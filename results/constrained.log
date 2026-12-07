@@ -1,1 +1,6 @@
 === runs/random_seed0 on random positions  Mon Dec  7 17:26:10 EST 2026
+random_seed0 init on random_s1_n200000: 1652 decisions  gnubg-agree 0.100 (random 0.115)  eq-loss 0.3387 (random 0.3122)  legal-mass 0.000  (286s)
+random_seed0 final on random_s1_n200000: 1652 decisions  gnubg-agree 0.102 (random 0.115)  eq-loss 0.3520 (random 0.3122)  legal-mass 0.593  (282s)
+=== runs/random_seed0 on gnubg positions  Mon Dec  7 17:35:59 EST 2026
+random_seed0 init on gnubg_s1_n300000: 1581 decisions  gnubg-agree 0.104 (random 0.127)  eq-loss 0.2301 (random 0.2438)  legal-mass 0.000  (186s)
+random_seed0 final on gnubg_s1_n300000: 1581 decisions  gnubg-agree 0.137 (random 0.127)  eq-loss 0.2330 (random 0.2438)  legal-mass 0.646  (174s)

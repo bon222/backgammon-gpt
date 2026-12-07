@@ -30,6 +30,7 @@ COLORS = {"random": "#2a78d6", "gnubg": "#eb6834"}  # validated pair (dataviz pa
 GREY = "#7a7974"
 INK, INK2 = "#0b0b0b", "#52514e"
 LABEL = {"random": "random-legal data", "gnubg": "engine-guided data (gnubg)"}
+WHERE = {"": "read at end of turn", "_dice": "read at next turn's dice"}
 
 plt.rcParams.update({
     "figure.dpi": 150, "savefig.dpi": 200, "font.size": 10,
@@ -103,7 +104,7 @@ def plot_layers(ax, trained, control, baseline, regime, ylabel):
     ax.legend(loc="lower right", fontsize=8.5)
 
 
-def fig_probe(probes, key, metric, ylabel, fname, title, baseline_key=None):
+def fig_probe(probes, key, metric, ylabel, fname, title, baseline_key=None, tag=""):
     trained = probe_series(probes, key, metric, "final")
     control = probe_series(probes, key, metric, "init")
     regimes = [r for r in ("random", "gnubg") if r in trained or r in control]
@@ -119,13 +120,13 @@ def fig_probe(probes, key, metric, ylabel, fname, title, baseline_key=None):
                   and metric in p["baselines"][baseline_key]]
             base = float(np.mean(bs)) if bs else None
         plot_layers(ax, trained, control, base, reg, ylabel)
-    fig.suptitle(title, color=INK, fontsize=12, x=0.01, ha="left")
+    fig.suptitle(f"{title} [{WHERE[tag]}]", color=INK, fontsize=11, x=0.01, ha="left")
     fig.tight_layout()
-    fig.savefig(FIG / fname)
+    fig.savefig(FIG / fname.replace(".png", f"{tag}.png"))
     plt.close(fig)
 
 
-def fig_frames(probes):
+def fig_frames(probes, tag=""):
     """Mine/theirs (relative) vs absolute frame, trained models."""
     rel = probe_series(probes, "rel11", "acc", "final")
     ab = probe_series(probes, "abs11", "acc", "final")
@@ -142,10 +143,10 @@ def fig_frames(probes):
                 label=f"{LABEL[reg]}: absolute (X/O)")
     ax.set_xlabel("layer (0 = embeddings only)")
     ax.set_ylabel("per-point accuracy (11 classes)")
-    ax.set_title("Which frame is linearly readable?", loc="left")
+    ax.set_title(f"Which frame is linearly readable? [{WHERE[tag]}]", loc="left")
     ax.legend(fontsize=8)
     fig.tight_layout()
-    fig.savefig(FIG / "fig_frames.png")
+    fig.savefig(FIG / f"fig_frames{tag}.png")
     plt.close(fig)
 
 
@@ -153,7 +154,7 @@ def best_layer(p, key="rel11", metric="acc"):
     return max(p["layers"], key=lambda l: l[key][metric])
 
 
-def fig_by_type(probes):
+def fig_by_type(probes, tag=""):
     """Probe accuracy at each model's best layer, by turn type, with 95% CIs."""
     finals = [p for p in probes if p["ckpt"] == "final" and p["dataset"].startswith(regime_of(p["run"]))]
     if not finals:
@@ -177,10 +178,10 @@ def fig_by_type(probes):
     ax.set_ylabel("per-point accuracy (11 classes)")
     ymin = min(b.get_height() for b in ax.patches) - 0.05
     ax.set_ylim(max(0, ymin), 1.0)
-    ax.set_title("Board read-out by turn type (best layer, 95% CI over games)", loc="left")
+    ax.set_title(f"By turn type (best layer, 95% CI) [{WHERE[tag]}]", loc="left")
     ax.legend(fontsize=7.5, loc="lower left")
     fig.tight_layout()
-    fig.savefig(FIG / "fig_by_type.png")
+    fig.savefig(FIG / f"fig_by_type{tag}.png")
     plt.close(fig)
 
 
@@ -211,7 +212,7 @@ def fig_loss(training, play):
     plt.close(fig)
 
 
-def fig_per_point(probes):
+def fig_per_point(probes, tag=""):
     """Which points can the probe read? Best layer, trained vs control."""
     finals = [p for p in probes if p["ckpt"] in ("final", "init")
               and p["dataset"].startswith(regime_of(p["run"])) and p["run"].endswith("seed0")]
@@ -239,14 +240,14 @@ def fig_per_point(probes):
     ax.set_ylim(top=1.06)
     ax.set_xlabel("point, numbered from the view of the player to move (1-24)")
     ax.set_ylabel("per-point accuracy (11 classes)")
-    ax.set_title("Where on the board is the probe right? (seed 0, test games)", loc="left")
+    ax.set_title(f"Where on the board is the probe right? (seed 0) [{WHERE[tag]}]", loc="left")
     ax.legend(fontsize=7.5, loc="lower center", ncol=2)
     fig.tight_layout()
-    fig.savefig(FIG / "fig_per_point.png")
+    fig.savefig(FIG / f"fig_per_point{tag}.png")
     plt.close(fig)
 
 
-def fig_dynamics(probes, training):
+def fig_dynamics(probes, training, tag=""):
     """When does the board become readable? Best-layer probe accuracy at the
     saved snapshots (left) and validation loss (right): two charts, one axis each."""
     snaps = defaultdict(list)
@@ -267,14 +268,14 @@ def fig_dynamics(probes, training):
                     color=COLORS[reg], label=LABEL[reg])
     a1.set_xlabel("training tokens (millions)")
     a1.set_ylabel("best-layer per-point accuracy")
-    a1.set_title("Board read-out during training", loc="left")
+    a1.set_title(f"Board read-out during training [{WHERE[tag]}]", loc="left")
     a1.legend(fontsize=8)
     a2.set_xlabel("training tokens (millions)")
     a2.set_ylabel("validation loss")
     a2.set_title("Validation loss (same runs)", loc="left")
     a2.legend(fontsize=8)
     fig.tight_layout()
-    fig.savefig(FIG / "fig_dynamics.png")
+    fig.savefig(FIG / f"fig_dynamics{tag}.png")
     plt.close(fig)
 
 
@@ -329,14 +330,14 @@ def fig_anchor(probes_eot, probes_dice):
     fig, axes = plt.subplots(1, len(regimes), figsize=(5.2 * len(regimes), 3.8), sharey=True,
                              squeeze=False)
     for ax, reg in zip(axes[0], regimes):
-        for probes, marker, name in ((probes_eot, "o", "eot of turn t"),
-                                     (probes_dice, "^", "dice of turn t+1")):
+        for probes, marker, name, alpha in ((probes_eot, "o", "eot of turn t", 0.5),
+                                            (probes_dice, "^", "dice of turn t+1", 1.0)):
             for ck, color, ls, lw in (("final", COLORS[reg], "-", 2), ("init", GREY, "--", 1.4)):
                 ys = [np.array([l["rel11"]["acc"] for l in p["layers"]]) for p in probes
                       if p["ckpt"] == ck and regime_of(p["run"]) == reg and p["dataset"].startswith(reg)]
                 if ys:
                     ax.plot(np.arange(len(ys[0])), np.mean(ys, 0), color=color, ls=ls, lw=lw,
-                            marker=marker, ms=4.5,
+                            marker=marker, ms=4.5, alpha=alpha if ck == "final" else 1.0,
                             label=f"{'trained' if ck == 'final' else 'random-weight'}: {name}")
         ax.set_xlabel("layer (0 = embeddings only)")
         ax.set_ylabel("per-point accuracy (11 classes)")
@@ -440,17 +441,18 @@ def main():
     play = load_json_dir(RES / "play")
     constrained = load_json_dir(RES / "constrained") if (RES / "constrained").exists() else []
     training = load_training()
-    fig_probe(probes, "rel11", "acc", "per-point accuracy (11 classes)", "fig_probe_acc.png",
-              "Linear probe: can the board be read? (mine/theirs, 11 classes per point)", "rel11")
-    fig_probe(probes, "rel11", "macro_acc", "macro accuracy (each class equal)", "fig_probe_macro.png",
-              "Same probe, macro accuracy")
-    fig_probe(probes, "pip_diff", "r2", "R² (pip difference, mine - theirs)", "fig_pip_r2.png",
-              "Linear probe: the race (pip difference)")
-    fig_frames(probes)
-    fig_by_type(probes)
+    for group, tag in ((probes, ""), (probes_dice, "_dice")):
+        fig_probe(group, "rel11", "acc", "per-point accuracy (11 classes)", "fig_probe_acc.png",
+                  "Linear probe: can the board be read? (mine/theirs, 11 classes)", "rel11", tag=tag)
+        fig_probe(group, "rel11", "macro_acc", "macro accuracy (each class equal)", "fig_probe_macro.png",
+                  "Same probe, macro accuracy", tag=tag)
+        fig_probe(group, "pip_diff", "r2", "R² (pip difference, mine - theirs)", "fig_pip_r2.png",
+                  "Linear probe: the race (pip difference)", tag=tag)
+        fig_frames(group, tag=tag)
+        fig_by_type(group, tag=tag)
+        fig_per_point(group, tag=tag)
+        fig_dynamics(group, training, tag=tag)
     fig_loss(training, play)
-    fig_per_point(probes)
-    fig_dynamics(probes, training)
     fig_h2(constrained)
     fig_anchor(probes, probes_dice)
     summary_md(probes_all, play, training, constrained)
