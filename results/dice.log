@@ -108,3 +108,15 @@ gnubg_seed0 final: 108792 train / 55353 test positions (36s)
 wrote results/probes/gnubg_seed0__final__gnubg_s1_n300000__dice.json
 loaded 3000 game records in 16s
 gnubg_seed0 init: 108792 train / 55353 test positions (26s)
+  layer 0: rel11 0.574 (macro 0.261, exact 0.000)  abs11 0.573  rel3 0.722  pip R2 -0.002  MLP rel11 0.585
+  layer 4: rel11 0.586 (macro 0.285, exact 0.003)  abs11 0.585  rel3 0.736  pip R2 -0.001  MLP rel11 0.616
+  layer 6: rel11 0.588 (macro 0.287, exact 0.002)  abs11 0.587  rel3 0.739  pip R2 -0.001  MLP rel11 0.615
+  layer 8: rel11 0.588 (macro 0.288, exact 0.003)  abs11 0.587  rel3 0.740  pip R2 -0.001  MLP rel11 0.614
+wrote results/probes/gnubg_seed0__init__gnubg_s1_n300000__dice__mlp.json
+gnubg_seed0 final: 108792 train / 55353 test positions (26s)
+  layer 0: rel11 0.589 (macro 0.276, exact 0.000)  abs11 0.589  rel3 0.739  pip R2 -0.001  MLP rel11 0.587
+  layer 4: rel11 0.752 (macro 0.568, exact 0.052)  abs11 0.707  rel3 0.894  pip R2 0.557  MLP rel11 0.783
+  layer 6: rel11 0.865 (macro 0.734, exact 0.101)  abs11 0.710  rel3 0.958  pip R2 0.825  MLP rel11 0.891
+  layer 8: rel11 0.874 (macro 0.740, exact 0.082)  abs11 0.697  rel3 0.965  pip R2 0.836  MLP rel11 0.912
+wrote results/probes/gnubg_seed0__final__gnubg_s1_n300000__dice__mlp.json
+figures: ['fig_anchor.png', 'fig_by_type.png', 'fig_by_type_dice.png', 'fig_dynamics.png', 'fig_dynamics_dice.png', 'fig_frames.png', 'fig_frames_dice.png', 'fig_h2_moves.png', 'fig_loss.png', 'fig_per_point.png', 'fig_per_point_dice.png', 'fig_pip_r2.png', 'fig_pip_r2_dice.png', 'fig_probe_acc.png', 'fig_probe_acc_dice.png', 'fig_probe_macro.png', 'fig_probe_macro_dice.png', 'fig_same_positions_dice.png']

@@ -1,1 +1,48 @@
 loaded 3000 game records in 18s
+random_seed0 final: 108792 train / 55353 test positions (24s)
+  layer 0: rel11 0.589 (macro 0.278, exact 0.000)  abs11 0.589  rel3 0.740  pip R2 -0.002
+  layer 1: rel11 0.665 (macro 0.429, exact 0.016)  abs11 0.639  rel3 0.820  pip R2 0.112
+  layer 2: rel11 0.668 (macro 0.437, exact 0.016)  abs11 0.640  rel3 0.822  pip R2 0.142
+  layer 3: rel11 0.690 (macro 0.468, exact 0.021)  abs11 0.641  rel3 0.843  pip R2 0.323
+  layer 4: rel11 0.708 (macro 0.494, exact 0.030)  abs11 0.652  rel3 0.859  pip R2 0.397
+  layer 5: rel11 0.750 (macro 0.551, exact 0.034)  abs11 0.655  rel3 0.894  pip R2 0.631
+  layer 6: rel11 0.805 (macro 0.634, exact 0.052)  abs11 0.661  rel3 0.929  pip R2 0.776
+  layer 7: rel11 0.837 (macro 0.687, exact 0.065)  abs11 0.665  rel3 0.947  pip R2 0.840
+  layer 8: rel11 0.837 (macro 0.684, exact 0.060)  abs11 0.663  rel3 0.949  pip R2 0.827
+wrote results/probes/random_seed0__final__gnubg_s1_n300000__dice.json
+random_seed0 init: 108792 train / 55353 test positions (31s)
+  layer 0: rel11 0.574 (macro 0.261, exact 0.000)  abs11 0.573  rel3 0.722  pip R2 -0.002
+  layer 1: rel11 0.575 (macro 0.268, exact 0.001)  abs11 0.574  rel3 0.721  pip R2 -0.002
+  layer 2: rel11 0.580 (macro 0.277, exact 0.002)  abs11 0.579  rel3 0.728  pip R2 -0.002
+  layer 3: rel11 0.583 (macro 0.282, exact 0.003)  abs11 0.582  rel3 0.733  pip R2 -0.001
+  layer 4: rel11 0.586 (macro 0.285, exact 0.003)  abs11 0.585  rel3 0.736  pip R2 -0.001
+  layer 5: rel11 0.586 (macro 0.286, exact 0.003)  abs11 0.585  rel3 0.738  pip R2 -0.001
+  layer 6: rel11 0.588 (macro 0.287, exact 0.002)  abs11 0.587  rel3 0.739  pip R2 -0.001
+  layer 7: rel11 0.588 (macro 0.288, exact 0.003)  abs11 0.587  rel3 0.739  pip R2 -0.001
+  layer 8: rel11 0.588 (macro 0.288, exact 0.003)  abs11 0.587  rel3 0.740  pip R2 -0.001
+wrote results/probes/random_seed0__init__gnubg_s1_n300000__dice.json
+loaded 3000 game records in 22s
+gnubg_seed0 final: 195030 train / 94733 test positions (34s)
+  layer 0: rel11 0.492 (macro 0.230, exact 0.001)  abs11 0.491  rel3 0.611  pip R2 -0.000
+  layer 1: rel11 0.556 (macro 0.361, exact 0.006)  abs11 0.534  rel3 0.726  pip R2 0.054
+  layer 2: rel11 0.565 (macro 0.369, exact 0.009)  abs11 0.538  rel3 0.734  pip R2 0.069
+  layer 3: rel11 0.602 (macro 0.399, exact 0.017)  abs11 0.544  rel3 0.772  pip R2 0.211
+  layer 4: rel11 0.611 (macro 0.406, exact 0.018)  abs11 0.575  rel3 0.780  pip R2 0.307
+  layer 5: rel11 0.646 (macro 0.458, exact 0.019)  abs11 0.580  rel3 0.810  pip R2 0.452
+  layer 6: rel11 0.695 (macro 0.527, exact 0.023)  abs11 0.575  rel3 0.848  pip R2 0.593
+  layer 7: rel11 0.734 (macro 0.590, exact 0.025)  abs11 0.574  rel3 0.872  pip R2 0.717
+  layer 8: rel11 0.723 (macro 0.576, exact 0.013)  abs11 0.570  rel3 0.865  pip R2 0.689
+wrote results/probes/gnubg_seed0__final__random_s1_n200000__dice.json
+gnubg_seed0 init: 195030 train / 94733 test positions (39s)
+  layer 0: rel11 0.482 (macro 0.195, exact 0.001)  abs11 0.482  rel3 0.590  pip R2 -0.001
+  layer 1: rel11 0.484 (macro 0.202, exact 0.001)  abs11 0.484  rel3 0.593  pip R2 -0.001
+  layer 2: rel11 0.488 (macro 0.213, exact 0.001)  abs11 0.487  rel3 0.600  pip R2 -0.001
+  layer 3: rel11 0.490 (macro 0.220, exact 0.001)  abs11 0.490  rel3 0.604  pip R2 -0.001
+  layer 4: rel11 0.492 (macro 0.226, exact 0.001)  abs11 0.491  rel3 0.607  pip R2 -0.001
+  layer 5: rel11 0.493 (macro 0.227, exact 0.001)  abs11 0.492  rel3 0.609  pip R2 -0.000
+  layer 6: rel11 0.493 (macro 0.229, exact 0.001)  abs11 0.493  rel3 0.610  pip R2 -0.000
+  layer 7: rel11 0.493 (macro 0.230, exact 0.001)  abs11 0.493  rel3 0.611  pip R2 -0.000
+  layer 8: rel11 0.494 (macro 0.232, exact 0.001)  abs11 0.493  rel3 0.611  pip R2 -0.000
+wrote results/probes/gnubg_seed0__init__random_s1_n200000__dice.json
+figures: ['fig_anchor.png', 'fig_by_type.png', 'fig_by_type_dice.png', 'fig_dynamics.png', 'fig_dynamics_dice.png', 'fig_frames.png', 'fig_frames_dice.png', 'fig_h2_moves.png', 'fig_loss.png', 'fig_per_point.png', 'fig_per_point_dice.png', 'fig_pip_r2.png', 'fig_pip_r2_dice.png', 'fig_probe_acc.png', 'fig_probe_acc_dice.png', 'fig_probe_macro.png', 'fig_probe_macro_dice.png', 'fig_same_positions_dice.png']
+=== cross_dice finished Mon Dec  7 18:58:33 EST 2026

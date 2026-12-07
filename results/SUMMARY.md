@@ -46,29 +46,37 @@ Best layer per model for the 11-class mine/theirs probe; the same layer's other 
 | gnubg_seed0 | 50pct | gnubg_s1_n300000 | dice linear | 7 | 0.795 [0.793, 0.798] | 0.616 | 0.046 | 0.777 (88% of test) | 0.589 | 0.715 | 0.927 | 0.753 | 0.521 |
 | gnubg_seed0 | 50pct | gnubg_s1_n300000 | eot linear | 6 | 0.687 [0.685, 0.690] | 0.439 | 0.019 | 0.663 (87% of test) | 0.591 | 0.691 | 0.839 | 0.466 | 0.524 |
 | gnubg_seed0 | final | gnubg_s1_n300000 | dice linear | 7 | 0.892 [0.890, 0.894] | 0.774 | 0.128 | 0.884 (88% of test) | 0.589 | 0.706 | 0.971 | 0.886 | 0.521 |
+| gnubg_seed0 | final | gnubg_s1_n300000 | dice MLP | 8 | 0.912 [0.910, 0.914] | 0.840 | 0.202 | 0.904 (88% of test) | 0.587 | 0.697 | 0.965 | 0.836 | 0.521 |
 | gnubg_seed0 | final | gnubg_s1_n300000 | eot linear | 7 | 0.753 [0.751, 0.755] | 0.529 | 0.019 | 0.734 (87% of test) | 0.591 | 0.696 | 0.888 | 0.753 | 0.524 |
+| gnubg_seed0 | final | random_s1_n200000 | dice linear | 7 | 0.734 [0.730, 0.739] | 0.590 | 0.025 | 0.725 (96% of test) | 0.492 | 0.574 | 0.872 | 0.717 | 0.471 |
 | gnubg_seed0 | init | gnubg_s1_n300000 | dice linear | 8 | 0.588 [0.586, 0.590] | 0.288 | 0.003 | 0.566 (88% of test) | 0.574 | 0.587 | 0.740 | -0.001 | 0.521 |
+| gnubg_seed0 | init | gnubg_s1_n300000 | dice MLP | 4 | 0.616 [0.613, 0.618] | 0.331 | 0.022 | 0.589 (88% of test) | 0.585 | 0.585 | 0.736 | -0.001 | 0.521 |
 | gnubg_seed0 | init | gnubg_s1_n300000 | eot linear | 8 | 0.601 [0.598, 0.603] | 0.297 | 0.016 | 0.574 (87% of test) | 0.578 | 0.599 | 0.748 | -0.002 | 0.524 |
+| gnubg_seed0 | init | random_s1_n200000 | dice linear | 8 | 0.494 [0.490, 0.497] | 0.232 | 0.001 | 0.478 (96% of test) | 0.482 | 0.493 | 0.611 | -0.000 | 0.471 |
 | random_seed0 | 10pct | random_s1_n200000 | dice linear | 5 | 0.508 [0.504, 0.511] | 0.261 | 0.002 | 0.492 (96% of test) | 0.491 | 0.506 | 0.645 | 0.111 | 0.471 |
 | random_seed0 | 10pct | random_s1_n200000 | eot linear | 6 | 0.506 [0.503, 0.509] | 0.253 | 0.001 | 0.489 (95% of test) | 0.494 | 0.505 | 0.636 | 0.010 | 0.474 |
 | random_seed0 | 25pct | random_s1_n200000 | dice linear | 7 | 0.529 [0.525, 0.532] | 0.304 | 0.002 | 0.513 (96% of test) | 0.491 | 0.522 | 0.691 | 0.236 | 0.471 |
 | random_seed0 | 25pct | random_s1_n200000 | eot linear | 6 | 0.516 [0.513, 0.520] | 0.279 | 0.001 | 0.499 (95% of test) | 0.494 | 0.516 | 0.660 | 0.026 | 0.474 |
 | random_seed0 | 50pct | random_s1_n200000 | dice linear | 7 | 0.575 [0.572, 0.579] | 0.370 | 0.003 | 0.561 (96% of test) | 0.492 | 0.539 | 0.751 | 0.304 | 0.471 |
 | random_seed0 | 50pct | random_s1_n200000 | eot linear | 6 | 0.532 [0.529, 0.535] | 0.314 | 0.002 | 0.515 (95% of test) | 0.494 | 0.529 | 0.696 | 0.129 | 0.474 |
+| random_seed0 | final | gnubg_s1_n300000 | dice linear | 7 | 0.837 [0.835, 0.840] | 0.687 | 0.065 | 0.824 (88% of test) | 0.589 | 0.665 | 0.947 | 0.840 | 0.521 |
 | random_seed0 | final | random_s1_n200000 | dice linear | 8 | 0.745 [0.742, 0.748] | 0.587 | 0.024 | 0.736 (96% of test) | 0.492 | 0.558 | 0.893 | 0.771 | 0.471 |
 | random_seed0 | final | random_s1_n200000 | dice MLP | 8 | 0.772 [0.768, 0.775] | 0.653 | 0.055 | 0.763 (96% of test) | 0.490 | 0.558 | 0.893 | 0.771 | 0.471 |
 | random_seed0 | final | random_s1_n200000 | eot linear | 7 | 0.550 [0.546, 0.553] | 0.341 | 0.005 | 0.532 (95% of test) | 0.495 | 0.568 | 0.720 | 0.182 | 0.474 |
+| random_seed0 | init | gnubg_s1_n300000 | dice linear | 8 | 0.588 [0.586, 0.590] | 0.288 | 0.003 | 0.566 (88% of test) | 0.574 | 0.587 | 0.740 | -0.001 | 0.521 |
 | random_seed0 | init | random_s1_n200000 | dice linear | 8 | 0.494 [0.490, 0.497] | 0.232 | 0.001 | 0.478 (96% of test) | 0.482 | 0.493 | 0.611 | -0.000 | 0.471 |
 | random_seed0 | init | random_s1_n200000 | dice MLP | 4 | 0.505 [0.501, 0.508] | 0.264 | 0.004 | 0.488 (96% of test) | 0.490 | 0.491 | 0.607 | -0.001 | 0.471 |
 | random_seed0 | init | random_s1_n200000 | eot linear | 8 | 0.500 [0.497, 0.503] | 0.241 | 0.001 | 0.482 (95% of test) | 0.486 | 0.499 | 0.618 | -0.001 | 0.474 |
+| random_seed1 | init | random_s1_n200000 | eot linear | 8 | 0.499 [0.496, 0.502] | 0.239 | 0.001 | 0.482 (95% of test) | 0.486 | 0.499 | 0.617 | -0.001 | 0.474 |
 
 ## Training runs
 
 | run | tokens seen | final val loss | minutes |
 |---|---|---|---|
 | gnubg_seed0 | 90.0M | 0.2812 | 42 |
+| gnubg_seed1 | 16.2M | 0.7290 | running |
 | random_seed0 | 90.0M | 0.7869 | 49 |
-| random_seed1 | 72.0M | 0.8023 | running |
+| random_seed1 | 90.0M | 0.7540 | 69 |
 
 ## Error analysis (linear probe, best layer of each trained model)
 

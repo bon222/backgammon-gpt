@@ -116,3 +116,21 @@ gnubg_seed0 final: 110792 train / 56353 test positions (31s)
 wrote results/probes/gnubg_seed0__final__gnubg_s1_n300000.json
 gnubg_seed0 final on gnubg_s1_n300000: loss 0.2836 (unigram 3.5108)  legal 0.947  sampled-legal 0.890  gnubg-agree 0.639  eq-loss 0.0413  (39s)
 figures: ['fig_anchor.png', 'fig_by_type.png', 'fig_by_type_dice.png', 'fig_dynamics.png', 'fig_dynamics_dice.png', 'fig_frames.png', 'fig_frames_dice.png', 'fig_h2_moves.png', 'fig_loss.png', 'fig_per_point.png', 'fig_per_point_dice.png', 'fig_pip_r2.png', 'fig_pip_r2_dice.png', 'fig_probe_acc.png', 'fig_probe_acc_dice.png', 'fig_probe_macro.png', 'fig_probe_macro_dice.png']
+=== runs/random_seed1  Mon Dec  7 18:51:14 EST 2026
+loaded 3000 game records in 11s
+random_seed1 init: 197030 train / 95733 test positions (41s)
+  layer 0: rel11 0.486 (macro 0.198, exact 0.001)  abs11 0.486  rel3 0.592  pip R2 -0.001
+  layer 1: rel11 0.489 (macro 0.207, exact 0.001)  abs11 0.488  rel3 0.597  pip R2 -0.001
+  layer 2: rel11 0.493 (macro 0.219, exact 0.001)  abs11 0.493  rel3 0.604  pip R2 -0.001
+  layer 3: rel11 0.496 (macro 0.229, exact 0.001)  abs11 0.495  rel3 0.610  pip R2 -0.001
+  layer 4: rel11 0.498 (macro 0.234, exact 0.001)  abs11 0.497  rel3 0.613  pip R2 -0.001
+  layer 5: rel11 0.498 (macro 0.235, exact 0.001)  abs11 0.497  rel3 0.614  pip R2 -0.001
+  layer 6: rel11 0.499 (macro 0.237, exact 0.001)  abs11 0.498  rel3 0.616  pip R2 -0.001
+  layer 7: rel11 0.499 (macro 0.238, exact 0.001)  abs11 0.498  rel3 0.616  pip R2 -0.001
+  layer 8: rel11 0.499 (macro 0.239, exact 0.001)  abs11 0.499  rel3 0.617  pip R2 -0.001
+wrote results/probes/random_seed1__init__random_s1_n200000.json
+random_seed1 final: 197030 train / 95733 test positions (40s)
+  layer 0: rel11 0.495 (macro 0.229, exact 0.001)  abs11 0.494  rel3 0.614  pip R2 -0.001
+  layer 1: rel11 0.512 (macro 0.269, exact 0.004)  abs11 0.511  rel3 0.642  pip R2 0.001
+  layer 2: rel11 0.525 (macro 0.303, exact 0.004)  abs11 0.523  rel3 0.679  pip R2 0.003
+  layer 3: rel11 0.530 (macro 0.313, exact 0.005)  abs11 0.527  rel3 0.690  pip R2 0.041

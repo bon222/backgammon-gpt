@@ -1,0 +1,81 @@
+{
+  "args": {
+    "data": "data/gnubg_s1_n300000",
+    "out": "runs/gnubg_seed1",
+    "seed": 1,
+    "tokens": 90000000.0,
+    "batch_tokens": 16384,
+    "lr": 0.001,
+    "warmup": 0.02,
+    "weight_decay": 0.1,
+    "clip": 1.0,
+    "block_size": 1536,
+    "n_layer": 8,
+    "n_head": 8,
+    "d_model": 256,
+    "val_games": 1000,
+    "evals": 50,
+    "snapshots": "0.1,0.25,0.5",
+    "bench": false,
+    "bench_steps": 20
+  },
+  "model": {
+    "vocab_size": 151,
+    "block_size": 1536,
+    "n_layer": 8,
+    "n_head": 8,
+    "d_model": 256,
+    "dropout": 0.0
+  },
+  "params": 6750464,
+  "device": "mps",
+  "torch": "2.15.0",
+  "git_commit": "0b5d537158374de2e9995a5dbbc62878cb1562c2",
+  "data_stats": {
+    "dataset": "gnubg_s1_n300000",
+    "scheme": "hop",
+    "max_len": 1536,
+    "mask_kinds": [
+      "dice",
+      "result"
+    ],
+    "dropped": {
+      "train": {
+        "too_long": 6,
+        "no_result": 1
+      },
+      "val": {
+        "too_long": 0,
+        "no_result": 0
+      },
+      "test": {
+        "too_long": 1,
+        "no_result": 0
+      }
+    },
+    "splits": {
+      "train": {
+        "games": 269993,
+        "tokens": 92420559,
+        "loss_tokens": 61963043,
+        "mean_len": 342.3072412988485,
+        "max_len": 1527
+      },
+      "val": {
+        "games": 15000,
+        "tokens": 5133162,
+        "loss_tokens": 3441360,
+        "mean_len": 342.2108,
+        "max_len": 924
+      },
+      "test": {
+        "games": 14999,
+        "tokens": 5123650,
+        "loss_tokens": 3435148,
+        "mean_len": 341.5994399626642,
+        "max_len": 1071
+      }
+    },
+    "seconds": 8.9
+  }
+}
