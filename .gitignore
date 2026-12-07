@@ -11,3 +11,6 @@ __pycache__/
 *.pyc
 .pytest_cache/
 .DS_Store
+
+# Training runs (checkpoints are large; small results are copied to results/)
+runs/
