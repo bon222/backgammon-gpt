@@ -210,6 +210,73 @@ def fig_loss(training, play):
     plt.close(fig)
 
 
+def fig_per_point(probes):
+    """Which points can the probe read? Best layer, trained vs control."""
+    finals = [p for p in probes if p["ckpt"] in ("final", "init")
+              and p["dataset"].startswith(regime_of(p["run"])) and p["run"].endswith("seed0")]
+    if not any(p["ckpt"] == "final" for p in finals):
+        return
+    fig, ax = plt.subplots(figsize=(7.2, 3.8))
+    x = np.arange(1, 25)
+    for p in sorted(finals, key=lambda p: (p["ckpt"] != "final", p["run"])):
+        b = best_layer(p)
+        if "per_point_acc" not in b["rel11"]:
+            continue
+        reg = regime_of(p["run"])
+        if p["ckpt"] == "final":
+            ax.plot(x, b["rel11"]["per_point_acc"], color=COLORS[reg], marker="o", ms=4,
+                    label=f"{LABEL[reg]} (layer {b['layer']})")
+        else:
+            ax.plot(x, b["rel11"]["per_point_acc"], color=COLORS[reg], ls="--", lw=1.2, alpha=0.6,
+                    label=f"random-weight control ({reg} data)")
+    ax.axvspan(0.5, 6.5, color="#ecebe7", alpha=0.6, lw=0)
+    ax.axvspan(18.5, 24.5, color="#ecebe7", alpha=0.6, lw=0)
+    ax.text(3.5, 1.0, "my home board", ha="center", va="bottom", fontsize=8, color=INK2)
+    ax.text(21.5, 1.0, "their home board", ha="center", va="bottom", fontsize=8, color=INK2)
+    ax.set_xticks([1, 6, 12, 18, 24])
+    ax.set_xlim(0.5, 24.5)
+    ax.set_ylim(top=1.06)
+    ax.set_xlabel("point, numbered from the view of the player to move (1-24)")
+    ax.set_ylabel("per-point accuracy (11 classes)")
+    ax.set_title("Where on the board is the probe right? (seed 0, test games)", loc="left")
+    ax.legend(fontsize=7.5, loc="lower center", ncol=2)
+    fig.tight_layout()
+    fig.savefig(FIG / "fig_per_point.png")
+    plt.close(fig)
+
+
+def fig_dynamics(probes, training):
+    """When does the board become readable? Best-layer probe accuracy at the
+    saved snapshots (left) and validation loss (right): two charts, one axis each."""
+    snaps = defaultdict(list)
+    for p in probes:
+        reg = regime_of(p["run"])
+        if p["run"].endswith("seed0") and p["dataset"].startswith(reg):
+            snaps[reg].append((p["tokens_seen"] / 1e6, best_layer(p)["rel11"]["acc"]))
+    if not any(len(v) >= 3 for v in snaps.values()):
+        return
+    fig, (a1, a2) = plt.subplots(1, 2, figsize=(10, 3.6))
+    for reg, pts in snaps.items():
+        pts.sort()
+        a1.plot([t for t, _ in pts], [a for _, a in pts], color=COLORS[reg], marker="o", ms=5,
+                label=LABEL[reg])
+        recs = training.get(f"{reg}_seed0", [])
+        if recs:
+            a2.plot([r["tokens"] / 1e6 for r in recs], [r["val_loss"] for r in recs],
+                    color=COLORS[reg], label=LABEL[reg])
+    a1.set_xlabel("training tokens (millions)")
+    a1.set_ylabel("best-layer per-point accuracy")
+    a1.set_title("Board read-out during training", loc="left")
+    a1.legend(fontsize=8)
+    a2.set_xlabel("training tokens (millions)")
+    a2.set_ylabel("validation loss")
+    a2.set_title("Validation loss (same runs)", loc="left")
+    a2.legend(fontsize=8)
+    fig.tight_layout()
+    fig.savefig(FIG / "fig_dynamics.png")
+    plt.close(fig)
+
+
 # ------------------------------------------------------------------ summary tables
 def fmt_ci(v, ci):
     return f"{v:.3f} [{ci[0]:.3f}, {ci[1]:.3f}]"
@@ -247,14 +314,16 @@ def summary_md(probes, play, training):
               "layer's other numbers. `init` = random-weight control. "
               "Majority = always predict each point's most common class.", "",
               "| model | ckpt | eval data | best layer | per-point acc [95% CI] | macro acc | exact board | "
-              "layer-0 acc (embeddings) | abs-frame acc | 3-class acc | pip-diff R² | majority acc |",
-              "|---|---|---|---|---|---|---|---|---|---|---|---|"]
+              "unseen-position acc | layer-0 acc (embeddings) | abs-frame acc | 3-class acc | pip-diff R² | majority acc |",
+              "|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
         for p in sorted(probes, key=lambda p: (p["run"], p["ckpt"], p["dataset"])):
             b = best_layer(p)
             r = b["rel11"]
+            un = (f"{r['unseen']['acc']:.3f} ({100 * (1 - r['seen_frac']):.0f}% of test)"
+                  if "unseen" in r else "-")
             L.append(f"| {p['run']} | {p['ckpt']} | {p['dataset']} | {b['layer']} | "
                      f"{fmt_ci(r['acc'], r['acc_ci'])} | {r['macro_acc']:.3f} | {r['exact_board']:.3f} | "
-                     f"{p['layers'][0]['rel11']['acc']:.3f} | {b['abs11']['acc']:.3f} | "
+                     f"{un} | {p['layers'][0]['rel11']['acc']:.3f} | {b['abs11']['acc']:.3f} | "
                      f"{b['rel3']['acc']:.3f} | {b['pip_diff']['r2']:.3f} | "
                      f"{p['baselines']['rel11']['acc']:.3f} |")
         L.append("")
@@ -262,8 +331,8 @@ def summary_md(probes, play, training):
         L += ["## Training runs", "", "| run | tokens seen | final val loss | minutes |", "|---|---|---|---|"]
         for run, recs in sorted(training.items()):
             s = RES / "training" / f"{run}__summary.json"
-            mins = json.loads(s.read_text())["minutes"] if s.exists() else float("nan")
-            L.append(f"| {run} | {recs[-1]['tokens'] / 1e6:.1f}M | {recs[-1]['val_loss']:.4f} | {mins:.0f} |")
+            mins = f"{json.loads(s.read_text())['minutes']:.0f}" if s.exists() else "running"
+            L.append(f"| {run} | {recs[-1]['tokens'] / 1e6:.1f}M | {recs[-1]['val_loss']:.4f} | {mins} |")
         L.append("")
     (RES / "SUMMARY.md").write_text("\n".join(L))
 
@@ -283,6 +352,8 @@ def main():
     fig_frames(probes)
     fig_by_type(probes)
     fig_loss(training, play)
+    fig_per_point(probes)
+    fig_dynamics(probes, training)
     summary_md(probes, play, training)
     print("figures:", sorted(p.name for p in FIG.glob("*.png")))
 
