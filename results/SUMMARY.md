@@ -31,15 +31,15 @@ Only turns with at least 2 distinct legal turns. Agreement = same resulting boar
 
 Best layer per model for the 11-class mine/theirs probe; the same layer's other numbers. `init` = random-weight control. Majority = always predict each point's most common class. 'eot' = read at the end of turn t (the proposal's position); 'dice' = read at turn t+1's dice, where the model must choose its next move (same labels). 'MLP' = the one-hidden-layer backup probe.
 
-| model | ckpt | eval data | read at / probe | best layer | per-point acc [95% CI] | macro acc | exact board | unseen-position acc | layer-0 acc (embeddings) | abs-frame acc (linear) | 3-class acc | pip-diff R² | majority acc |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| random_seed0 | 10pct | random_s1_n200000 | eot linear | 6 | 0.506 [0.503, 0.509] | 0.253 | 0.001 | 0.489 (95% of test) | 0.494 | 0.505 | 0.636 | 0.010 | 0.474 |
-| random_seed0 | 25pct | random_s1_n200000 | eot linear | 6 | 0.516 [0.513, 0.520] | 0.279 | 0.001 | 0.499 (95% of test) | 0.494 | 0.516 | 0.660 | 0.026 | 0.474 |
-| random_seed0 | 50pct | random_s1_n200000 | eot linear | 6 | 0.532 [0.529, 0.535] | 0.314 | 0.002 | 0.515 (95% of test) | 0.494 | 0.529 | 0.696 | 0.129 | 0.474 |
-| random_seed0 | final | random_s1_n200000 | dice linear | 8 | 0.745 [0.742, 0.748] | 0.587 | 0.024 | 0.736 (96% of test) | 0.492 | 0.558 | 0.893 | 0.771 | 0.471 |
-| random_seed0 | final | random_s1_n200000 | eot linear | 7 | 0.550 [0.546, 0.553] | 0.341 | 0.005 | 0.532 (95% of test) | 0.495 | 0.568 | 0.720 | 0.182 | 0.474 |
-| random_seed0 | init | random_s1_n200000 | dice linear | 8 | 0.494 [0.490, 0.497] | 0.232 | 0.001 | 0.478 (96% of test) | 0.482 | 0.493 | 0.611 | -0.000 | 0.471 |
-| random_seed0 | init | random_s1_n200000 | eot linear | 8 | 0.500 [0.497, 0.503] | 0.241 | 0.001 | 0.482 (95% of test) | 0.486 | 0.499 | 0.618 | -0.001 | 0.474 |
+| model | ckpt | eval data | read at / probe | best layer | per-point acc [95% CI] | macro acc | exact board | unseen-position acc | layer-0 acc (embeddings) | abs-frame acc (linear) | just-moved-frame acc (its best layer) | 3-class acc | pip-diff R² | majority acc |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| random_seed0 | 10pct | random_s1_n200000 | eot linear | 6 | 0.506 [0.503, 0.509] | 0.253 | 0.001 | 0.489 (95% of test) | 0.494 | 0.505 | nan | 0.636 | 0.010 | 0.474 |
+| random_seed0 | 25pct | random_s1_n200000 | eot linear | 6 | 0.516 [0.513, 0.520] | 0.279 | 0.001 | 0.499 (95% of test) | 0.494 | 0.516 | nan | 0.660 | 0.026 | 0.474 |
+| random_seed0 | 50pct | random_s1_n200000 | eot linear | 6 | 0.532 [0.529, 0.535] | 0.314 | 0.002 | 0.515 (95% of test) | 0.494 | 0.529 | nan | 0.696 | 0.129 | 0.474 |
+| random_seed0 | final | random_s1_n200000 | dice linear | 8 | 0.745 [0.742, 0.748] | 0.587 | 0.024 | 0.736 (96% of test) | 0.492 | 0.558 | nan | 0.893 | 0.771 | 0.471 |
+| random_seed0 | final | random_s1_n200000 | eot linear | 7 | 0.550 [0.546, 0.553] | 0.341 | 0.005 | 0.532 (95% of test) | 0.495 | 0.568 | nan | 0.720 | 0.182 | 0.474 |
+| random_seed0 | init | random_s1_n200000 | dice linear | 8 | 0.494 [0.490, 0.497] | 0.232 | 0.001 | 0.478 (96% of test) | 0.482 | 0.493 | nan | 0.611 | -0.000 | 0.471 |
+| random_seed0 | init | random_s1_n200000 | eot linear | 8 | 0.500 [0.497, 0.503] | 0.241 | 0.001 | 0.482 (95% of test) | 0.486 | 0.499 | nan | 0.618 | -0.001 | 0.474 |
 
 ## Training runs
 
@@ -47,4 +47,24 @@ Best layer per model for the 11-class mine/theirs probe; the same layer's other 
 |---|---|---|---|
 | gnubg_seed0 | 90.0M | 0.2812 | 42 |
 | random_seed0 | 90.0M | 0.7869 | 49 |
-| random_seed1 | 3.6M | 1.7778 | running |
+| random_seed1 | 9.0M | 1.4303 | running |
+
+## Error analysis (linear probe, best layer of each trained model)
+
+### random_seed0, read at dice, layer 8
+
+- Test positions never seen in training: 95.8%. Accuracy on them 0.736 (all positions 0.745).
+- By the turn just played: ordinary 0.741 (control 0.484); hit 0.726 (control 0.448); bearoff 0.843 (control 0.727).
+- Recall by class: theirs 5+ 0.84, theirs 4 0.37, theirs 3 0.43, theirs 2 0.46, theirs 1 0.61, empty 0.92, mine 1 0.76, mine 2 0.53, mine 3 0.39, mine 4 0.32, mine 5+ 0.84.
+- Most common errors (share of all errors): theirs 1 read as empty 17.1%; theirs 2 read as theirs 1 8.3%; empty read as theirs 1 8.0%.
+- Per point: my home board (1-6) 0.651, outer boards (7-18) 0.815, their home board (19-24) 0.700.
+- Other targets (R²): pip_diff 0.771, bar_mine 0.608, bar_theirs 0.684, off_mine 0.945, off_theirs 0.929; pip-difference MAE 23.3 pips.
+
+### random_seed0, read at eot, layer 7
+
+- Test positions never seen in training: 95.4%. Accuracy on them 0.532 (all positions 0.550).
+- By the turn just played: ordinary 0.537 (control 0.487); hit 0.509 (control 0.451); bearoff 0.757 (control 0.732).
+- Recall by class: theirs 5+ 0.72, theirs 4 0.15, theirs 3 0.16, theirs 2 0.15, theirs 1 0.25, empty 0.89, mine 1 0.21, mine 2 0.18, mine 3 0.17, mine 4 0.15, mine 5+ 0.73.
+- Most common errors (share of all errors): theirs 1 read as empty 18.7%; mine 1 read as empty 17.6%; mine 2 read as empty 4.8%.
+- Per point: my home board (1-6) 0.455, outer boards (7-18) 0.649, their home board (19-24) 0.445.
+- Other targets (R²): pip_diff 0.182, bar_mine 0.276, bar_theirs 0.430, off_mine 0.712, off_theirs 0.734; pip-difference MAE 43.8 pips.

@@ -177,3 +177,13 @@ def test_mlp_probe_learns_a_nonlinear_rule():
     lin_acc = (predict_classes(lin, x, 2, "cpu") == y).mean()
     mlp_acc = (predict_classes(mlp, x, 2, "cpu") == y).mean()
     assert lin_acc < 0.7 and mlp_acc > 0.9, (lin_acc, mlp_acc)
+
+
+def test_prev_frame_is_the_player_who_just_moved(random_games):
+    """prev_signed is the board from the view of the turn's own player:
+    their checkers positive."""
+    game = random_games[1]
+    lab = game_labels(game)
+    for t, turn in enumerate(game["turns"]):
+        mine_total = int(lab["prev_signed"][t][lab["prev_signed"][t] > 0].sum())
+        assert mine_total == sum(turn["board"][turn["player"]])

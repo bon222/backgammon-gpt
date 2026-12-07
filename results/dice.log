@@ -1,3 +1,9 @@
 === runs/random_seed0  Mon Dec  7 17:43:46 EST 2026
 loaded 3000 game records in 19s
 skip random_seed0__init__random_s1_n200000__dice.json (exists; --overwrite to redo)
+random_seed0 10pct: 195030 train / 94733 test positions (35s)
+  layer 0: rel11 0.491 (macro 0.229, exact 0.001)  abs11 0.491  rel3 0.612  pip R2 -0.000
+  layer 1: rel11 0.504 (macro 0.255, exact 0.001)  abs11 0.504  rel3 0.639  pip R2 0.001
+  layer 2: rel11 0.505 (macro 0.257, exact 0.001)  abs11 0.504  rel3 0.640  pip R2 0.008
+  layer 3: rel11 0.506 (macro 0.258, exact 0.002)  abs11 0.505  rel3 0.642  pip R2 0.080
+  layer 4: rel11 0.507 (macro 0.260, exact 0.002)  abs11 0.506  rel3 0.644  pip R2 0.098

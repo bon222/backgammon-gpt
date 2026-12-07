@@ -17,6 +17,9 @@ layer 0), then training put the board into the activations in a linearly
 readable form. That is hypothesis H1.
 
 Targets (decisions 3 and 5 in docs/decisions_needed.md):
+  prev11  like rel11, but from the view of the player who JUST MOVED (the
+          frame the hop tokens of turn t were written in); decision 3's
+          open sub-question
   rel11   per point, 11 classes: signed count from the view of the player to
           move NEXT ("mine" > 0, "theirs" < 0), capped at 5+:
           class = clip(count, -5, 5) + 5  ->  0 = theirs 5+, 5 = empty, 10 = mine 5+
@@ -71,7 +74,7 @@ def board_key(board, next_player):
 
 def game_labels(game):
     """Labels for every turn of one game record (one row per turn / eot)."""
-    rows = {"rel_signed": [], "abs_signed": [], "reg": [], "type": []}
+    rows = {"rel_signed": [], "abs_signed": [], "prev_signed": [], "reg": [], "type": []}
     keys = []
     for turn in game["turns"]:
         board = turn["board"]
@@ -79,6 +82,7 @@ def game_labels(game):
         rel = to_relative(board, nxt)
         rows["rel_signed"].append(signed_counts(board, nxt))
         rows["abs_signed"].append(signed_counts(board, None))
+        rows["prev_signed"].append(signed_counts(board, 1 - nxt))  # the player who just moved
         rows["reg"].append([pip_count(board, nxt) - pip_count(board, 1 - nxt),
                             rel["bar"][0], rel["bar"][1], rel["off"][0], rel["off"][1]])
         rows["type"].append(TURN_TYPES.index(turn_type(turn)))
@@ -209,6 +213,7 @@ def collect(model, split, games, records, device, max_batch_tokens=16384, anchor
         "acts": torch.cat(acts).numpy(),
         "rel11": to_classes(rel).astype(np.int64),
         "abs11": to_classes(ab).astype(np.int64),
+        "prev11": to_classes(np.concatenate([l["prev_signed"] for l in labels])).astype(np.int64),
         "rel3": (np.sign(rel) + 1).astype(np.int64),
         "reg": np.concatenate([l["reg"] for l in labels]).astype(np.float32),
         "type": np.concatenate([l["type"] for l in labels]).astype(np.int64),
@@ -395,7 +400,8 @@ def probe_all_layers(train, test, device, layers=None, steps=1500, mlp=False):
         xtr, xte = standardise(train["acts"][:, layer].astype(np.float32),
                                test["acts"][:, layer].astype(np.float32))
         res = {"layer": int(layer)}
-        for key, k in (("rel11", 2 * CLASS_CAP + 1), ("abs11", 2 * CLASS_CAP + 1), ("rel3", 3)):
+        for key, k in (("rel11", 2 * CLASS_CAP + 1), ("abs11", 2 * CLASS_CAP + 1),
+                       ("prev11", 2 * CLASS_CAP + 1), ("rel3", 3)):
             lin = fit_classifier(xtr, train[key], k, device, steps=steps)
             pred = predict_classes(lin, xte, k, device)
             res[key] = classification_metrics(pred, test[key], k, test["type"], test["game"],
@@ -412,6 +418,7 @@ def probe_all_layers(train, test, device, layers=None, steps=1500, mlp=False):
         results.append(res)
         print(f"  layer {layer}: rel11 {res['rel11']['acc']:.3f} (macro {res['rel11']['macro_acc']:.3f}, "
               f"exact {res['rel11']['exact_board']:.3f})  abs11 {res['abs11']['acc']:.3f}  "
+              f"prev11 {res['prev11']['acc']:.3f}  "
               f"rel3 {res['rel3']['acc']:.3f}  pip R2 {res['pip_diff']['r2']:.3f}"
               + (f"  MLP rel11 {res['mlp_rel11']['acc']:.3f}" if mlp else ""), flush=True)
     return results

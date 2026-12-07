@@ -62,3 +62,11 @@ loaded 3000 game records in 14s
 gnubg_seed0 init: 110792 train / 56353 test positions (24s)
   layer 0: rel11 0.578 (macro 0.259, exact 0.000)  abs11 0.577  rel3 0.721  pip R2 -0.003
   layer 1: rel11 0.584 (macro 0.273, exact 0.004)  abs11 0.582  rel3 0.726  pip R2 -0.003
+  layer 2: rel11 0.592 (macro 0.285, exact 0.009)  abs11 0.591  rel3 0.737  pip R2 -0.002
+  layer 3: rel11 0.597 (macro 0.292, exact 0.011)  abs11 0.595  rel3 0.742  pip R2 -0.002
+  layer 4: rel11 0.599 (macro 0.295, exact 0.012)  abs11 0.597  rel3 0.745  pip R2 -0.002
+  layer 5: rel11 0.599 (macro 0.295, exact 0.013)  abs11 0.597  rel3 0.746  pip R2 -0.002
+  layer 6: rel11 0.600 (macro 0.296, exact 0.014)  abs11 0.599  rel3 0.747  pip R2 -0.002
+  layer 7: rel11 0.600 (macro 0.296, exact 0.016)  abs11 0.598  rel3 0.747  pip R2 -0.002
+  layer 8: rel11 0.601 (macro 0.297, exact 0.016)  abs11 0.599  rel3 0.748  pip R2 -0.002
+wrote results/probes/gnubg_seed0__init__gnubg_s1_n300000.json
