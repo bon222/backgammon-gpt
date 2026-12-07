@@ -109,17 +109,14 @@ def learning_rate(frac, peak, warmup_frac=0.02, final_frac=0.1):
     return floor + 0.5 * (peak - floor) * (1 + math.cos(math.pi * progress))
 
 
-@torch.no_grad()
-def evaluate(model, split, games, device, max_batch_tokens):
-    """Mean masked cross-entropy over the given games (no gradient)."""
-    model.eval()
-    total, count = 0.0, 0
-    order = sorted(games, key=lambda g: split["offsets"][g + 1] - split["offsets"][g])
-    batch = []
-    longest = 0
-    batches = []
-    for g in order:  # sorted by length, so batches are padded little
-        n = split["offsets"][g + 1] - split["offsets"][g]
+def sorted_batches(offsets, games, max_batch_tokens):
+    """Batches for EVALUATION: sort the games by length (so each batch needs
+    little padding) and fill each batch up to max_batch_tokens padded tokens.
+    No shuffling, so results are deterministic."""
+    order = sorted(games, key=lambda g: offsets[g + 1] - offsets[g])
+    batches, batch, longest = [], [], 0
+    for g in order:
+        n = offsets[g + 1] - offsets[g]
         if batch and (len(batch) + 1) * max(longest, n) > max_batch_tokens:
             batches.append(batch)
             batch, longest = [], 0
@@ -127,7 +124,15 @@ def evaluate(model, split, games, device, max_batch_tokens):
         longest = max(longest, n)
     if batch:
         batches.append(batch)
-    for b in batches:
+    return batches
+
+
+@torch.no_grad()
+def evaluate(model, split, games, device, max_batch_tokens):
+    """Mean masked cross-entropy over the given games (no gradient)."""
+    model.eval()
+    total, count = 0.0, 0
+    for b in sorted_batches(split["offsets"], games, max_batch_tokens):
         x, y, m, _ = collate(split, b, device)
         _, loss, _ = model(x, y, m)
         k = int(m.sum())

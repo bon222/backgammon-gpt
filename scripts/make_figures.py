@@ -1,0 +1,291 @@
+"""Every figure and summary table, built ONLY from saved result files.
+
+    uv run python scripts/make_figures.py
+
+Reads   results/probes/*.json, results/play/*.json, runs/*/metrics.jsonl
+        (training logs are first copied to results/training/ so the figures
+        can be rebuilt without the large, git-ignored checkpoints)
+Writes  results/figures/*.png and results/SUMMARY.md
+
+Colour = training data (blue = random-legal, orange = engine-guided).
+Grey dashed = the random-weight control. Grey dotted = majority-class baseline.
+"""
+
+import json
+import shutil
+import sys
+from collections import defaultdict
+from pathlib import Path
+
+import matplotlib
+
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt  # noqa: E402
+import numpy as np  # noqa: E402
+
+REPO = Path(__file__).resolve().parent.parent
+RES = REPO / "results"
+FIG = RES / "figures"
+COLORS = {"random": "#2a78d6", "gnubg": "#eb6834"}  # validated pair (dataviz palette)
+GREY = "#7a7974"
+INK, INK2 = "#0b0b0b", "#52514e"
+LABEL = {"random": "random-legal data", "gnubg": "engine-guided data (gnubg)"}
+
+plt.rcParams.update({
+    "figure.dpi": 150, "savefig.dpi": 200, "font.size": 10,
+    "axes.edgecolor": "#c9c8c2", "axes.labelcolor": INK2, "xtick.color": INK2,
+    "ytick.color": INK2, "axes.grid": True, "grid.color": "#ecebe7", "grid.linewidth": 0.8,
+    "axes.spines.top": False, "axes.spines.right": False, "axes.titlesize": 11,
+    "axes.titlecolor": INK, "legend.frameon": False, "lines.linewidth": 2,
+})
+
+
+def regime_of(run):
+    return run.split("_seed")[0]
+
+
+# ------------------------------------------------------------------ loading
+def copy_training_logs():
+    out = RES / "training"
+    out.mkdir(parents=True, exist_ok=True)
+    for run in sorted((REPO / "runs").glob("*_seed*")):
+        for name in ("metrics.jsonl", "config.json", "summary.json"):
+            if (run / name).exists():
+                shutil.copy(run / name, out / f"{run.name}__{name}")
+
+
+def load_json_dir(d):
+    return [json.loads(p.read_text()) for p in sorted(Path(d).glob("*.json"))]
+
+
+def load_training():
+    runs = {}
+    for f in sorted((RES / "training").glob("*__metrics.jsonl")):
+        runs[f.name.split("__")[0]] = [json.loads(l) for l in f.read_text().splitlines() if l]
+    return runs
+
+
+# ------------------------------------------------------------------ probe figures
+def probe_series(probes, key, metric, ckpt, own_data_only=True):
+    """{regime: [per-seed arrays over layers]} for one target/metric."""
+    out = defaultdict(list)
+    for p in probes:
+        if p["ckpt"] != ckpt:
+            continue
+        reg = regime_of(p["run"])
+        if own_data_only and not p["dataset"].startswith(reg):
+            continue
+        out[reg].append(np.array([layer[key][metric] for layer in p["layers"]]))
+    return out
+
+
+def plot_layers(ax, trained, control, baseline, regime, ylabel):
+    if regime in trained:
+        ys = np.array(trained[regime])
+        x = np.arange(ys.shape[1])
+        m = ys.mean(0)
+        if len(ys) > 1:
+            ax.fill_between(x, ys.min(0), ys.max(0), color=COLORS[regime], alpha=0.18, lw=0)
+        ax.plot(x, m, color=COLORS[regime], marker="o", ms=4.5,
+                label=f"trained ({len(ys)} seed{'s' if len(ys) > 1 else ''})")
+        ax.annotate(f"{m.max():.3f}", (int(m.argmax()), m.max()), textcoords="offset points",
+                    xytext=(0, 7), ha="center", color=INK2, fontsize=8.5)
+    if regime in control:
+        ys = np.array(control[regime])
+        ax.plot(np.arange(ys.shape[1]), ys.mean(0), color=GREY, ls="--", lw=1.6,
+                marker="s", ms=3.5, label="random-weight control")
+    if baseline is not None:
+        ax.axhline(baseline, color=GREY, ls=":", lw=1.4, label="majority-class baseline")
+    ax.set_xlabel("layer (0 = embeddings only)")
+    ax.set_ylabel(ylabel)
+    ax.set_title(LABEL[regime], color=COLORS[regime])
+    ax.legend(loc="lower right", fontsize=8.5)
+
+
+def fig_probe(probes, key, metric, ylabel, fname, title, baseline_key=None):
+    trained = probe_series(probes, key, metric, "final")
+    control = probe_series(probes, key, metric, "init")
+    regimes = [r for r in ("random", "gnubg") if r in trained or r in control]
+    if not regimes:
+        return
+    fig, axes = plt.subplots(1, len(regimes), figsize=(5.2 * len(regimes), 3.8), sharey=True,
+                             squeeze=False)
+    for ax, reg in zip(axes[0], regimes):
+        base = None
+        if baseline_key:
+            bs = [p["baselines"][baseline_key][metric] for p in probes
+                  if regime_of(p["run"]) == reg and p["dataset"].startswith(reg)
+                  and metric in p["baselines"][baseline_key]]
+            base = float(np.mean(bs)) if bs else None
+        plot_layers(ax, trained, control, base, reg, ylabel)
+    fig.suptitle(title, color=INK, fontsize=12, x=0.01, ha="left")
+    fig.tight_layout()
+    fig.savefig(FIG / fname)
+    plt.close(fig)
+
+
+def fig_frames(probes):
+    """Mine/theirs (relative) vs absolute frame, trained models."""
+    rel = probe_series(probes, "rel11", "acc", "final")
+    ab = probe_series(probes, "abs11", "acc", "final")
+    if not rel:
+        return
+    fig, ax = plt.subplots(figsize=(6, 3.8))
+    for reg in ("random", "gnubg"):
+        if reg not in rel:
+            continue
+        x = np.arange(len(rel[reg][0]))
+        ax.plot(x, np.mean(rel[reg], 0), color=COLORS[reg], marker="o", ms=4.5,
+                label=f"{LABEL[reg]}: mine/theirs")
+        ax.plot(x, np.mean(ab[reg], 0), color=COLORS[reg], marker="^", ms=5, lw=1.4, alpha=0.75,
+                label=f"{LABEL[reg]}: absolute (X/O)")
+    ax.set_xlabel("layer (0 = embeddings only)")
+    ax.set_ylabel("per-point accuracy (11 classes)")
+    ax.set_title("Which frame is linearly readable?", loc="left")
+    ax.legend(fontsize=8)
+    fig.tight_layout()
+    fig.savefig(FIG / "fig_frames.png")
+    plt.close(fig)
+
+
+def best_layer(p, key="rel11", metric="acc"):
+    return max(p["layers"], key=lambda l: l[key][metric])
+
+
+def fig_by_type(probes):
+    """Probe accuracy at each model's best layer, by turn type, with 95% CIs."""
+    finals = [p for p in probes if p["ckpt"] == "final" and p["dataset"].startswith(regime_of(p["run"]))]
+    if not finals:
+        return
+    types = ("ordinary", "hit", "bearoff")
+    fig, ax = plt.subplots(figsize=(6.4, 3.8))
+    width = 0.8 / len(finals)
+    for i, p in enumerate(sorted(finals, key=lambda p: p["run"])):
+        layer = best_layer(p)
+        bt = layer["rel11"]["by_type"]
+        vals = [bt[t]["acc"] for t in types]
+        lo = [bt[t]["acc"] - bt[t]["acc_ci"][0] for t in types]
+        hi = [bt[t]["acc_ci"][1] - bt[t]["acc"] for t in types]
+        x = np.arange(len(types)) + (i - (len(finals) - 1) / 2) * width
+        reg = regime_of(p["run"])
+        seed = p["run"].split("seed")[1]
+        ax.bar(x, vals, width * 0.92, color=COLORS[reg], alpha=1.0 if seed == "0" else 0.6,
+               yerr=[lo, hi], ecolor=INK2, capsize=2.5, error_kw={"lw": 1},
+               label=f"{LABEL[reg]}, seed {seed} (layer {layer['layer']})")
+    ax.set_xticks(np.arange(len(types)), [f"after {t} turns" for t in types])
+    ax.set_ylabel("per-point accuracy (11 classes)")
+    ymin = min(b.get_height() for b in ax.patches) - 0.05
+    ax.set_ylim(max(0, ymin), 1.0)
+    ax.set_title("Board read-out by turn type (best layer, 95% CI over games)", loc="left")
+    ax.legend(fontsize=7.5, loc="lower left")
+    fig.tight_layout()
+    fig.savefig(FIG / "fig_by_type.png")
+    plt.close(fig)
+
+
+def fig_loss(training, play):
+    if not training:
+        return
+    fig, ax = plt.subplots(figsize=(6.4, 3.8))
+    for run, recs in sorted(training.items()):
+        reg = regime_of(run)
+        seed = run.split("seed")[1]
+        x = [r["tokens"] / 1e6 for r in recs]
+        y = [r["val_loss"] for r in recs]
+        ax.plot(x, y, color=COLORS[reg], lw=2 if seed == "0" else 1.3,
+                alpha=1.0 if seed == "0" else 0.7, label=f"{LABEL[reg]}, seed {seed}")
+    bases = {regime_of(p["run"]): p["unigram_baseline_loss"] for p in play
+             if p["dataset"].startswith(regime_of(p["run"]))}
+    for reg, b in bases.items():
+        ax.axhline(b, color=COLORS[reg], ls=":", lw=1.2)
+        ax.annotate(f"no-context baseline ({reg}) {b:.2f}", (ax.get_xlim()[1], b),
+                    textcoords="offset points", xytext=(-4, 4), ha="right", fontsize=7.5, color=INK2)
+    ax.set_ylim(top=max(bases.values(), default=4.0) + 0.3)
+    ax.set_xlabel("training tokens (millions)")
+    ax.set_ylabel("validation loss (nats / graded token)")
+    ax.set_title("Training curves", loc="left")
+    ax.legend(fontsize=8)
+    fig.tight_layout()
+    fig.savefig(FIG / "fig_loss.png")
+    plt.close(fig)
+
+
+# ------------------------------------------------------------------ summary tables
+def fmt_ci(v, ci):
+    return f"{v:.3f} [{ci[0]:.3f}, {ci[1]:.3f}]"
+
+
+def summary_md(probes, play, training):
+    L = ["# Results summary", "",
+         "_Generated by `scripts/make_figures.py` from the files in `results/`; do not edit by hand._", ""]
+    if play:
+        L += ["## Behaviour (held-out test games)", "",
+              "Greedy decoding. Legal = a complete legal turn per OpenSpiel. "
+              "gnubg agreement = same resulting board as gnubg 0-ply's best move. "
+              "95% CIs bootstrap over games.", "",
+              "| model | ckpt | eval data | test loss | no-context loss | legal turns | legal (sampled T=1) | gnubg agreement | mean equity loss |",
+              "|---|---|---|---|---|---|---|---|---|"]
+        for p in sorted(play, key=lambda p: (p["run"], p["ckpt"], p["dataset"])):
+            g, s = p["greedy"], p["sampled_t1"]
+            L.append(f"| {p['run']} | {p['ckpt']} | {p['dataset']} | {p['test_loss']['all']:.4f} | "
+                     f"{p['unigram_baseline_loss']:.4f} | {fmt_ci(g['legal'], g['legal_ci'])} | "
+                     f"{s['legal']:.3f} | "
+                     f"{fmt_ci(g['matches_gnubg'], g['matches_gnubg_ci']) if 'matches_gnubg' in g else '-'} | "
+                     f"{g.get('mean_equity_loss', float('nan')):.4f} |")
+        L += ["", "Legal-turn rate by the TRUE turn's type (greedy):", "",
+              "| model | ckpt | eval data | " + " | ".join(("pass", "ordinary", "hit", "bearoff")) + " |",
+              "|---|---|---|---|---|---|---|"]
+        for p in sorted(play, key=lambda p: (p["run"], p["ckpt"], p["dataset"])):
+            bt = p["greedy"]["by_type"]
+            cells = [f"{bt[t]['legal']:.3f} (n={bt[t]['n']})" if t in bt else "-"
+                     for t in ("pass", "ordinary", "hit", "bearoff")]
+            L.append(f"| {p['run']} | {p['ckpt']} | {p['dataset']} | " + " | ".join(cells) + " |")
+        L.append("")
+    if probes:
+        L += ["## Board probes (held-out test games)", "",
+              "Best layer per model for the 11-class mine/theirs probe; the same "
+              "layer's other numbers. `init` = random-weight control. "
+              "Majority = always predict each point's most common class.", "",
+              "| model | ckpt | eval data | best layer | per-point acc [95% CI] | macro acc | exact board | "
+              "layer-0 acc (embeddings) | abs-frame acc | 3-class acc | pip-diff R² | majority acc |",
+              "|---|---|---|---|---|---|---|---|---|---|---|---|"]
+        for p in sorted(probes, key=lambda p: (p["run"], p["ckpt"], p["dataset"])):
+            b = best_layer(p)
+            r = b["rel11"]
+            L.append(f"| {p['run']} | {p['ckpt']} | {p['dataset']} | {b['layer']} | "
+                     f"{fmt_ci(r['acc'], r['acc_ci'])} | {r['macro_acc']:.3f} | {r['exact_board']:.3f} | "
+                     f"{p['layers'][0]['rel11']['acc']:.3f} | {b['abs11']['acc']:.3f} | "
+                     f"{b['rel3']['acc']:.3f} | {b['pip_diff']['r2']:.3f} | "
+                     f"{p['baselines']['rel11']['acc']:.3f} |")
+        L.append("")
+    if training:
+        L += ["## Training runs", "", "| run | tokens seen | final val loss | minutes |", "|---|---|---|---|"]
+        for run, recs in sorted(training.items()):
+            s = RES / "training" / f"{run}__summary.json"
+            mins = json.loads(s.read_text())["minutes"] if s.exists() else float("nan")
+            L.append(f"| {run} | {recs[-1]['tokens'] / 1e6:.1f}M | {recs[-1]['val_loss']:.4f} | {mins:.0f} |")
+        L.append("")
+    (RES / "SUMMARY.md").write_text("\n".join(L))
+
+
+def main():
+    FIG.mkdir(parents=True, exist_ok=True)
+    copy_training_logs()
+    probes = load_json_dir(RES / "probes")
+    play = load_json_dir(RES / "play")
+    training = load_training()
+    fig_probe(probes, "rel11", "acc", "per-point accuracy (11 classes)", "fig_probe_acc.png",
+              "Can a linear probe read the board? (mine/theirs, 11 classes per point)", "rel11")
+    fig_probe(probes, "rel11", "macro_acc", "macro accuracy (each class equal)", "fig_probe_macro.png",
+              "Same probe, macro accuracy (not dominated by empty points)")
+    fig_probe(probes, "pip_diff", "r2", "R² (pip difference, mine - theirs)", "fig_pip_r2.png",
+              "Can a linear probe read the race (pip difference)?")
+    fig_frames(probes)
+    fig_by_type(probes)
+    fig_loss(training, play)
+    summary_md(probes, play, training)
+    print("figures:", sorted(p.name for p in FIG.glob("*.png")))
+
+
+if __name__ == "__main__":
+    sys.exit(main())
