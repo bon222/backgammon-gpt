@@ -110,3 +110,28 @@ def test_load_games_by_index_reads_generator_format(tmp_path, random_games):
     found = load_games_by_index(tmp_path, wanted, workers=2)
     assert sorted(found) == sorted(wanted)
     assert found[wanted[0]]["turns"] == random_games[3]["turns"]
+
+
+def test_board_key_identifies_positions(random_games):
+    from bgpt.probe import board_key
+    b = random_games[0]["turns"][5]["board"]
+    copy = {k: list(v) for k, v in b.items()}
+    assert board_key(b, 0) == board_key(copy, 0)
+    assert board_key(b, 0) != board_key(b, 1)  # who moves next is part of the position
+    copy["x"][0] += 1
+    assert board_key(b, 0) != board_key(copy, 0)
+
+
+def test_metrics_confusion_and_unseen():
+    from bgpt.probe import classification_metrics
+    rng = np.random.default_rng(0)
+    true = rng.integers(0, 3, size=(50, 24))
+    pred = true.copy()
+    pred[:10, 0] = (pred[:10, 0] + 1) % 3  # 10 wrong cells, all on point 1
+    seen = np.zeros(50, dtype=bool)
+    seen[:10] = True  # the wrong ones are all "seen"
+    m = classification_metrics(pred, true, 3, np.zeros(50, dtype=int), np.arange(50), seen=seen)
+    assert np.array(m["confusion"]).sum() == 50 * 24
+    assert np.trace(np.array(m["confusion"])) == 50 * 24 - 10
+    assert m["per_point_acc"][0] == 0.8 and m["per_point_acc"][1] == 1.0
+    assert m["seen_frac"] == 0.2 and m["unseen"]["acc"] == 1.0

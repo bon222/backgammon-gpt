@@ -26,7 +26,8 @@ sys.path.insert(0, str(REPO))
 
 from bgpt.cache import load_cache  # noqa: E402
 from bgpt.model import load_checkpoint  # noqa: E402
-from bgpt.probe import collect, load_games_by_index, majority_baselines, probe_all_layers  # noqa: E402
+from bgpt.probe import (collect, load_games_by_index, majority_baselines,  # noqa: E402
+                        probe_all_layers, train_position_keys)
 from bgpt.train import pick_device  # noqa: E402
 
 
@@ -50,6 +51,8 @@ def main():
     t0 = time.time()
     records = load_games_by_index(args.data, list(tr["game_index"][tr_games]) + list(te["game_index"][te_games]))
     print(f"loaded {len(records)} game records in {time.time() - t0:.0f}s", flush=True)
+    # every position that occurs anywhere in the training games (decision 8.3)
+    seen_keys = train_position_keys(args.data)
 
     out_dir = Path(args.out)
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -64,6 +67,7 @@ def main():
         t0 = time.time()
         train = collect(model, tr, tr_games, records, device)
         test = collect(model, te, te_games, records, device)
+        test["seen"] = np.isin(test["key"], seen_keys)  # test position also occurs in training
         print(f"{run} {ck}: {len(train['type'])} train / {len(test['type'])} test positions "
               f"({time.time() - t0:.0f}s)", flush=True)
         layers = probe_all_layers(train, test, device, steps=args.steps)
@@ -71,6 +75,7 @@ def main():
             "run": run, "ckpt": ck, "dataset": dataset, "tokens_seen": int(meta.get("tokens_seen", 0)),
             "train_games": args.train_games, "test_games": args.test_games,
             "train_positions": int(len(train["type"])), "test_positions": int(len(test["type"])),
+            "test_seen_frac": float(test["seen"].mean()),
             "test_type_counts": {n: int((test["type"] == i).sum())
                                  for i, n in enumerate(("ordinary", "hit", "bearoff"))},
             "baselines": majority_baselines(train, test),

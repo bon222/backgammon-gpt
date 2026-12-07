@@ -61,9 +61,18 @@ def to_classes(signed, cap=CLASS_CAP):
     return np.clip(np.asarray(signed), -cap, cap) + cap
 
 
+def board_key(board, next_player):
+    """One integer per POSITION (board + who moves next), used to find test
+    positions that also occur in training games. Python's hash of a tuple of
+    ints is the same in every process, so keys can be saved and compared."""
+    return hash((tuple(board["x"]), tuple(board["o"]), tuple(board["bar"]),
+                 tuple(board["off"]), next_player))
+
+
 def game_labels(game):
     """Labels for every turn of one game record (one row per turn / eot)."""
     rows = {"rel_signed": [], "abs_signed": [], "reg": [], "type": []}
+    keys = []
     for turn in game["turns"]:
         board = turn["board"]
         nxt = 1 - player_id(turn["player"])  # the player about to move
@@ -73,7 +82,45 @@ def game_labels(game):
         rows["reg"].append([pip_count(board, nxt) - pip_count(board, 1 - nxt),
                             rel["bar"][0], rel["bar"][1], rel["off"][0], rel["off"][1]])
         rows["type"].append(TURN_TYPES.index(turn_type(turn)))
-    return {k: np.array(v, dtype=np.int16) for k, v in rows.items()}
+        keys.append(board_key(board, nxt))
+    out = {k: np.array(v, dtype=np.int16) for k, v in rows.items()}
+    out["key"] = np.array(keys, dtype=np.int64)
+    return out
+
+
+_TRAIN = set()  # per-worker copy of the train game indices
+
+
+def _set_train(train):
+    _TRAIN.update(train)
+
+
+def _keys_if_train(line):
+    start = line.index('"index":') + len('"index":')
+    if int(line[start:line.index(",", start)]) not in _TRAIN:
+        return None
+    game = json.loads(line)
+    return np.array([board_key(t["board"], 1 - player_id(t["player"])) for t in game["turns"]],
+                    dtype=np.int64)
+
+
+def train_position_keys(dataset_dir, workers=8):
+    """Sorted unique position keys over ALL training games of a dataset
+    (decision 8.3: report probe accuracy on test positions never seen in
+    training). Cached to <dataset>/train_position_keys.npy."""
+    path = Path(dataset_dir) / "train_position_keys.npy"
+    if path.exists():
+        return np.load(path)
+    train = set(json.loads((Path(dataset_dir) / "splits.json").read_text())["train"])
+    chunks = []
+    with gzip.open(Path(dataset_dir) / "games.jsonl.gz", "rt", encoding="utf-8") as f, \
+            Pool(workers, initializer=_set_train, initargs=(train,)) as pool:
+        for keys in pool.imap(_keys_if_train, f, chunksize=512):
+            if keys is not None:
+                chunks.append(keys)
+    keys = np.unique(np.concatenate(chunks))
+    np.save(path, keys)
+    return keys
 
 
 _WANTED = set()  # per-worker copy of the wanted game indices
@@ -119,6 +166,7 @@ def collect(model, split, games, records, device, max_batch_tokens=16384):
       reg    float32 [positions, 5]  (REG_TARGETS)
       type   int64 [positions]       (TURN_TYPES)
       game   int64 [positions]       which game each position came from
+      key    int64 [positions]       position id (board_key), for seen/unseen
     """
     eot_id = get_tokenizer("hop").token_to_id[EOT]
     off, ids = split["offsets"], split["ids"]
@@ -149,6 +197,7 @@ def collect(model, split, games, records, device, max_batch_tokens=16384):
         "reg": np.concatenate([l["reg"] for l in labels]).astype(np.float32),
         "type": np.concatenate([l["type"] for l in labels]).astype(np.int64),
         "game": np.concatenate(game_of).astype(np.int64),
+        "key": np.concatenate([l["key"] for l in labels]),
     }
 
 
@@ -227,22 +276,39 @@ def bootstrap_ci(num, den, games, n_boot=1000, seed=0):
     return [float(np.percentile(stats, 2.5)), float(np.percentile(stats, 97.5))]
 
 
-def classification_metrics(pred, true, n_classes, types, games):
+def classification_metrics(pred, true, n_classes, types, games, seen=None):
     """pred/true [N, 24]. Per-point accuracy (+CI), macro accuracy, exact board,
-    and the same accuracy split by turn type."""
+    accuracy for each of the 24 points, a confusion matrix, the same accuracy
+    split by turn type, and (if `seen` is given) on positions never seen in
+    training."""
     correct = (pred == true)
     per_pos = correct.sum(1).astype(np.float64)  # correct points per position
     acc = float(correct.mean())
     # macro = mean over classes of recall (each class counts equally, so the
     # many empty points cannot dominate)
     recalls = [correct[true == c].mean() for c in range(n_classes) if (true == c).any()]
+    # confusion[t][p] = how many cells of true class t were predicted as p
+    confusion = np.bincount(true.ravel() * n_classes + pred.ravel(),
+                            minlength=n_classes * n_classes).reshape(n_classes, n_classes)
     res = {
         "acc": acc,
         "acc_ci": bootstrap_ci(per_pos, np.full(len(per_pos), N_POINTS), games),
         "macro_acc": float(np.mean(recalls)),
         "exact_board": float(correct.all(1).mean()),
+        "per_point_acc": [float(a) for a in correct.mean(0)],  # index 0 = (my) point 1
+        "confusion": confusion.tolist(),
         "by_type": {},
     }
+    if seen is not None:
+        res["seen_frac"] = float(seen.mean())
+        un = ~seen
+        if un.any():
+            res["unseen"] = {
+                "n": int(un.sum()),
+                "acc": float(correct[un].mean()),
+                "acc_ci": bootstrap_ci(per_pos[un], np.full(un.sum(), N_POINTS), games[un]),
+                "exact_board": float(correct[un].all(1).mean()),
+            }
     for t, name in enumerate(TURN_TYPES):
         sel = types == t
         if sel.sum() == 0:
@@ -285,7 +351,8 @@ def probe_all_layers(train, test, device, layers=None, steps=1500):
         for key, k in (("rel11", 2 * CLASS_CAP + 1), ("abs11", 2 * CLASS_CAP + 1), ("rel3", 3)):
             lin = fit_classifier(xtr, train[key], k, device, steps=steps)
             pred = predict_classes(lin, xte, k, device)
-            res[key] = classification_metrics(pred, test[key], k, test["type"], test["game"])
+            res[key] = classification_metrics(pred, test[key], k, test["type"], test["game"],
+                                              seen=test.get("seen"))
         w = fit_ridge(xtr, train["reg"])
         pred = predict_ridge(w, xte)
         for i, name in enumerate(REG_TARGETS):
