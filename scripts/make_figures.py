@@ -350,6 +350,38 @@ def fig_anchor(probes_eot, probes_dice):
     plt.close(fig)
 
 
+def fig_same_positions(probes, tag=""):
+    """Both models probed on the SAME games (each regime's test set), so the
+    comparison is not confounded by different positions or baselines."""
+    evals = []
+    for ev in ("random", "gnubg"):
+        here = [p for p in probes if p["dataset"].startswith(ev) and p["ckpt"] == "final"]
+        if {regime_of(p["run"]) for p in here} == {"random", "gnubg"}:
+            evals.append(ev)
+    if not evals:
+        return
+    fig, axes = plt.subplots(1, len(evals), figsize=(5.2 * len(evals), 3.8), sharey=True, squeeze=False)
+    for ax, ev in zip(axes[0], evals):
+        for reg in ("random", "gnubg"):
+            for ck, ls, lw, color in (("final", "-", 2, COLORS[reg]), ("init", "--", 1.3, GREY)):
+                ys = [np.array([l["rel11"]["acc"] for l in p["layers"]]) for p in probes
+                      if p["dataset"].startswith(ev) and regime_of(p["run"]) == reg and p["ckpt"] == ck]
+                if not ys:
+                    continue
+                label = (f"trained on {LABEL[reg]}" if ck == "final"
+                         else ("random-weight controls" if reg == "random" else None))
+                ax.plot(np.arange(len(ys[0])), np.mean(ys, 0), color=color, ls=ls, lw=lw,
+                        marker="o" if ck == "final" else None, ms=4, label=label)
+        ax.set_title(f"probed on {ev}-game test positions", color=INK)
+        ax.set_xlabel("layer (0 = embeddings only)")
+        ax.set_ylabel("per-point accuracy (11 classes)")
+        ax.legend(fontsize=7.5, loc="upper left")
+    fig.suptitle(f"Same positions, both models [{WHERE[tag]}]", color=INK, fontsize=11, x=0.01, ha="left")
+    fig.tight_layout()
+    fig.savefig(FIG / f"fig_same_positions{tag}.png")
+    plt.close(fig)
+
+
 # ------------------------------------------------------------------ summary tables
 def fmt_ci(v, ci):
     return f"{v:.3f} [{ci[0]:.3f}, {ci[1]:.3f}]"
@@ -499,6 +531,7 @@ def main():
         fig_by_type(group, tag=tag)
         fig_per_point(group, tag=tag)
         fig_dynamics(group, training, tag=tag)
+        fig_same_positions(group, tag=tag)
     fig_loss(training, play)
     fig_h2(constrained)
     fig_anchor(probes, probes_dice)

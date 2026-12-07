@@ -1,0 +1,141 @@
+{
+ "run": "gnubg_seed0",
+ "ckpt": "final",
+ "dataset": "random_s1_n200000",
+ "tokens_seen": 90015870,
+ "engine": "gnubg 0-ply",
+ "turns": 2000,
+ "decisions": 1652,
+ "mean_legal_mass": 0.6035206338216308,
+ "mean_legal_turns_per_decision": 21.221549636803875,
+ "matches_gnubg": 0.22820823244552058,
+ "matches_gnubg_ci": [
+  0.20917905294394568,
+  0.24908463385354143
+ ],
+ "equity_loss": 0.23545430416633661,
+ "equity_loss_ci": [
+  0.22058789228099474,
+  0.2505213360263757
+ ],
+ "random_agreement": 0.11457467610012025,
+ "random_agreement_ci": [
+  0.10900249710010158,
+  0.12018694218782137
+ ],
+ "random_equity_loss": 0.31219166612838223,
+ "random_equity_loss_ci": [
+  0.3010429413804755,
+  0.3229924817554429
+ ],
+ "matches_recorded": 0.11138014527845036,
+ "matches_recorded_ci": [
+  0.09602215315029272,
+  0.12808081840977398
+ ],
+ "mean_p_gnubg_move": 0.20215050359017142,
+ "by_type": {
+  "ordinary": {
+   "turns": 1157,
+   "decisions": 1092,
+   "mean_legal_mass": 0.6235109913429824,
+   "mean_legal_turns_per_decision": 22.11263736263736,
+   "matches_gnubg": 0.2206959706959707,
+   "matches_gnubg_ci": [
+    0.19637478531558608,
+    0.24587611697460668
+   ],
+   "equity_loss": 0.21860474105173852,
+   "equity_loss_ci": [
+    0.20203168707245064,
+    0.23447042966847392
+   ],
+   "random_agreement": 0.09947317355924762,
+   "random_agreement_ci": [
+    0.09386973343349447,
+    0.10513140619847826
+   ],
+   "random_equity_loss": 0.29686705670294095,
+   "random_equity_loss_ci": [
+    0.28462603467504494,
+    0.30989149081540823
+   ],
+   "matches_recorded": 0.09157509157509157,
+   "matches_recorded_ci": [
+    0.07372112281225712,
+    0.1096030487312106
+   ],
+   "mean_p_gnubg_move": 0.1938255173890398
+  },
+  "hit": {
+   "turns": 519,
+   "decisions": 484,
+   "mean_legal_mass": 0.5013543985522293,
+   "mean_legal_turns_per_decision": 21.985537190082646,
+   "matches_gnubg": 0.15702479338842976,
+   "matches_gnubg_ci": [
+    0.12770336358202466,
+    0.1912747929380994
+   ],
+   "equity_loss": 0.3092118352035846,
+   "equity_loss_ci": [
+    0.28468595198095925,
+    0.3374989135265703
+   ],
+   "random_agreement": 0.10755255613321907,
+   "random_agreement_ci": [
+    0.09893987471159604,
+    0.11673598013769339
+   ],
+   "random_equity_loss": 0.38417585365839685,
+   "random_equity_loss_ci": [
+    0.3660948814636854,
+    0.40352856630360223
+   ],
+   "matches_recorded": 0.10950413223140495,
+   "matches_recorded_ci": [
+    0.08067087704178505,
+    0.13752570346320345
+   ],
+   "mean_p_gnubg_move": 0.13987282046629304
+  },
+  "bearoff": {
+   "turns": 241,
+   "decisions": 76,
+   "mean_legal_mass": 0.7162526779792059,
+   "mean_legal_turns_per_decision": 3.5526315789473686,
+   "matches_gnubg": 0.7894736842105263,
+   "matches_gnubg_ci": [
+    0.6985985940879597,
+    0.868421052631579
+   ],
+   "equity_loss": 0.007836908102035522,
+   "equity_loss_ci": [
+    0.0016658709852287084,
+    0.01636344810871229
+   ],
+   "random_agreement": 0.37627923976608185,
+   "random_agreement_ci": [
+    0.3391958194096352,
+    0.4101365675851977
+   ],
+   "random_equity_loss": 0.07395649149752499,
+   "random_equity_loss_ci": [
+    0.04350393523301748,
+    0.10695062896021797
+   ],
+   "matches_recorded": 0.40789473684210525,
+   "matches_recorded_ci": [
+    0.29333333333333333,
+    0.524390243902439
+   ],
+   "mean_p_gnubg_move": 0.7183779189006035
+  },
+  "pass": {
+   "turns": 83,
+   "decisions": 0,
+   "mean_legal_mass": 0.6363761737088621,
+   "mean_legal_turns_per_decision": null
+  }
+ }
+}
