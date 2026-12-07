@@ -1,3 +1,31 @@
+# PROGRESS
+
+## 2026-12-07: weeks 3–6 compressed into one day (model, training, probes, evaluation)
+
+With one week left before the final presentation (Mon 14 Dec), Aaron froze every decision in `docs/decisions_needed.md` (all recommendations accepted) and asked Claude to **draft** the core code for him to review and own. See `docs/MODEL_WALKTHROUGH.md`, which tours the code and gives self-check questions.
+
+**Test status:** `uv run pytest` → **112 passed**.
+
+| step | status | where |
+|---|---|---|
+| Private GitHub repo | ✅ `bon222/backgammon-gpt`, all history pushed | — |
+| Full datasets (seed 1) | ✅ random 200k games (19.4M turns), gnubg 300k games (16.6M turns); 0 engine fallbacks; 1 game hit the turn cap | `manifests/` |
+| Token cache (`hop`, 1536) | ✅ train: random 179k games / 107.5M tokens, gnubg 270k / 92.4M. Dropped: 1,041 random games too long (0.52%); 7 gnubg too long + 1 no result | `bgpt/cache.py`, `data/*/cache_hop_L1536/stats.json` |
+| GPT model | ✅ 6.75M params (d 256, 8 layers, 8 heads, pre-LN, GELU, tied output) | `bgpt/model.py`, `tests/test_model.py` |
+| Training loop | ✅ AdamW, warm-up + cosine by tokens, clip 1.0, masked loss, length bucketing, checkpoints incl. init (= control) | `bgpt/train.py` |
+| Speed | ✅ ~36k tokens/s on MPS fp32 (16k-token batches, 10.6 GB) | `--bench` |
+| Sanity checks | ✅ overfit one batch 5.0 → 0.008; smoke run val 5.00 → 2.66 in 3M tokens | — |
+| 2×2 grid (90M tokens/run) | ⏳ running: `scripts/run_grid.sh`, ~50 min per run | `runs/` (git-ignored) |
+| Probes + controls | ✅ code; random-weight control on random data done: per-point acc ≈ 0.50 (majority 0.47), pip R² ≈ 0 | `bgpt/probe.py`, `results/probes/` |
+| Play evaluation | ✅ code; untrained model: 0% legal, loss 5.00 vs no-context baseline 3.64 | `bgpt/play_eval.py`, `results/play/` |
+| Figures + summary tables | ✅ code; fill in as runs finish (`scripts/analyse_all.sh`) | `scripts/make_figures.py`, `results/` |
+
+**Not done yet:** the trained-model results (waiting on the grid); the seen-vs-unseen test positions split (decision 8.3); constrained decoding (scoring every legal move); the MLP backup probe; the slides; the paper.
+
+**System changes on 2026-12-07:** `matplotlib==3.11.2` added to the project environment (`uv add`). Nothing outside the repo was changed.
+
+---
+
 # PROGRESS: weeks 1–2 foundation
 
 Session: 2026-11-16, an AI agent (Claude Code) working from `Agent Brief - Foundation (Weeks 1-2).md`. All work is in this local git repo. **No remote was created and nothing was pushed.**

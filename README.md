@@ -1,24 +1,22 @@
-# Backgammon GPT: data and tooling foundation
+# Backgammon GPT
 
 AIM 5007 final project (solo). The plan:
 1. Train a small GPT on backgammon **move transcripts only** (it never sees a board).
 2. Use linear probes to test whether it builds an internal board anyway.
 3. Compare **random-legal** with **engine-guided** training data.
 
-This repository is the **weeks 1–2 foundation**. It contains:
-- game generation (OpenSpiel, plus GNU Backgammon or a heuristic engine), with the exact board saved after every turn;
-- three candidate tokenisations;
-- replay tests;
-- a 5,000-game pilot with measurements;
-- a data-loader stub.
+This repository contains:
+- **data**: game generation (OpenSpiel, plus GNU Backgammon or a heuristic engine), with the exact board saved after every turn; tokenisation (`hop`, frozen 2026-12-07) and replay tests;
+- **model and training**: a 6.75M-parameter GPT (`bgpt/model.py`) trained on 90M tokens per run, 2 data regimes × 2 seeds (`bgpt/train.py`, `scripts/run_grid.sh`);
+- **probes**: linear probes on the residual stream at every layer, against a random-weight control, the embedding layer and a majority baseline (`bgpt/probe.py`);
+- **behaviour**: the legal-turn rate of free generation, agreement with gnubg and equity loss (`bgpt/play_eval.py`);
+- **results**: every figure and table is rebuilt from saved result files (`scripts/make_figures.py` → `results/`).
 
-The GPT model, training, probes and report are deliberately **not** here yet.
-
-Start with [`PROGRESS.md`](PROGRESS.md), then [`docs/WALKTHROUGH.md`](docs/WALKTHROUGH.md) and [`docs/decisions_needed.md`](docs/decisions_needed.md).
+Start with [`PROGRESS.md`](PROGRESS.md). Then read [`docs/WALKTHROUGH.md`](docs/WALKTHROUGH.md) for the data side, [`docs/MODEL_WALKTHROUGH.md`](docs/MODEL_WALKTHROUGH.md) for the model, training and probes, and [`docs/decisions_needed.md`](docs/decisions_needed.md) for the frozen design decisions. Results are in [`results/SUMMARY.md`](results/SUMMARY.md).
 
 ## Setup (macOS, Apple silicon; tested on macOS 26.6, arm64)
 
-You need [uv](https://docs.astral.sh/uv/) and a Python 3.12 that uv can find. The versions are pinned exactly in `pyproject.toml`/`uv.lock`: open_spiel 2.0.2, torch 2.15.0, numpy 2.5.5 and pytest 9.2.0.
+You need [uv](https://docs.astral.sh/uv/) and a Python 3.12 that uv can find. The versions are pinned exactly in `pyproject.toml`/`uv.lock`: open_spiel 2.0.2, torch 2.15.0, numpy 2.5.5, matplotlib 3.11.2 and pytest 9.2.0.
 
 ```bash
 uv sync
@@ -49,6 +47,14 @@ bash scripts/build_gnubg.sh
 | Engine strength | `uv run python scripts/engine_match.py` | `docs/engine_strength.md` |
 | Committed samples | `uv run python scripts/make_samples.py` | `samples/` |
 | Trace one game end to end | `uv run python scripts/trace_game.py` | stdout |
+| Generate the full datasets | `uv run python -m bgpt.generate --regime random --games 200000 --seed 1` and `--regime gnubg --games 300000 --seed 1` | `data/random_s1_n200000/`, `data/gnubg_s1_n300000/` |
+| Tokenise once into the training cache | `uv run python -m bgpt.cache data/random_s1_n200000 data/gnubg_s1_n300000` | `data/*/cache_hop_L1536/` |
+| Measure training speed and memory | `uv run python -m bgpt.train --data data/random_s1_n200000 --bench --batch-tokens 16384` | stdout |
+| Train the 2×2 grid (~50 min per run) | `bash scripts/run_grid.sh` | `runs/{random,gnubg}_seed{0,1}/` |
+| Probe one run (every layer) | `uv run python scripts/run_probes.py --run runs/random_seed0 --data data/random_s1_n200000 --ckpts init,final` | `results/probes/` |
+| Play evaluation of one run | `uv run python scripts/eval_play.py --run runs/random_seed0 --data data/random_s1_n200000 --ckpts final` | `results/play/` |
+| Evaluate every run as it finishes, then make the figures | `bash scripts/analyse_all.sh` | `results/` |
+| Figures and summary tables (from saved results only) | `uv run python scripts/make_figures.py` | `results/figures/`, `results/SUMMARY.md` |
 
 Generation options: `--workers N` (default min(8, CPUs−1)), `--gnubg-plies 0|1|2` and `--max-turns 500`. The output is identical for any number of workers.
 
@@ -68,7 +74,11 @@ d["loss_mask"]   # bool, False on dice / result / padding / <bos>
 ```
 bgpt/        board.py moves.py players.py generate.py splits.py tokenizers.py replay.py dataloader.py
              gnubg_server.py (runs inside gnubg) gnubg_oracle.py (talks to it)
+             cache.py model.py train.py probe.py play_eval.py
 scripts/     pilot_report.py engine_match.py build_gnubg.sh make_samples.py trace_game.py
+             run_grid.sh run_probes.py eval_play.py make_figures.py analyse_all.sh
+results/     probes/ play/ training/ figures/ SUMMARY.md (committed; small)
+runs/        checkpoints and training logs (git-ignored; logs are copied to results/training/)
 examples/    01–04: small runnable OpenSpiel examples
 tests/       pytest suite (round trips, replay, edge cases, generator, loader, players)
 docs/        openspiel_notes.md engine.md engine_strength.md pilot_report.md decisions_needed.md WALKTHROUGH.md

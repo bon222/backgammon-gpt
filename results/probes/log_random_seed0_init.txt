@@ -1,0 +1,12 @@
+loaded 3000 game records in 20s
+random_seed0 init: 197030 train / 95733 test positions (25s)
+  layer 0: rel11 0.486 (macro 0.197, exact 0.001)  abs11 0.486  rel3 0.593  pip R2 -0.001
+  layer 1: rel11 0.488 (macro 0.206, exact 0.001)  abs11 0.488  rel3 0.596  pip R2 -0.001
+  layer 2: rel11 0.494 (macro 0.221, exact 0.001)  abs11 0.493  rel3 0.605  pip R2 -0.001
+  layer 3: rel11 0.496 (macro 0.229, exact 0.001)  abs11 0.496  rel3 0.611  pip R2 -0.001
+  layer 4: rel11 0.498 (macro 0.235, exact 0.001)  abs11 0.498  rel3 0.615  pip R2 -0.001
+  layer 5: rel11 0.499 (macro 0.237, exact 0.001)  abs11 0.498  rel3 0.616  pip R2 -0.001
+  layer 6: rel11 0.499 (macro 0.238, exact 0.001)  abs11 0.499  rel3 0.617  pip R2 -0.001
+  layer 7: rel11 0.500 (macro 0.239, exact 0.001)  abs11 0.499  rel3 0.618  pip R2 -0.001
+  layer 8: rel11 0.500 (macro 0.241, exact 0.001)  abs11 0.499  rel3 0.618  pip R2 -0.001
+wrote results/probes/random_seed0__init__random_s1_n200000.json
