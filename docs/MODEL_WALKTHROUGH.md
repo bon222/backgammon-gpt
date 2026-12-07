@@ -101,6 +101,26 @@ Sanity checks done before the grid:
    - **95% bootstrap CIs, resampling games**: positions from one game aren't independent.
 5. **Baselines** (`majority_baselines`): always predict each point's most common class. Any probe must beat this.
 
+**Where to read the board** (`--anchor`, added after the first results):
+- **`eot`** reads the board at the eot token that ends turn *t*. That's the proposal's choice, and the default.
+- **`dice`** reads the same board (same labels) at the low-die token of turn *t*+1, three tokens later (`eot X d6 d4`). The last turn of a game has no next turn, so it's dropped.
+- Why it matters: at `eot` the next token is just X or O, which alternates, so the model doesn't *need* the board there. At the dice token, the next token is the first hop of a move, which needs the board.
+- First result (random data, seed 0, best layer):
+
+  | | dice | eot | untrained (dice) |
+  |---|---|---|---|
+  | per-point accuracy | 0.745 | 0.550 | 0.494 |
+  | pip R² | 0.78 | 0.19 | 0.00 |
+
+  The board is **computed where it's used**, in the late layers (5–8), and in the **mine/theirs** frame: 0.745, against 0.558 in the absolute frame.
+- `tests/test_probe.py::test_dice_anchor_reads_the_next_turns_low_die` checks the positions with a fake model whose "activations" are the token ids.
+
+**The MLP backup probe** (`--mlp`, `fit_mlp_classifier`):
+- One hidden layer (256 → 512 → GELU → 24 × 11), for the main target only.
+- It exists because "not linearly decodable" ≠ "not represented".
+- It's more powerful, so it also learns more from the controls. **Only the gap between trained model and control counts.**
+- A test shows it solves an XOR target that the linear probe can't.
+
 **The controls** (Hewitt & Liang's point: a probe can learn the task itself):
 - **Random-weight control:** the *same* probes on `ckpt_init.pt`. It has the same architecture, inputs and positions; only training differs.
 - **Embedding-only control:** layer 0 of the *trained* model.
@@ -124,6 +144,20 @@ Already measured, for the random-weight control on random data: per-point accura
 - **Loss by token kind** (`loss_by_kind`): held-out cross-entropy on move, eot, pass and player tokens separately.
 - **No-context baseline** (`unigram_baseline`): predict each graded token from its overall frequency. It measures 3.64 nats on random data; the untrained model measures 5.00.
 
+## 5b. `bgpt/constrained.py` + `scripts/eval_constrained.py`: move quality with legality guaranteed
+
+Free generation mixes two skills: knowing the rules and choosing well. Constrained decoding removes the first.
+1. **List every distinct legal full turn** (`enumerate_turns`).
+   - On a double it recurses through OpenSpiel's second decision node.
+   - It keeps every playable hop order of each turn.
+2. **Score each turn** by the model's probability of writing it: `log P(hops…, eot | game so far)`, summed over hop orders (`logsumexp`). Done in `sequence_logprobs`.
+3. **The model picks the most probable legal turn.** Compare that pick with gnubg 0-ply's best move (agreement) and its equity loss.
+4. **Reference: a uniform-random legal player.** Its agreement is the mean of 1/(number of legal turns); its equity loss is the mean loss over all legal turns.
+
+Only real decisions (at least 2 distinct legal turns) are counted. Every model is scored on **both** regimes' test positions (`scripts/constrained_all.sh`), so H2 compares the two models on the same positions.
+
+Also reported: `legal_mass`, the model's total probability on legal turns.
+
 ## 6. `scripts/make_figures.py`: figures only from saved results
 
 It reads `results/probes`, `results/play` and the training logs, which it copies to `results/training/` so the figures rebuild without the large checkpoints. It writes `results/figures/*.png` and `results/SUMMARY.md`.
@@ -136,6 +170,11 @@ It reads `results/probes`, `results/play` and the training logs, which it copies
 | `fig_frames.png` | Mine/theirs vs absolute frame (Nanda's question) |
 | `fig_by_type.png` | Best-layer accuracy after ordinary / hit / bear-off turns, 95% CIs |
 | `fig_loss.png` | Validation loss curves, with the no-context baseline |
+| `fig_anchor.png` | **Where the board is readable:** eot vs the next turn's dice, trained vs control |
+| `fig_h2_moves.png` | **H2:** constrained-decoding agreement with gnubg and equity loss, both models on both regimes' positions, vs a random legal player |
+| `fig_per_point.png` | Accuracy for each of the 24 points (seed 0) |
+| `fig_dynamics.png` | Probe accuracy at 0/10/25/50/100% of training, next to the loss curve |
+| `*_dice.png` | Every probe figure again, read at the next turn's dice |
 
 ## 7. Choices made for you (change them if you disagree)
 
@@ -166,6 +205,8 @@ It reads `results/probes`, `results/play` and the training logs, which it copies
 8. Why might the probe read the board better in the mine/theirs frame than the absolute frame, given how the tokens are written?
 9. If the trained model's probe accuracy peaks at layer 5 and drops at layer 8, what story would you tell?
 10. What would it mean if the random-weight control were *as good* as the trained model?
+11. The same board is much more readable at the next turn's dice token than at `eot`. Why might a next-token predictor build the board *there* and not earlier? What does that say about "the model has a world model"?
+12. Why is constrained decoding a fairer test of H2 than the free-generation legal rate? What does the random legal player's number tell you?
 
 ## 9. What AI wrote, for the paper's AI-use statement
 
@@ -173,6 +214,7 @@ It reads `results/probes`, `results/play` and the training logs, which it copies
 - **2026-12-07 (Claude Code, at Aaron's request, given one week left):**
   - `bgpt/cache.py`, `model.py`, `train.py`, `probe.py`, `play_eval.py`;
   - `scripts/run_grid.sh`, `run_probes.py`, `eval_play.py`, `make_figures.py`, `analyse_all.sh`;
-  - `tests/test_model.py`, `test_probe.py`, `test_play_eval.py`;
+  - later the same day: `bgpt/constrained.py`, `scripts/eval_constrained.py`, `constrained_all.sh`, `dice_all.sh`, the `--anchor` and `--mlp` options, and the seen/unseen and per-point metrics;
+  - `tests/test_model.py`, `test_probe.py`, `test_play_eval.py`, `test_constrained.py`;
   - this document.
 - **Aaron:** the research question, the proposal and its design; freezing all decisions (2026-12-07); reviewing and owning the code; interpreting the results; the paper and the talk.
