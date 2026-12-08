@@ -145,3 +145,29 @@ random_seed1 final: 195030 train / 94733 test positions (36s)
   layer 8: rel11 0.773 (macro 0.630, exact 0.034)  abs11 0.563  rel3 0.907  pip R2 0.830
 wrote results/probes/random_seed1__final__random_s1_n200000__dice.json
 figures: ['fig_anchor.png', 'fig_by_type.png', 'fig_by_type_dice.png', 'fig_dynamics.png', 'fig_dynamics_dice.png', 'fig_frames.png', 'fig_frames_dice.png', 'fig_h2_moves.png', 'fig_loss.png', 'fig_per_point.png', 'fig_per_point_dice.png', 'fig_pip_r2.png', 'fig_pip_r2_dice.png', 'fig_probe_acc.png', 'fig_probe_acc_dice.png', 'fig_probe_macro.png', 'fig_probe_macro_dice.png', 'fig_same_positions_dice.png']
+=== runs/gnubg_seed1  Mon Dec  7 19:37:18 EST 2026
+loaded 3000 game records in 7s
+gnubg_seed1 init: 108792 train / 55353 test positions (16s)
+  layer 0: rel11 0.575 (macro 0.261, exact 0.000)  abs11 0.574  rel3 0.723  pip R2 -0.003
+  layer 1: rel11 0.577 (macro 0.272, exact 0.001)  abs11 0.576  rel3 0.724  pip R2 -0.003
+  layer 2: rel11 0.580 (macro 0.276, exact 0.002)  abs11 0.579  rel3 0.727  pip R2 -0.003
+  layer 3: rel11 0.583 (macro 0.282, exact 0.002)  abs11 0.583  rel3 0.732  pip R2 -0.002
+  layer 4: rel11 0.585 (macro 0.285, exact 0.003)  abs11 0.584  rel3 0.736  pip R2 -0.002
+  layer 5: rel11 0.586 (macro 0.286, exact 0.003)  abs11 0.585  rel3 0.736  pip R2 -0.002
+  layer 6: rel11 0.587 (macro 0.287, exact 0.003)  abs11 0.585  rel3 0.738  pip R2 -0.002
+  layer 7: rel11 0.587 (macro 0.288, exact 0.004)  abs11 0.586  rel3 0.738  pip R2 -0.002
+  layer 8: rel11 0.588 (macro 0.289, exact 0.004)  abs11 0.587  rel3 0.739  pip R2 -0.002
+wrote results/probes/gnubg_seed1__init__gnubg_s1_n300000__dice.json
+gnubg_seed1 final: 108792 train / 55353 test positions (21s)
+  layer 0: rel11 0.589 (macro 0.276, exact 0.000)  abs11 0.589  rel3 0.740  pip R2 -0.001
+  layer 1: rel11 0.703 (macro 0.497, exact 0.034)  abs11 0.642  rel3 0.849  pip R2 0.185
+  layer 2: rel11 0.715 (macro 0.514, exact 0.040)  abs11 0.645  rel3 0.858  pip R2 0.188
+  layer 3: rel11 0.741 (macro 0.551, exact 0.054)  abs11 0.647  rel3 0.883  pip R2 0.429
+  layer 4: rel11 0.756 (macro 0.575, exact 0.058)  abs11 0.703  rel3 0.895  pip R2 0.582
+  layer 5: rel11 0.824 (macro 0.672, exact 0.084)  abs11 0.710  rel3 0.939  pip R2 0.763
+  layer 6: rel11 0.874 (macro 0.745, exact 0.117)  abs11 0.701  rel3 0.962  pip R2 0.865
+  layer 7: rel11 0.888 (macro 0.766, exact 0.128)  abs11 0.696  rel3 0.969  pip R2 0.878
+  layer 8: rel11 0.869 (macro 0.730, exact 0.076)  abs11 0.689  rel3 0.962  pip R2 0.840
+wrote results/probes/gnubg_seed1__final__gnubg_s1_n300000__dice.json
+figures: ['fig_anchor.png', 'fig_by_type.png', 'fig_by_type_dice.png', 'fig_dynamics.png', 'fig_dynamics_dice.png', 'fig_frames.png', 'fig_frames_dice.png', 'fig_h2_moves.png', 'fig_loss.png', 'fig_per_point.png', 'fig_per_point_dice.png', 'fig_pip_r2.png', 'fig_pip_r2_dice.png', 'fig_probe_acc.png', 'fig_probe_acc_dice.png', 'fig_probe_macro.png', 'fig_probe_macro_dice.png', 'fig_same_positions.png', 'fig_same_positions_dice.png']
+=== dice finished Mon Dec  7 19:44:55 EST 2026

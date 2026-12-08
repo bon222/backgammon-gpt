@@ -145,3 +145,56 @@ figures: ['fig_anchor.png', 'fig_by_type.png', 'fig_by_type_dice.png', 'fig_dyna
 === runs/gnubg_seed1  Mon Dec  7 19:29:42 EST 2026
 loaded 3000 game records in 9s
 gnubg_seed1 init: 110792 train / 56353 test positions (14s)
+  layer 0: rel11 0.578 (macro 0.259, exact 0.000)  abs11 0.578  rel3 0.722  pip R2 -0.003
+  layer 1: rel11 0.585 (macro 0.278, exact 0.004)  abs11 0.584  rel3 0.729  pip R2 -0.003
+  layer 2: rel11 0.592 (macro 0.284, exact 0.006)  abs11 0.590  rel3 0.736  pip R2 -0.003
+  layer 3: rel11 0.594 (macro 0.288, exact 0.010)  abs11 0.593  rel3 0.740  pip R2 -0.003
+  layer 4: rel11 0.597 (macro 0.291, exact 0.013)  abs11 0.595  rel3 0.742  pip R2 -0.002
+  layer 5: rel11 0.597 (macro 0.294, exact 0.011)  abs11 0.595  rel3 0.743  pip R2 -0.002
+  layer 6: rel11 0.599 (macro 0.294, exact 0.013)  abs11 0.597  rel3 0.744  pip R2 -0.002
+  layer 7: rel11 0.599 (macro 0.295, exact 0.013)  abs11 0.597  rel3 0.744  pip R2 -0.002
+  layer 8: rel11 0.600 (macro 0.296, exact 0.016)  abs11 0.598  rel3 0.745  pip R2 -0.002
+wrote results/probes/gnubg_seed1__init__gnubg_s1_n300000.json
+gnubg_seed1 final: 110792 train / 56353 test positions (14s)
+  layer 0: rel11 0.592 (macro 0.273, exact 0.000)  abs11 0.590  rel3 0.739  pip R2 -0.002
+  layer 1: rel11 0.618 (macro 0.317, exact 0.017)  abs11 0.615  rel3 0.764  pip R2 0.004
+  layer 2: rel11 0.642 (macro 0.363, exact 0.019)  abs11 0.639  rel3 0.792  pip R2 0.014
+  layer 3: rel11 0.660 (macro 0.399, exact 0.020)  abs11 0.645  rel3 0.812  pip R2 0.108
+  layer 4: rel11 0.678 (macro 0.430, exact 0.021)  abs11 0.658  rel3 0.828  pip R2 0.226
+  layer 5: rel11 0.707 (macro 0.468, exact 0.020)  abs11 0.681  rel3 0.851  pip R2 0.338
+  layer 6: rel11 0.713 (macro 0.477, exact 0.021)  abs11 0.700  rel3 0.855  pip R2 0.344
+  layer 7: rel11 0.719 (macro 0.482, exact 0.020)  abs11 0.701  rel3 0.858  pip R2 0.362
+  layer 8: rel11 0.713 (macro 0.469, exact 0.018)  abs11 0.696  rel3 0.853  pip R2 0.371
+wrote results/probes/gnubg_seed1__final__gnubg_s1_n300000.json
+gnubg_seed1 final on gnubg_s1_n300000: loss 0.2952 (unigram 3.5108)  legal 0.944  sampled-legal 0.876  gnubg-agree 0.636  eq-loss 0.0399  (20s)
+figures: ['fig_anchor.png', 'fig_by_type.png', 'fig_by_type_dice.png', 'fig_dynamics.png', 'fig_dynamics_dice.png', 'fig_frames.png', 'fig_frames_dice.png', 'fig_h2_moves.png', 'fig_loss.png', 'fig_per_point.png', 'fig_per_point_dice.png', 'fig_pip_r2.png', 'fig_pip_r2_dice.png', 'fig_probe_acc.png', 'fig_probe_acc_dice.png', 'fig_probe_macro.png', 'fig_probe_macro_dice.png', 'fig_same_positions_dice.png']
+=== cross-regime runs/random_seed0 on gnubg data  Mon Dec  7 19:36:40 EST 2026
+loaded 3000 game records in 9s
+random_seed0 final: 110792 train / 56353 test positions (14s)
+  layer 0: rel11 0.591 (macro 0.274, exact 0.000)  abs11 0.590  rel3 0.738  pip R2 -0.003
+  layer 1: rel11 0.628 (macro 0.333, exact 0.019)  abs11 0.626  rel3 0.773  pip R2 0.004
+  layer 2: rel11 0.638 (macro 0.359, exact 0.019)  abs11 0.637  rel3 0.788  pip R2 0.011
+  layer 3: rel11 0.649 (macro 0.382, exact 0.019)  abs11 0.642  rel3 0.801  pip R2 0.071
+  layer 4: rel11 0.664 (macro 0.407, exact 0.020)  abs11 0.652  rel3 0.816  pip R2 0.277
+  layer 5: rel11 0.669 (macro 0.419, exact 0.021)  abs11 0.673  rel3 0.822  pip R2 0.283
+  layer 6: rel11 0.671 (macro 0.424, exact 0.021)  abs11 0.677  rel3 0.825  pip R2 0.292
+  layer 7: rel11 0.675 (macro 0.428, exact 0.022)  abs11 0.703  rel3 0.829  pip R2 0.302
+  layer 8: rel11 0.672 (macro 0.415, exact 0.020)  abs11 0.689  rel3 0.826  pip R2 0.311
+wrote results/probes/random_seed0__final__gnubg_s1_n300000.json
+random_seed0 final on gnubg_s1_n300000: loss 0.7472 (unigram 3.5108)  legal 0.818  sampled-legal 0.651  gnubg-agree 0.214  eq-loss 0.2148  (34s)
+=== cross-regime runs/gnubg_seed0 on random data  Mon Dec  7 19:40:46 EST 2026
+loaded 3000 game records in 12s
+gnubg_seed0 final: 197030 train / 95733 test positions (33s)
+  layer 0: rel11 0.494 (macro 0.228, exact 0.001)  abs11 0.494  rel3 0.613  pip R2 -0.001
+  layer 1: rel11 0.518 (macro 0.287, exact 0.005)  abs11 0.517  rel3 0.658  pip R2 0.001
+  layer 2: rel11 0.524 (macro 0.304, exact 0.005)  abs11 0.523  rel3 0.676  pip R2 0.003
+  layer 3: rel11 0.529 (macro 0.313, exact 0.006)  abs11 0.526  rel3 0.684  pip R2 0.014
+  layer 4: rel11 0.542 (macro 0.328, exact 0.006)  abs11 0.531  rel3 0.700  pip R2 0.136
+  layer 5: rel11 0.548 (macro 0.338, exact 0.006)  abs11 0.537  rel3 0.709  pip R2 0.210
+  layer 6: rel11 0.564 (macro 0.367, exact 0.005)  abs11 0.541  rel3 0.723  pip R2 0.289
+  layer 7: rel11 0.589 (macro 0.415, exact 0.005)  abs11 0.544  rel3 0.739  pip R2 0.490
+  layer 8: rel11 0.578 (macro 0.395, exact 0.003)  abs11 0.546  rel3 0.730  pip R2 0.472
+wrote results/probes/gnubg_seed0__final__random_s1_n200000.json
+gnubg_seed0 final on random_s1_n200000: loss 1.4116 (unigram 3.6417)  legal 0.695  sampled-legal 0.601  gnubg-agree 0.246  eq-loss 0.1977  (31s)
+figures: ['fig_anchor.png', 'fig_by_type.png', 'fig_by_type_dice.png', 'fig_dynamics.png', 'fig_dynamics_dice.png', 'fig_frames.png', 'fig_frames_dice.png', 'fig_h2_moves.png', 'fig_loss.png', 'fig_per_point.png', 'fig_per_point_dice.png', 'fig_pip_r2.png', 'fig_pip_r2_dice.png', 'fig_probe_acc.png', 'fig_probe_acc_dice.png', 'fig_probe_macro.png', 'fig_probe_macro_dice.png', 'fig_same_positions.png', 'fig_same_positions_dice.png']
+=== analysis finished Mon Dec  7 19:45:17 EST 2026

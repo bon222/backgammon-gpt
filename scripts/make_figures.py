@@ -101,7 +101,7 @@ def plot_layers(ax, trained, control, baseline, regime, ylabel):
     ax.set_xlabel("layer (0 = embeddings only)")
     ax.set_ylabel(ylabel)
     ax.set_title(LABEL[regime], color=COLORS[regime])
-    ax.legend(loc="lower right", fontsize=8.5)
+    ax.legend(loc="upper left", fontsize=8.5)
 
 
 def fig_probe(probes, key, metric, ylabel, fname, title, baseline_key=None, tag=""):

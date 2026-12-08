@@ -14,3 +14,8 @@ gnubg_seed0 final on gnubg_s1_n300000: 1581 decisions  gnubg-agree 0.599 (random
 random_seed1 final on random_s1_n200000: 1652 decisions  gnubg-agree 0.087 (random 0.115)  eq-loss 0.3672 (random 0.3122)  legal-mass 0.645  (274s)
 === runs/random_seed1 on gnubg positions  Mon Dec  7 19:08:11 EST 2026
 random_seed1 final on gnubg_s1_n300000: 1581 decisions  gnubg-agree 0.128 (random 0.127)  eq-loss 0.2544 (random 0.2438)  legal-mass 0.691  (176s)
+=== runs/gnubg_seed1 on random positions  Mon Dec  7 19:37:26 EST 2026
+gnubg_seed1 final on random_s1_n200000: 1652 decisions  gnubg-agree 0.235 (random 0.115)  eq-loss 0.2356 (random 0.3122)  legal-mass 0.591  (187s)
+=== runs/gnubg_seed1 on gnubg positions  Mon Dec  7 19:40:49 EST 2026
+gnubg_seed1 final on gnubg_s1_n300000: 1581 decisions  gnubg-agree 0.601 (random 0.127)  eq-loss 0.0498 (random 0.2438)  legal-mass 0.882  (118s)
+=== constrained finished Mon Dec  7 19:42:59 EST 2026
