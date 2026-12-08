@@ -120,3 +120,28 @@ gnubg_seed0 final: 108792 train / 55353 test positions (26s)
   layer 8: rel11 0.874 (macro 0.740, exact 0.082)  abs11 0.697  rel3 0.965  pip R2 0.836  MLP rel11 0.912
 wrote results/probes/gnubg_seed0__final__gnubg_s1_n300000__dice__mlp.json
 figures: ['fig_anchor.png', 'fig_by_type.png', 'fig_by_type_dice.png', 'fig_dynamics.png', 'fig_dynamics_dice.png', 'fig_frames.png', 'fig_frames_dice.png', 'fig_h2_moves.png', 'fig_loss.png', 'fig_per_point.png', 'fig_per_point_dice.png', 'fig_pip_r2.png', 'fig_pip_r2_dice.png', 'fig_probe_acc.png', 'fig_probe_acc_dice.png', 'fig_probe_macro.png', 'fig_probe_macro_dice.png', 'fig_same_positions_dice.png']
+=== runs/random_seed1  Mon Dec  7 19:03:34 EST 2026
+loaded 3000 game records in 21s
+random_seed1 init: 195030 train / 94733 test positions (49s)
+  layer 0: rel11 0.482 (macro 0.195, exact 0.001)  abs11 0.482  rel3 0.590  pip R2 -0.001
+  layer 1: rel11 0.484 (macro 0.204, exact 0.001)  abs11 0.484  rel3 0.594  pip R2 -0.001
+  layer 2: rel11 0.487 (macro 0.211, exact 0.001)  abs11 0.487  rel3 0.599  pip R2 -0.001
+  layer 3: rel11 0.490 (macro 0.222, exact 0.001)  abs11 0.490  rel3 0.604  pip R2 -0.001
+  layer 4: rel11 0.492 (macro 0.227, exact 0.001)  abs11 0.491  rel3 0.607  pip R2 -0.001
+  layer 5: rel11 0.492 (macro 0.228, exact 0.001)  abs11 0.492  rel3 0.608  pip R2 -0.001
+  layer 6: rel11 0.493 (macro 0.230, exact 0.001)  abs11 0.493  rel3 0.610  pip R2 -0.001
+  layer 7: rel11 0.493 (macro 0.231, exact 0.001)  abs11 0.493  rel3 0.611  pip R2 -0.001
+  layer 8: rel11 0.494 (macro 0.232, exact 0.001)  abs11 0.493  rel3 0.612  pip R2 -0.001
+wrote results/probes/random_seed1__init__random_s1_n200000__dice.json
+random_seed1 final: 195030 train / 94733 test positions (36s)
+  layer 0: rel11 0.492 (macro 0.231, exact 0.001)  abs11 0.491  rel3 0.612  pip R2 -0.000
+  layer 1: rel11 0.529 (macro 0.326, exact 0.004)  abs11 0.526  rel3 0.704  pip R2 0.004
+  layer 2: rel11 0.538 (macro 0.336, exact 0.004)  abs11 0.534  rel3 0.714  pip R2 0.010
+  layer 3: rel11 0.549 (macro 0.344, exact 0.005)  abs11 0.537  rel3 0.726  pip R2 0.111
+  layer 4: rel11 0.560 (macro 0.355, exact 0.005)  abs11 0.541  rel3 0.738  pip R2 0.155
+  layer 5: rel11 0.588 (macro 0.379, exact 0.007)  abs11 0.553  rel3 0.768  pip R2 0.298
+  layer 6: rel11 0.647 (macro 0.466, exact 0.013)  abs11 0.554  rel3 0.815  pip R2 0.665
+  layer 7: rel11 0.749 (macro 0.603, exact 0.031)  abs11 0.562  rel3 0.887  pip R2 0.820
+  layer 8: rel11 0.773 (macro 0.630, exact 0.034)  abs11 0.563  rel3 0.907  pip R2 0.830
+wrote results/probes/random_seed1__final__random_s1_n200000__dice.json
+figures: ['fig_anchor.png', 'fig_by_type.png', 'fig_by_type_dice.png', 'fig_dynamics.png', 'fig_dynamics_dice.png', 'fig_frames.png', 'fig_frames_dice.png', 'fig_h2_moves.png', 'fig_loss.png', 'fig_per_point.png', 'fig_per_point_dice.png', 'fig_pip_r2.png', 'fig_pip_r2_dice.png', 'fig_probe_acc.png', 'fig_probe_acc_dice.png', 'fig_probe_macro.png', 'fig_probe_macro_dice.png', 'fig_same_positions_dice.png']

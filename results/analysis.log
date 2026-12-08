@@ -134,3 +134,14 @@ random_seed1 final: 197030 train / 95733 test positions (40s)
   layer 1: rel11 0.512 (macro 0.269, exact 0.004)  abs11 0.511  rel3 0.642  pip R2 0.001
   layer 2: rel11 0.525 (macro 0.303, exact 0.004)  abs11 0.523  rel3 0.679  pip R2 0.003
   layer 3: rel11 0.530 (macro 0.313, exact 0.005)  abs11 0.527  rel3 0.690  pip R2 0.041
+  layer 4: rel11 0.537 (macro 0.324, exact 0.005)  abs11 0.534  rel3 0.703  pip R2 0.092
+  layer 5: rel11 0.539 (macro 0.327, exact 0.005)  abs11 0.540  rel3 0.706  pip R2 0.129
+  layer 6: rel11 0.542 (macro 0.332, exact 0.005)  abs11 0.559  rel3 0.707  pip R2 0.143
+  layer 7: rel11 0.555 (macro 0.351, exact 0.005)  abs11 0.565  rel3 0.719  pip R2 0.182
+  layer 8: rel11 0.566 (macro 0.374, exact 0.004)  abs11 0.554  rel3 0.726  pip R2 0.414
+wrote results/probes/random_seed1__final__random_s1_n200000.json
+random_seed1 final on random_s1_n200000: loss 0.7572 (unigram 3.6417)  legal 0.812  sampled-legal 0.648  gnubg-agree 0.201  eq-loss 0.3119  (45s)
+figures: ['fig_anchor.png', 'fig_by_type.png', 'fig_by_type_dice.png', 'fig_dynamics.png', 'fig_dynamics_dice.png', 'fig_frames.png', 'fig_frames_dice.png', 'fig_h2_moves.png', 'fig_loss.png', 'fig_per_point.png', 'fig_per_point_dice.png', 'fig_pip_r2.png', 'fig_pip_r2_dice.png', 'fig_probe_acc.png', 'fig_probe_acc_dice.png', 'fig_probe_macro.png', 'fig_probe_macro_dice.png', 'fig_same_positions_dice.png']
+=== runs/gnubg_seed1  Mon Dec  7 19:29:42 EST 2026
+loaded 3000 game records in 9s
+gnubg_seed1 init: 110792 train / 56353 test positions (14s)
