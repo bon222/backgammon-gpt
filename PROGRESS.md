@@ -1,5 +1,31 @@
 # PROGRESS
 
+## 2026-12-08: causal test of the probed board (stretch goal)
+
+Probes show the board can be *read*; this tests whether the model *uses* it. At the decision point (turn t+1's low-die token), the activation is edited so that the layer's linear probe reads one point differently, with its other 23 points unchanged. The rest of the network then runs as normal. The control is a random edit of exactly the same size. Method: `docs/MODEL_WALKTHROUGH.md` §5c. Code: `bgpt/intervene.py`, `scripts/eval_intervene.py`, `scripts/intervene_all.sh`.
+
+**Test status:** `uv run pytest` → **130 passed** (7 new in `tests/test_intervene.py`).
+
+**Results** (4 models; 1,250–1,640 decision points each; smallest edit the probe accepts, at layers L–8; mean over start layers and seeds; full table in `results/SUMMARY.md`, figure `results/figures/fig_intervene.png`):
+
+| edit | random-data model | engine-data model |
+|---|---|---|
+| remove my checkers where the top hop starts: P(hop from there) | 0.44 → 0.30 (random edit 0.41) | 0.76 → 0.58 (random edit 0.70) |
+| add 2 of mine on an empty playable point: P(hop from there) | 0.006 → 0.066 (0.010) | 0.002 → 0.023 (0.003) |
+| block the top hop's landing point: P(hop lands there) | 0.46 → 0.30 (0.36) | 0.73 → 0.65 (0.66) |
+
+- The probe reads the target after 99–100% of probe edits, with 0% of other points changed. After random edits it reads the target in only 1–21% of cases.
+- Edits are 7–11% of the activation's size. Doubling the edit gives 1.5–2.7× the effect.
+- The two seeds agree within about 0.01.
+- **Reading:** the model *uses* where its own checkers are: change it and the move follows. The opponent-block edit is only weakly specific.
+- **Partial by design:** only the decision token is edited, and earlier tokens still hold the old board.
+
+**Engineering note:** the first full run would have taken about 2 h per model. The edit loop forced a GPU→CPU sync at every step, and the batches were small. Checking every 10 steps and using 64k-token batches brought it to about 10 min per model, with identical probe edits.
+
+**Not done:** editing earlier tokens; whole-move (not first-hop) effects; the `split` tokenisation ablation; the slides and the paper (Aaron's).
+
+---
+
 ## 2026-12-07: weeks 3–7 done in one day (model, training, probes, evaluation)
 
 With one week left before the final presentation (Mon 14 Dec), Aaron froze every decision in `docs/decisions_needed.md` (all recommendations accepted) and asked Claude to **draft** the core code for him to review and own. `docs/MODEL_WALKTHROUGH.md` tours all of it and gives 13 self-check questions.

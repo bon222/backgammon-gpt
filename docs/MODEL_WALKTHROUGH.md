@@ -1,11 +1,12 @@
 # Model, training, probes and evaluation: a walkthrough for Aaron
 
-Claude drafted these files on 2026-12-07, at your request ("Claude drafts, I own it"). **You have to own them**: be able to explain every line in the talk and in the paper. This tour goes file by file, in the order the data flows. It ends with the choices that were made for you and questions to check yourself.
+Claude drafted these files on 2026-12-07, at your request ("Claude drafts, I own it"). **You have to own them**: be able to explain every line in the talk and in the paper. This tour goes file by file, in the order the data flows. It ends with the choices that were made for you and questions to check yourself. (§5c, the causal test, was added on 2026-12-08.)
 
 ```
 games.jsonl.gz --cache.py--> flat token arrays --train.py + model.py--> checkpoints
 checkpoints --probe.py / run_probes.py--> results/probes/*.json  (is the board readable?)
 checkpoints --play_eval.py / eval_play.py--> results/play/*.json (does it play legally?)
+checkpoints --intervene.py / eval_intervene.py--> results/intervene/*.json (does it USE the board?)
 results/*  --make_figures.py--> results/figures/*.png + results/SUMMARY.md
 ```
 
@@ -14,6 +15,7 @@ Commands (all from `backgammon-gpt/`):
 uv run python -m bgpt.cache data/random_s1_n200000 data/gnubg_s1_n300000   # ~20 s
 bash scripts/run_grid.sh        # 4 training runs, ~50 min each
 bash scripts/analyse_all.sh     # probes + play eval for each run, then figures
+bash scripts/intervene_all.sh   # causal edits of the probed board, 2 runs at a time
 uv run python scripts/make_figures.py   # rebuild figures/tables from results/ only
 ```
 
@@ -163,6 +165,24 @@ Only real decisions (at least 2 distinct legal turns) are counted. Every model i
 
 Also reported: `legal_mass`, the model's total probability on legal turns.
 
+## 5c. `bgpt/intervene.py` + `scripts/eval_intervene.py`: does the model *use* the board?
+
+A probe shows the board can be **read**. It doesn't show the model **uses** it: the information could be a by-product. So this step **writes** to the board and watches the move.
+
+1. **Fit one rel11 probe per layer** at the decision point (the low-die token), on the same 2,000 training games as §4 (`fit_probes`). They're cached in `runs/<run>/probes_dice_rel11_final.pt`.
+2. **Take the §5 test turns.** Run the model cleanly to get its first-hop distribution (`anchor_probs`, which is `GPT.forward` written out so one token's residual stream can be replaced after any block).
+3. **Pick one point to edit** (`select`). Points are mover-relative, so probe point *p* is the *p* in a hop token such as `13/8`.
+   - **remove:** the start of the model's favourite first hop, set mine → empty. Hops from there should drop.
+   - **add:** an empty point from which both dice could be played, set empty → mine 2. Hops from there should appear.
+   - **block:** where the favourite hop lands, set → theirs 2. Two enemy checkers block a point, so hops landing there should drop.
+4. **Edit** (`probe_edit`, after Li et al. 2023). Nudge the activation by gradient descent on the probe's own loss until the probe reads the target class at *p* (≥ 90%) **and its old reading at the other 23 points**. Stop at the first step that works, so the edit is as small as this method finds.
+   - **onward** mode repeats this at every layer from L to 8, with each layer's probe, so later layers can't rebuild the old board from the move history. **single** edits one layer.
+   - **x2** doubles the edit (a dose check).
+5. **Control: a random edit of exactly the same size** (`random_like`), at the same token and layers. If the probe edit moves the prediction as the edited board says and the random edit doesn't, the probe found a direction the model uses.
+6. **Measure** P(first hop starts at / lands on *p*), before and after (`metric`). Also logged: whether the probe reads the target after the edit, how many *other* points its reading changed, and the edit's size relative to the activation.
+
+Only the decision token is edited, and earlier tokens still carry the old board. The model can read it from them by attention, so these effects are a **lower bound** on how much the model relies on the board.
+
 ## 6. `scripts/make_figures.py`: figures only from saved results
 
 It reads `results/probes`, `results/play` and the training logs, which it copies to `results/training/` so the figures rebuild without the large checkpoints. It writes `results/figures/*.png` and `results/SUMMARY.md`.
@@ -180,6 +200,8 @@ It reads `results/probes`, `results/play` and the training logs, which it copies
 | `fig_per_point.png` | Accuracy for each of the 24 points (seed 0) |
 | `fig_dynamics.png` | Probe accuracy at 0/10/25/50/100% of training, next to the loss curve |
 | `*_dice.png` | Every probe figure again, read at the next turn's dice |
+| `fig_intervene.png` | **Causal test:** P(first hop from / to the edited point) by start layer; probe edit vs a random edit of the same size vs no edit |
+| `fig_intervene_single.png`, `fig_intervene_x2.png` | The same, editing one layer only, and with edits twice as large |
 
 ## 7. Choices made for you (change them if you disagree)
 
@@ -197,6 +219,7 @@ It reads `results/probes`, `results/play` and the training logs, which it copies
 | probe optimiser | 1,500 Adam steps, lr 1e-2 → 0, wd 1e-4 | converges; checked on synthetic data |
 | play eval | 400 test games × 5 turns, greedy + T=1 | about 2,000 turns gives CIs of roughly ±2 points |
 | seeds | model seeds 0 and 1, the same seed-1 datasets | the 2×2 grid varies the training data and the initialisation |
+| intervention edit | Adam, lr 0.02 in the probe's standardised space, ≤300 steps, stop at ≥90% on the target with the other 23 points unchanged | the smallest change this method finds that makes the probe read the edited board; the random control has the same size |
 
 ## 8. Questions to check you own it (answer them out loud before the talk)
 
@@ -213,6 +236,8 @@ It reads `results/probes`, `results/play` and the training logs, which it copies
 11. The same board is much more readable at the next turn's dice token than at `eot`. Why might a next-token predictor build the board *there* and not earlier? What does that say about "the model has a world model"?
 12. Why is constrained decoding a fairer test of H2 than the free-generation legal rate? What does the random legal player's number tell you?
 13. Why do the two relative frames (next mover vs just moved) give exactly the same probe accuracy, while relative vs absolute differ?
+14. Why is a random edit *of the same size* the right control for a probe edit? What would a bigger random edit fail to rule out?
+15. The intervention only edits the decision token. Why does that make the measured effect a lower bound? What else would you edit?
 
 ## 9. What AI wrote, for the paper's AI-use statement
 
@@ -223,4 +248,5 @@ It reads `results/probes`, `results/play` and the training logs, which it copies
   - later the same day: `bgpt/constrained.py`, `scripts/eval_constrained.py`, `constrained_all.sh`, `dice_all.sh`, the `--anchor` and `--mlp` options, and the seen/unseen and per-point metrics;
   - `tests/test_model.py`, `test_probe.py`, `test_play_eval.py`, `test_constrained.py`;
   - this document.
+- **2026-12-08 (Claude Code):** the causal-intervention stretch goal: `bgpt/intervene.py`, `scripts/eval_intervene.py`, `intervene_all.sh`, `tests/test_intervene.py`, and its figures and SUMMARY section.
 - **Aaron:** the research question, the proposal and its design; freezing all decisions (2026-12-07); reviewing and owning the code; interpreting the results; the paper and the talk.

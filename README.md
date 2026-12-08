@@ -9,7 +9,8 @@ This repository contains:
 - **data**: game generation (OpenSpiel, plus GNU Backgammon or a heuristic engine), with the exact board saved after every turn; tokenisation (`hop`, frozen 2026-12-07) and replay tests;
 - **model and training**: a 6.75M-parameter GPT (`bgpt/model.py`) trained on 90M tokens per run, 2 data regimes × 2 seeds (`bgpt/train.py`, `scripts/run_grid.sh`);
 - **probes**: linear probes on the residual stream at every layer, against a random-weight control, the embedding layer and a majority baseline (`bgpt/probe.py`);
-- **behaviour**: the legal-turn rate of free generation, agreement with gnubg and equity loss (`bgpt/play_eval.py`);
+- **behaviour**: the legal-turn rate of free generation, agreement with gnubg and equity loss (`bgpt/play_eval.py`), and constrained decoding, where the model picks among legal turns only (`bgpt/constrained.py`);
+- **causal test**: edit the probed board inside the model at the decision point and check whether the predicted move changes as the edited board says, against random edits of the same size (`bgpt/intervene.py`);
 - **results**: every figure and table is rebuilt from saved result files (`scripts/make_figures.py` → `results/`).
 
 Start with [`PROGRESS.md`](PROGRESS.md). Then read [`docs/WALKTHROUGH.md`](docs/WALKTHROUGH.md) for the data side, [`docs/MODEL_WALKTHROUGH.md`](docs/MODEL_WALKTHROUGH.md) for the model, training and probes, and [`docs/decisions_needed.md`](docs/decisions_needed.md) for the frozen design decisions. Results are in [`results/SUMMARY.md`](results/SUMMARY.md).
@@ -54,6 +55,8 @@ bash scripts/build_gnubg.sh
 | Probe one run (every layer) | `uv run python scripts/run_probes.py --run runs/random_seed0 --data data/random_s1_n200000 --ckpts init,final` | `results/probes/` |
 | Play evaluation of one run | `uv run python scripts/eval_play.py --run runs/random_seed0 --data data/random_s1_n200000 --ckpts final` | `results/play/` |
 | Evaluate every run as it finishes, then make the figures | `bash scripts/analyse_all.sh` | `results/` |
+| Constrained decoding, every run on both regimes' positions | `bash scripts/constrained_all.sh` | `results/constrained/` |
+| Causal interventions on the probed board, every run | `bash scripts/intervene_all.sh` | `results/intervene/` |
 | Figures and summary tables (from saved results only) | `uv run python scripts/make_figures.py` | `results/figures/`, `results/SUMMARY.md` |
 
 Generation options: `--workers N` (default min(8, CPUs−1)), `--gnubg-plies 0|1|2` and `--max-turns 500`. The output is identical for any number of workers.
@@ -74,10 +77,11 @@ d["loss_mask"]   # bool, False on dice / result / padding / <bos>
 ```
 bgpt/        board.py moves.py players.py generate.py splits.py tokenizers.py replay.py dataloader.py
              gnubg_server.py (runs inside gnubg) gnubg_oracle.py (talks to it)
-             cache.py model.py train.py probe.py play_eval.py
+             cache.py model.py train.py probe.py play_eval.py constrained.py intervene.py
 scripts/     pilot_report.py engine_match.py build_gnubg.sh make_samples.py trace_game.py
-             run_grid.sh run_probes.py eval_play.py make_figures.py analyse_all.sh
-results/     probes/ play/ training/ figures/ SUMMARY.md (committed; small)
+             run_grid.sh run_probes.py eval_play.py eval_constrained.py eval_intervene.py make_figures.py
+             analyse_all.sh constrained_all.sh dice_all.sh cross_dice.sh intervene_all.sh
+results/     probes/ play/ constrained/ intervene/ training/ figures/ SUMMARY.md (committed; small)
 runs/        checkpoints and training logs (git-ignored; logs are copied to results/training/)
 examples/    01–04: small runnable OpenSpiel examples
 tests/       pytest suite (round trips, replay, edge cases, generator, loader, players)

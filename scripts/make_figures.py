@@ -383,6 +383,109 @@ def fig_same_positions(probes, tag=""):
 
 
 # ------------------------------------------------------------------ summary tables
+EXP_TITLE = {"remove": "remove: mine -> empty at the top hop's start",
+             "add": "add: empty -> mine 2 at a playable point",
+             "block": "block: -> theirs 2 at the top hop's landing point"}
+EXP_YLABEL = {"remove": "P(first hop starts there)", "add": "P(first hop starts there)",
+              "block": "P(first hop lands there)"}
+
+
+def interv_series(r, exp, kind, mode="onward", scale=1.0):
+    """P(metric) over start layers 1..8 for one result file. 'onward' from the
+    last layer is the same edit as 'single' there, so it is taken from single."""
+    cfg = {(c["mode"], c["layer"]): c for c in r["experiments"][exp]["configs"]
+           if c["kind"] == kind and c["scale"] == scale}
+    layers = sorted({layer for _, layer in cfg})
+    return layers, np.array([(cfg.get((mode, layer)) or cfg[("single", layer)])["metric"]["mean"]
+                             for layer in layers])
+
+
+def fig_intervene(interv, mode="onward", scale=1.0, fname="fig_intervene.png"):
+    """Causal test: edit the probed board at the decision point; does the
+    predicted first hop change as the edited board says? Rows = data regime,
+    columns = the three edits. Lines: probe edit (colour), random edit of the
+    same size (grey dotted), no edit (grey dashed)."""
+    finals = [r for r in interv if r["ckpt"] == "final" and r["dataset"].startswith(regime_of(r["run"]))]
+    regimes = [g for g in ("random", "gnubg") if any(regime_of(r["run"]) == g for r in finals)]
+    if not regimes:
+        return
+    fig, axes = plt.subplots(len(regimes), 3, figsize=(12, 3.3 * len(regimes)), sharex=True, squeeze=False)
+    for i, reg in enumerate(regimes):
+        rs = [r for r in finals if regime_of(r["run"]) == reg]
+        for j, exp in enumerate(("remove", "add", "block")):
+            ax = axes[i, j]
+            for kind, style in (("probe", dict(color=COLORS[reg], marker="o", ms=4.5,
+                                               label=f"probe edit: {LABEL[reg]}")),
+                                ("random", dict(color=GREY, ls=":", marker="s", ms=3.5, lw=1.6,
+                                                label="random edit, same size"))):
+                series = [interv_series(r, exp, kind, mode, scale) for r in rs]
+                x, ys = series[0][0], np.array([s for _, s in series])
+                if len(ys) > 1:
+                    ax.fill_between(x, ys.min(0), ys.max(0), color=style["color"], alpha=0.18, lw=0)
+                ax.plot(x, ys.mean(0), **style)
+            clean = np.mean([r["experiments"][exp]["clean"]["mean"] for r in rs])
+            ax.axhline(clean, color=GREY, ls="--", lw=1.4, label="no edit")
+            ax.set_ylim(bottom=0)
+            if i == 0:
+                ax.set_title(EXP_TITLE[exp], fontsize=10)
+            if j == 0:
+                ax.set_ylabel(f"{LABEL[reg]}\n{EXP_YLABEL[exp]}", color=INK2)
+            else:
+                ax.set_ylabel(EXP_YLABEL[exp])
+            if i == len(regimes) - 1:
+                ax.set_xlabel("edited from layer ... to the last" if mode == "onward" else "edited layer")
+    found = {}
+    for ax in axes[:, 0]:
+        for h, lab in zip(*ax.get_legend_handles_labels()):
+            found.setdefault(lab, h)
+    fig.legend(list(found.values()), list(found.keys()), loc="lower center", ncol=len(found), fontsize=9)
+    how = "layers L to 8" if mode == "onward" else "layer L only"
+    fig.suptitle(f"Causal test: edit the probed board at the decision point ({how}, {scale:g}x the "
+                 f"smallest edit). Mean over seeds, band = range", color=INK, fontsize=11, x=0.01, ha="left")
+    fig.tight_layout(rect=(0, 0.06, 1, 1))
+    fig.savefig(FIG / fname)
+    plt.close(fig)
+
+
+def interv_md(interv):
+    """Table: per model and edit, P before / after (mean over start layers)."""
+    finals = sorted((r for r in interv if r["ckpt"] == "final"), key=lambda r: (r["run"], r["dataset"]))
+    if not finals:
+        return []
+    L = ["## Causal interventions on the probed board (decision point)", "",
+         "At turn t+1's low-die token, the activation is edited so that the layer's rel11 probe reads "
+         "ONE point differently (the other 23 unchanged), at every layer from the start layer on, "
+         "with the smallest edit the probe accepts (x1) or twice that (x2). Random = an edit of exactly "
+         "the same size in a random direction. P = the model's probability that its first hop starts "
+         "at (remove, add) or lands on (block) the edited point. Numbers are means over start layers "
+         "1-8; `best` = the start layer with the largest probe effect. "
+         "`reads target` / `others changed` = what the probe reads after the edit (probe / random). "
+         "Bootstrap CIs over games are in `results/intervene/`.", "",
+         "| model | edit | n | size | P no edit | P probe edit (mean) | P random edit (mean) | "
+         "best start layer: probe / random | reads target (probe / random) | others changed (probe) | "
+         "\\|edit\\| / \\|activation\\| |",
+         "|---|---|---|---|---|---|---|---|---|---|---|"]
+    for r in finals:
+        for exp in ("remove", "add", "block"):
+            e = r["experiments"][exp]
+            for scale in sorted({c["scale"] for c in e["configs"]}):
+                x, pr = interv_series(r, exp, "probe", "onward", scale)
+                _, rd = interv_series(r, exp, "random", "onward", scale)
+                eff = pr - e["clean"]["mean"]
+                b = int(np.argmax(eff) if exp == "add" else np.argmin(eff))
+                cs = [c for c in e["configs"] if c["scale"] == scale and c["mode"] == "onward"]
+                cr = [c for c in cs if c["kind"] == "random"]
+                cp = [c for c in cs if c["kind"] == "probe"]
+                L.append(f"| {r['run']} | {exp} | {e['n']} | x{scale:g} | {e['clean']['mean']:.3f} | "
+                         f"{pr.mean():.3f} | {rd.mean():.3f} | L{x[b]}: {pr[b]:.3f} / {rd[b]:.3f} | "
+                         f"{np.mean([c['reads_target'] for c in cp]):.2f} / "
+                         f"{np.mean([c['reads_target'] for c in cr]):.2f} | "
+                         f"{np.mean([c['others_changed'] for c in cp]):.3f} | "
+                         f"{np.mean([c['rel_norm'] for c in cp]):.2f} |")
+    L.append("")
+    return L
+
+
 def fmt_ci(v, ci):
     return f"{v:.3f} [{ci[0]:.3f}, {ci[1]:.3f}]"
 
@@ -431,7 +534,7 @@ def error_analysis_md(probes_all):
     return L
 
 
-def headline_md(probes_all, play, constrained):
+def headline_md(probes_all, play, constrained, interv=()):
     """The numbers for the talk: per regime, mean over seeds [min-max], own test data."""
     def own(rows, reg, ck="final", **match):
         out = []
@@ -475,14 +578,41 @@ def headline_md(probes_all, play, constrained):
          "| measure | random-legal data | engine-guided data |", "|---|---|---|"]
     for name, f in rows:
         L.append(f"| {name} | {stat(f('random'))} | {stat(f('gnubg'))} |")
+
+    def causal(reg, exp, mode="onward", layers=None):
+        rs = own(list(interv), reg)
+        if not rs:
+            return "-"
+        vals = {}
+        for kind in ("probe", "random"):
+            per_seed = []
+            for r in rs:
+                x, y = interv_series(r, exp, kind, mode, 1.0)
+                per_seed.append(np.mean([v for l, v in zip(x, y) if layers is None or l in layers]))
+            vals[kind] = np.mean(per_seed)
+        clean = np.mean([r["experiments"][exp]["clean"]["mean"] for r in rs])
+        return f"{clean:.3f} -> {vals['probe']:.3f} (random edit {vals['random']:.3f}) (n={len(rs)})"
+
+    if interv:
+        L += ["", "Causal edits of the probed board at the decision point (x1 = the smallest edit the "
+              "probe accepts; P no edit -> probe edit (random edit of the same size); mean over start "
+              "layers 1-8 and seeds; details in the causal-interventions section):", "",
+              "| edit | random-legal data | engine-guided data |", "|---|---|---|"]
+        for exp, what in (("remove", "remove my checkers where the top hop starts: P(hop from there)"),
+                          ("add", "add 2 of mine on an empty playable point: P(hop from there)"),
+                          ("block", "block the top hop's landing point: P(hop lands there)")):
+            L.append(f"| {what}, layers L-8 | {causal('random', exp)} | {causal('gnubg', exp)} |")
+        for exp in ("remove", "add", "block"):
+            L.append(f"| {exp}, one layer only (mean over L = 1-8) | {causal('random', exp, 'single')} | "
+                     f"{causal('gnubg', exp, 'single')} |")
     L.append("")
     return L
 
 
-def summary_md(probes, play, training, constrained=()):
+def summary_md(probes, play, training, constrained=(), interv=()):
     L = ["# Results summary", "",
          "_Generated by `scripts/make_figures.py` from the files in `results/`; do not edit by hand._", ""]
-    L += headline_md(probes, play, list(constrained))
+    L += headline_md(probes, play, list(constrained), list(interv))
     if play:
         L += ["## Behaviour (held-out test games)", "",
               "Greedy decoding. Legal = a complete legal turn per OpenSpiel. "
@@ -522,6 +652,7 @@ def summary_md(probes, play, training, constrained=()):
                      f"{fmt_ci(c['equity_loss'], c['equity_loss_ci'])} | {c['random_equity_loss']:.4f} | "
                      f"{c['mean_p_gnubg_move']:.3f} | {c['mean_legal_mass']:.3f} |")
         L.append("")
+    L += interv_md(list(interv))
     if probes:
         L += ["## Board probes (held-out test games)", "",
               "Best layer per model for the 11-class mine/theirs probe; the same "
@@ -568,6 +699,7 @@ def main():
     probes_dice = [p for p in probes_all if p.get("anchor") == "dice" and not p.get("mlp")]
     play = load_json_dir(RES / "play")
     constrained = load_json_dir(RES / "constrained") if (RES / "constrained").exists() else []
+    interv = load_json_dir(RES / "intervene") if (RES / "intervene").exists() else []
     training = load_training()
     for group, tag in ((probes, ""), (probes_dice, "_dice")):
         fig_probe(group, "rel11", "acc", "per-point accuracy (11 classes)", "fig_probe_acc.png",
@@ -584,7 +716,10 @@ def main():
     fig_loss(training, play)
     fig_h2(constrained)
     fig_anchor(probes, probes_dice)
-    summary_md(probes_all, play, training, constrained)
+    fig_intervene(interv)
+    fig_intervene(interv, mode="single", fname="fig_intervene_single.png")
+    fig_intervene(interv, scale=2.0, fname="fig_intervene_x2.png")
+    summary_md(probes_all, play, training, constrained, interv)
     print("figures:", sorted(p.name for p in FIG.glob("*.png")))
 
 
