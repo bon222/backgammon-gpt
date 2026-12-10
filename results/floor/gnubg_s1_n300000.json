@@ -1,0 +1,18 @@
+{
+ "dataset": "gnubg_s1_n300000",
+ "policy": "deterministic",
+ "games": 3000,
+ "decision_nodes": 0,
+ "graded_tokens": 687913,
+ "graded_by_kind": {
+  "player": 166030,
+  "move": 334755,
+  "eot": 166030,
+  "framing": 3000,
+  "pass": 18098
+ },
+ "floor_nats_per_graded_token": 0.0030228263482151426,
+ "floor_nats_per_move_token": -3.368951711545551e-16,
+ "mean_ln_choices_per_node": -1.127773430198431e-10,
+ "ln2_only_floor": 0.0030228263482153066
+}

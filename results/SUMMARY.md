@@ -29,6 +29,15 @@ Causal edits of the probed board at the decision point (x1 = the smallest edit t
 | add, one layer only (mean over L = 1-8) | 0.006 -> 0.030 (random edit 0.007) (n=2) | 0.002 -> 0.011 (random edit 0.003) (n=2) |
 | block, one layer only (mean over L = 1-8) | 0.455 -> 0.358 (random edit 0.415) (n=2) | 0.734 -> 0.690 (random edit 0.717) (n=2) |
 
+## Loss floor: the best test loss any model could reach
+
+A perfect model of random-legal play still can't guess which legal play was picked: its loss is ln(number of distinct plays) per decision node, plus ln 2 per game for who starts (`scripts/loss_floor.py`, same 3,000 test games as the test loss). gnubg 0-ply is deterministic, so on engine games only the ln 2 per game is left.
+
+| data | floor (nats/graded token) | floor per move token | trained models' test loss (seeds) | above the floor |
+|---|---|---|---|---|
+| gnubg_s1_n300000 | 0.003 | 0.000 | 0.284, 0.295 | 0.286 |
+| random_s1_n200000 | 0.547 | 1.067 | 0.791, 0.757 | 0.227 |
+
 ## Behaviour (held-out test games)
 
 Greedy decoding. Legal = a complete legal turn per OpenSpiel. gnubg agreement = same resulting board as gnubg 0-ply's best move. 95% CIs bootstrap over games.

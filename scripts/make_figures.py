@@ -46,6 +46,23 @@ def regime_of(run):
     return run.split("_seed")[0]
 
 
+# Scale-check runs (scripts/scale_all.sh) are named big_<regime>_seed0. They are
+# kept out of every main table and figure and reported in their own section.
+BIG = "big_"
+
+
+def is_big(run):
+    return run.startswith(BIG)
+
+
+def split_big(rows):
+    return [r for r in rows if not is_big(r["run"])], [r for r in rows if is_big(r["run"])]
+
+
+def other_regime(reg):
+    return "gnubg" if reg == "random" else "random"
+
+
 # ------------------------------------------------------------------ loading
 def copy_training_logs():
     out = RES / "training"
@@ -609,10 +626,193 @@ def headline_md(probes_all, play, constrained, interv=()):
     return L
 
 
-def summary_md(probes, play, training, constrained=(), interv=()):
+# ------------------------------------------------------------------ scale check
+def _scale_rows(reg, probes, play, constrained, interv):
+    """{measure: [values]} for the final checkpoint(s) of one regime's runs."""
+    oth = other_regime(reg)
+
+    def pick(rows, data_reg=reg, ck="final", **match):
+        return [r for r in rows if regime_of(r["run"]).removeprefix(BIG) == reg and r["ckpt"] == ck
+                and r["dataset"].startswith(data_reg)
+                and all(r.get(k, d) == v for k, (v, d) in match.items())]
+
+    dice = dict(anchor=("dice", "eot"), mlp=(False, False))
+    out = {
+        "test loss (nats/graded token)": [r["test_loss"]["all"] for r in pick(play)],
+        "legal turns, greedy": [r["greedy"]["legal"] for r in pick(play)],
+        "legal turns, sampled T=1": [r["sampled_t1"]["legal"] for r in pick(play)],
+        "legal turns on the other data's games": [r["greedy"]["legal"] for r in pick(play, oth)],
+        "constrained: agreement with gnubg": [r["matches_gnubg"] for r in pick(constrained)],
+        "constrained: equity loss": [r["equity_loss"] for r in pick(constrained)],
+        "constrained on the other data's positions: agreement": [r["matches_gnubg"] for r in pick(constrained, oth)],
+        "probe at dice: per-point acc": [best_layer(p)["rel11"]["acc"] for p in pick(probes, **dice)],
+        "  same, random-weight control": [best_layer(p)["rel11"]["acc"] for p in pick(probes, ck="init", **dice)],
+        "probe at dice: pip-diff R²": [best_layer(p)["pip_diff"]["r2"] for p in pick(probes, **dice)],
+        "probe at dice: absolute frame": [best_layer(p)["abs11"]["acc"] for p in pick(probes, **dice)],
+        "probe at dice, other data's games": [best_layer(p)["rel11"]["acc"] for p in pick(probes, oth, **dice)],
+        "probe at eot: per-point acc": [best_layer(p)["rel11"]["acc"] for p in pick(
+            probes, anchor=("eot", "eot"), mlp=(False, False))],
+    }
+    for exp in ("remove", "add", "block"):
+        rs = pick(list(interv))
+        for kind in ("clean", "probe", "random"):
+            vals = []
+            for r in rs:
+                if kind == "clean":
+                    vals.append(r["experiments"][exp]["clean"]["mean"])
+                else:
+                    vals.append(float(np.mean(interv_series(r, exp, kind, "onward", 1.0)[1])))
+            out[f"causal {exp}: {'no edit' if kind == 'clean' else kind + ' edit'}"] = vals
+    return out
+
+
+def scale_md(main, big):
+    """Small 2x2-grid models vs the bigger, longer-trained scale-check models."""
+    if not big["probes"] and not big["play"]:
+        return []
+    L = ["## Scale check: a bigger model trained for longer", "",
+         "Small = the main runs (width 256, 6.75M params, 90M tokens; mean over 2 seeds [min-max]). "
+         "Big = width 384, 14.8M params, 270M tokens (the training data repeats ~3x), seed 0 only; "
+         "every other setting and every test set identical (`scripts/scale_all.sh`). Causal rows: P(...) "
+         "as in the headline table, onward edits, x1, mean over start layers 1-8.", "",
+         "| measure | random data, small | random data, big | engine data, small | engine data, big |",
+         "|---|---|---|---|---|"]
+    tables = {(reg, size): _scale_rows(reg, *[d[k] for k in ("probes", "play", "constrained", "interv")])
+              for reg in ("random", "gnubg") for size, d in (("small", main), ("big", big))}
+
+    def cell(vals, n_show=True):
+        if not vals:
+            return "-"
+        v = np.array(vals, dtype=float)
+        return f"{v.mean():.3f}" + (f" [{v.min():.3f}-{v.max():.3f}]" if len(v) > 1 else "")
+
+    for name in tables[("random", "small")]:
+        L.append(f"| {name} | " + " | ".join(cell(tables[(reg, size)][name])
+                                            for reg in ("random", "gnubg") for size in ("small", "big")) + " |")
+    L += ["", "Board read-out during training (best-layer per-point accuracy at the decision point, seed 0):", "",
+          "| run | 10% | 25% | 50% | 100% | tokens at 100% |", "|---|---|---|---|---|---|"]
+    for p_rows, size in ((main["probes"], "small"), (big["probes"], "big")):
+        for reg in ("random", "gnubg"):
+            accs, tok = {}, None
+            for p in p_rows:
+                if (regime_of(p["run"]).removeprefix(BIG) == reg and p["run"].endswith("seed0")
+                        and p["dataset"].startswith(reg) and p.get("anchor") == "dice" and not p.get("mlp")):
+                    accs[p["ckpt"]] = best_layer(p)["rel11"]["acc"]
+                    if p["ckpt"] == "final":
+                        tok = p["tokens_seen"]
+            if accs:
+                cells = " | ".join(f"{accs[c]:.3f}" if c in accs else "-"
+                                   for c in ("10pct", "25pct", "50pct", "final"))
+                L.append(f"| {reg}, {size} | {cells} | " + (f"{tok / 1e6:.0f}M |" if tok else "- |"))
+    L.append("")
+    return L
+
+
+def floor_md(floors, play):
+    """Best possible test loss vs the trained models' test loss."""
+    if not floors:
+        return []
+    L = ["## Loss floor: the best test loss any model could reach", "",
+         "A perfect model of random-legal play still can't guess which legal play was picked: its loss "
+         "is ln(number of distinct plays) per decision node, plus ln 2 per game for who starts "
+         "(`scripts/loss_floor.py`, same 3,000 test games as the test loss). gnubg 0-ply is "
+         "deterministic, so on engine games only the ln 2 per game is left.", "",
+         "| data | floor (nats/graded token) | floor per move token | trained models' test loss (seeds) | "
+         "above the floor |", "|---|---|---|---|---|"]
+    for f in sorted(floors, key=lambda f: f["dataset"]):
+        reg = f["dataset"].split("_")[0]
+        losses = [p["test_loss"]["all"] for p in play if regime_of(p["run"]) == reg
+                  and p["ckpt"] == "final" and p["dataset"] == f["dataset"]]
+        fl = f["floor_nats_per_graded_token"]
+        mv = f["floor_nats_per_move_token"] if f.get("decision_nodes") else 0.0
+        L.append(f"| {f['dataset']} | {fl:.3f} | {mv:.3f} | " + ", ".join(f"{x:.3f}" for x in losses)
+                 + " | " + (f"{np.mean(losses) - fl:.3f}" if losses else "-") + " |")
+    L.append("")
+    return L
+
+
+def fig_scale(main, big, floors=()):
+    """Small vs big, four headline numbers, both data types: one axis per panel."""
+    if not big["play"] and not big["probes"]:
+        return
+    t = {(reg, size): _scale_rows(reg, *[d[k] for k in ("probes", "play", "constrained", "interv")])
+         for reg in ("random", "gnubg") for size, d in (("small", main), ("big", big))}
+    panels = [("probe at dice: per-point acc", "board read-out (per-point acc)", "  same, random-weight control"),
+              ("legal turns, greedy", "fully legal turns (greedy)", None),
+              ("constrained: agreement with gnubg", "agreement with gnubg (legal moves only)", None),
+              ("test loss (nats/graded token)", "test loss (nats per graded token; lower is better)", None)]
+    fig, axes = plt.subplots(1, 4, figsize=(13, 3.6))
+    floor = {f["dataset"].split("_")[0]: f["floor_nats_per_graded_token"] for f in floors}
+    for ax, (key, title, ctrl) in zip(axes, panels):
+        xs = []
+        for i, reg in enumerate(("random", "gnubg")):
+            for j, size in enumerate(("small", "big")):
+                x = i * 2.6 + j
+                vals = t[(reg, size)][key]
+                if not vals:
+                    continue
+                m = float(np.mean(vals))
+                ax.bar(x, m, width=0.8, color=COLORS[reg], alpha=0.45 if size == "small" else 1.0,
+                       edgecolor="white", linewidth=2)
+                if len(vals) > 1:
+                    ax.plot([x] * len(vals), vals, "o", color=INK2, ms=3.5)
+                ax.text(x, m, f"{m:.2f}", ha="center", va="bottom", fontsize=8.5, color=INK)
+                if ctrl and t[(reg, size)][ctrl]:
+                    c = float(np.mean(t[(reg, size)][ctrl]))
+                    ax.plot([x - 0.4, x + 0.4], [c, c], color=GREY, ls="--", lw=1.5)
+                if key.startswith("test loss") and reg in floor:
+                    ax.plot([x - 0.4, x + 0.4], [floor[reg]] * 2, color=INK, ls=":", lw=1.5)
+                xs.append((x, f"{size}\n{'random' if reg == 'random' else 'engine'}"))
+        ax.set_xticks([x for x, _ in xs], [l for _, l in xs], fontsize=8.5)
+        ax.set_title(title, loc="left", fontsize=9.5)
+        ax.grid(axis="x", visible=False)
+    fig.suptitle("Scale check: small model (light; dots = seeds) vs bigger model trained 3x longer (solid). "
+                 "Grey dashed = untrained control; black dotted = best possible loss", x=0.01, ha="left",
+                 fontsize=9.5, color=INK2)
+    fig.tight_layout()
+    fig.savefig(FIG / "fig_scale.png")
+    plt.close(fig)
+
+
+def fig_scale_dynamics(main, big, training_all):
+    """Board read-out and validation loss against tokens seen, small vs big."""
+    if not big["probes"]:
+        return
+    fig, (a1, a2) = plt.subplots(1, 2, figsize=(10, 3.6))
+    for rows, size, ls in ((main["probes"], "small", "--"), (big["probes"], "big", "-")):
+        for reg in ("random", "gnubg"):
+            pts = sorted((p["tokens_seen"] / 1e6, best_layer(p)["rel11"]["acc"]) for p in rows
+                         if regime_of(p["run"]).removeprefix(BIG) == reg and p["run"].endswith("seed0")
+                         and p["dataset"].startswith(reg) and p.get("anchor") == "dice"
+                         and not p.get("mlp") and p["ckpt"] != "init")
+            if pts:
+                a1.plot(*zip(*pts), ls=ls, marker="o", ms=4, color=COLORS[reg],
+                        label=f"{LABEL[reg]}, {size}")
+            recs = training_all.get(f"{BIG if size == 'big' else ''}{reg}_seed0", [])
+            if recs:
+                a2.plot([r["tokens"] / 1e6 for r in recs], [r["val_loss"] for r in recs], ls=ls,
+                        color=COLORS[reg], label=f"{LABEL[reg]}, {size}")
+    a1.set_xlabel("training tokens (millions)")
+    a1.set_ylabel("best-layer per-point accuracy")
+    a1.set_title("Board read-out at the decision point during training", loc="left")
+    a1.legend(fontsize=7.5)
+    a2.set_xlabel("training tokens (millions)")
+    a2.set_ylabel("validation loss")
+    a2.set_ylim(top=1.6)
+    a2.set_title("Validation loss (same runs)", loc="left")
+    a2.legend(fontsize=7.5)
+    fig.tight_layout()
+    fig.savefig(FIG / "fig_scale_dynamics.png")
+    plt.close(fig)
+
+
+def summary_md(probes, play, training, constrained=(), interv=(), scale=None, floors=()):
     L = ["# Results summary", "",
          "_Generated by `scripts/make_figures.py` from the files in `results/`; do not edit by hand._", ""]
     L += headline_md(probes, play, list(constrained), list(interv))
+    L += floor_md(list(floors), play)
+    if scale:
+        L += scale_md(*scale)
     if play:
         L += ["## Behaviour (held-out test games)", "",
               "Greedy decoding. Legal = a complete legal turn per OpenSpiel. "
@@ -694,13 +894,17 @@ def summary_md(probes, play, training, constrained=(), interv=()):
 def main():
     FIG.mkdir(parents=True, exist_ok=True)
     copy_training_logs()
-    probes_all = load_json_dir(RES / "probes")
+    probes_all, big_probes = split_big(load_json_dir(RES / "probes"))
     probes = [p for p in probes_all if p.get("anchor", "eot") == "eot" and not p.get("mlp")]
     probes_dice = [p for p in probes_all if p.get("anchor") == "dice" and not p.get("mlp")]
-    play = load_json_dir(RES / "play")
-    constrained = load_json_dir(RES / "constrained") if (RES / "constrained").exists() else []
-    interv = load_json_dir(RES / "intervene") if (RES / "intervene").exists() else []
-    training = load_training()
+    play, big_play = split_big(load_json_dir(RES / "play"))
+    constrained, big_con = split_big(load_json_dir(RES / "constrained") if (RES / "constrained").exists() else [])
+    interv, big_int = split_big(load_json_dir(RES / "intervene") if (RES / "intervene").exists() else [])
+    training_all = load_training()
+    training = {k: v for k, v in training_all.items() if not is_big(k)}
+    floors = load_json_dir(RES / "floor") if (RES / "floor").exists() else []
+    main_d = {"probes": probes_all, "play": play, "constrained": constrained, "interv": interv}
+    big_d = {"probes": big_probes, "play": big_play, "constrained": big_con, "interv": big_int}
     for group, tag in ((probes, ""), (probes_dice, "_dice")):
         fig_probe(group, "rel11", "acc", "per-point accuracy (11 classes)", "fig_probe_acc.png",
                   "Linear probe: can the board be read? (mine/theirs, 11 classes)", "rel11", tag=tag)
@@ -719,7 +923,9 @@ def main():
     fig_intervene(interv)
     fig_intervene(interv, mode="single", fname="fig_intervene_single.png")
     fig_intervene(interv, scale=2.0, fname="fig_intervene_x2.png")
-    summary_md(probes_all, play, training, constrained, interv)
+    fig_scale(main_d, big_d, floors)
+    fig_scale_dynamics(main_d, big_d, training_all)
+    summary_md(probes_all, play, training, constrained, interv, scale=(main_d, big_d), floors=floors)
     print("figures:", sorted(p.name for p in FIG.glob("*.png")))
 
 

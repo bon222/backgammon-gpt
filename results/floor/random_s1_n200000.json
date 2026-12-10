@@ -1,0 +1,17 @@
+{
+ "dataset": "random_s1_n200000",
+ "games": 3000,
+ "decision_nodes": 330460,
+ "graded_tokens": 1217161,
+ "graded_by_kind": {
+  "player": 289288,
+  "move": 621501,
+  "eot": 289288,
+  "pass": 14084,
+  "framing": 3000
+ },
+ "floor_nats_per_graded_token": 0.5467252213108654,
+ "floor_nats_per_move_token": 1.0673726599865077,
+ "mean_ln_choices_per_node": 2.007423517382662,
+ "ln2_only_floor": 0.0017084358944131762
+}
