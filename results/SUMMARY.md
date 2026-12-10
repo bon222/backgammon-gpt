@@ -47,8 +47,10 @@ Greedy decoding. Legal = a complete legal turn per OpenSpiel. gnubg agreement = 
 | gnubg_seed0 | final | gnubg_s1_n300000 | 0.2836 | 3.5108 | 0.947 [0.938, 0.957] | 0.890 | 0.639 [0.617, 0.661] | 0.0413 |
 | gnubg_seed0 | final | random_s1_n200000 | 1.4116 | 3.6417 | 0.695 [0.671, 0.715] | 0.601 | 0.246 [0.226, 0.265] | 0.1977 |
 | gnubg_seed1 | final | gnubg_s1_n300000 | 0.2952 | 3.5108 | 0.944 [0.933, 0.954] | 0.876 | 0.636 [0.615, 0.657] | 0.0399 |
+| gnubg_seed1 | final | random_s1_n200000 | 1.4035 | 3.6417 | 0.681 [0.659, 0.703] | 0.595 | 0.246 [0.226, 0.269] | 0.2011 |
 | random_seed0 | final | gnubg_s1_n300000 | 0.7472 | 3.5108 | 0.818 [0.801, 0.835] | 0.651 | 0.214 [0.197, 0.232] | 0.2148 |
 | random_seed0 | final | random_s1_n200000 | 0.7910 | 3.6417 | 0.763 [0.743, 0.782] | 0.594 | 0.189 [0.172, 0.205] | 0.2960 |
+| random_seed1 | final | gnubg_s1_n300000 | 0.7287 | 3.5108 | 0.840 [0.822, 0.856] | 0.692 | 0.217 [0.199, 0.235] | 0.2262 |
 | random_seed1 | final | random_s1_n200000 | 0.7572 | 3.6417 | 0.812 [0.791, 0.832] | 0.648 | 0.201 [0.183, 0.218] | 0.3119 |
 
 Legal-turn rate by the TRUE turn's type (greedy):
@@ -58,8 +60,10 @@ Legal-turn rate by the TRUE turn's type (greedy):
 | gnubg_seed0 | final | gnubg_s1_n300000 | 0.965 (n=199) | 0.954 (n=1123) | 0.937 (n=252) | 0.927 (n=426) |
 | gnubg_seed0 | final | random_s1_n200000 | 0.651 (n=83) | 0.723 (n=1157) | 0.601 (n=519) | 0.776 (n=241) |
 | gnubg_seed1 | final | gnubg_s1_n300000 | 0.975 (n=199) | 0.950 (n=1123) | 0.948 (n=252) | 0.911 (n=426) |
+| gnubg_seed1 | final | random_s1_n200000 | 0.687 (n=83) | 0.710 (n=1157) | 0.584 (n=519) | 0.747 (n=241) |
 | random_seed0 | final | gnubg_s1_n300000 | 0.714 (n=199) | 0.864 (n=1123) | 0.845 (n=252) | 0.728 (n=426) |
 | random_seed0 | final | random_s1_n200000 | 0.831 (n=83) | 0.785 (n=1157) | 0.680 (n=519) | 0.813 (n=241) |
+| random_seed1 | final | gnubg_s1_n300000 | 0.729 (n=199) | 0.904 (n=1123) | 0.857 (n=252) | 0.711 (n=426) |
 | random_seed1 | final | random_s1_n200000 | 0.904 (n=83) | 0.821 (n=1157) | 0.750 (n=519) | 0.871 (n=241) |
 
 ## Constrained decoding: the model picks among legal turns
@@ -135,6 +139,8 @@ Best layer per model for the 11-class mine/theirs probe; the same layer's other 
 | gnubg_seed0 | init | random_s1_n200000 | dice linear | 8 | 0.494 [0.490, 0.497] | 0.232 | 0.001 | 0.478 (96% of test) | 0.482 | 0.493 | 0.611 | -0.000 | 0.471 |
 | gnubg_seed1 | final | gnubg_s1_n300000 | dice linear | 7 | 0.888 [0.886, 0.890] | 0.766 | 0.128 | 0.878 (88% of test) | 0.589 | 0.696 | 0.969 | 0.878 | 0.521 |
 | gnubg_seed1 | final | gnubg_s1_n300000 | eot linear | 7 | 0.719 [0.717, 0.722] | 0.482 | 0.020 | 0.699 (87% of test) | 0.592 | 0.701 | 0.858 | 0.362 | 0.524 |
+| gnubg_seed1 | final | random_s1_n200000 | dice linear | 7 | 0.724 [0.719, 0.728] | 0.581 | 0.025 | 0.714 (96% of test) | 0.492 | 0.567 | 0.863 | 0.706 | 0.471 |
+| gnubg_seed1 | final | random_s1_n200000 | eot linear | 7 | 0.568 [0.564, 0.572] | 0.371 | 0.004 | 0.552 (95% of test) | 0.494 | 0.547 | 0.719 | 0.206 | 0.474 |
 | gnubg_seed1 | init | gnubg_s1_n300000 | dice linear | 8 | 0.588 [0.586, 0.590] | 0.289 | 0.004 | 0.566 (88% of test) | 0.575 | 0.587 | 0.739 | -0.002 | 0.521 |
 | gnubg_seed1 | init | gnubg_s1_n300000 | eot linear | 8 | 0.600 [0.597, 0.602] | 0.296 | 0.016 | 0.573 (87% of test) | 0.578 | 0.598 | 0.745 | -0.002 | 0.524 |
 | random_seed0 | 10pct | random_s1_n200000 | dice linear | 5 | 0.508 [0.504, 0.511] | 0.261 | 0.002 | 0.492 (96% of test) | 0.491 | 0.506 | 0.645 | 0.111 | 0.471 |
@@ -152,6 +158,8 @@ Best layer per model for the 11-class mine/theirs probe; the same layer's other 
 | random_seed0 | init | random_s1_n200000 | dice linear | 8 | 0.494 [0.490, 0.497] | 0.232 | 0.001 | 0.478 (96% of test) | 0.482 | 0.493 | 0.611 | -0.000 | 0.471 |
 | random_seed0 | init | random_s1_n200000 | dice MLP | 4 | 0.505 [0.501, 0.508] | 0.264 | 0.004 | 0.488 (96% of test) | 0.490 | 0.491 | 0.607 | -0.001 | 0.471 |
 | random_seed0 | init | random_s1_n200000 | eot linear | 8 | 0.500 [0.497, 0.503] | 0.241 | 0.001 | 0.482 (95% of test) | 0.486 | 0.499 | 0.618 | -0.001 | 0.474 |
+| random_seed1 | final | gnubg_s1_n300000 | dice linear | 8 | 0.858 [0.856, 0.860] | 0.721 | 0.083 | 0.846 (88% of test) | 0.589 | 0.670 | 0.958 | 0.853 | 0.521 |
+| random_seed1 | final | gnubg_s1_n300000 | eot linear | 8 | 0.703 [0.701, 0.705] | 0.457 | 0.020 | 0.680 (87% of test) | 0.591 | 0.690 | 0.849 | 0.452 | 0.524 |
 | random_seed1 | final | random_s1_n200000 | dice linear | 8 | 0.773 [0.770, 0.776] | 0.630 | 0.034 | 0.765 (96% of test) | 0.492 | 0.563 | 0.907 | 0.830 | 0.471 |
 | random_seed1 | final | random_s1_n200000 | eot linear | 8 | 0.566 [0.562, 0.569] | 0.374 | 0.004 | 0.550 (95% of test) | 0.495 | 0.554 | 0.726 | 0.414 | 0.474 |
 | random_seed1 | init | random_s1_n200000 | dice linear | 8 | 0.494 [0.490, 0.497] | 0.232 | 0.001 | 0.478 (96% of test) | 0.482 | 0.493 | 0.612 | -0.001 | 0.471 |
