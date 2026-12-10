@@ -102,3 +102,42 @@ def test_batches_cover_everything_once():
     flat = sorted(i for b in batches for i in b)
     assert flat == list(range(200))
     assert all(len(b) * max(len(prefixes[i]) for i in b) <= 1000 or len(b) == 1 for b in batches)
+
+
+# ------------------------------------------------- multi-token (span) edits
+def test_span_edit_that_changes_nothing_is_a_clean_run():
+    model = tiny_model()
+    prefixes = [np.arange(1, 11), np.arange(3, 20)]
+    x, last = pad(prefixes, [0, 1], "cpu")
+    clean = anchor_probs(model, x, last)
+    assert torch.allclose(anchor_probs(model, x, last, lambda layer, a: a.clone(), span=4), clean)
+
+
+def test_span_edit_of_only_the_last_token_equals_a_one_token_edit():
+    model = tiny_model()
+    x, last = pad([np.arange(1, 11), np.arange(3, 20)], [0, 1], "cpu")
+    shift = torch.randn(16, generator=torch.Generator().manual_seed(0))
+
+    def last_only(layer, a):
+        a = a.clone()
+        a[:, -1] += 3 * shift
+        return a
+    one = anchor_probs(model, x, last, lambda layer, a: a + 3 * shift)
+    assert torch.allclose(anchor_probs(model, x, last, last_only, span=4), one, atol=1e-6)
+
+
+def test_span_edit_of_an_earlier_token_reaches_the_anchor():
+    """Editing the oldest token of the span after layer 1 must change the
+    anchor's prediction through attention in layer 2."""
+    model = tiny_model()
+    x, last = pad([np.arange(1, 11)], [0], "cpu")
+    clean = anchor_probs(model, x, last)
+    shift = torch.randn(16, generator=torch.Generator().manual_seed(0))
+
+    def first_only(layer, a):
+        if layer != 1:
+            return None
+        a = a.clone()
+        a[:, 0] += 5 * shift
+        return a
+    assert not torch.allclose(anchor_probs(model, x, last, first_only, span=4), clean)

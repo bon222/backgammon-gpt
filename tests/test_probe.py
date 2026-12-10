@@ -164,6 +164,14 @@ def test_dice_anchor_reads_the_next_turns_low_die(random_games):
     assert {tok.id_to_token[int(v)] for v in out_eot["acts"][:, 0, 0]} == {"eot"}
     # labels of the first game's first turn are the same under both anchors
     assert (out_dice["rel11"][0] == out_eot["rel11"][0]).all()
+    # the two in-between positions used by the span-4 causal edit
+    out_player = collect(TokenEcho(), split, [0, 1], records, "cpu", anchor="player")
+    out_die1 = collect(TokenEcho(), split, [0, 1], records, "cpu", anchor="die1")
+    assert {tok.id_to_token[int(v)] for v in out_player["acts"][:, 0, 0]} <= {"X", "O"}
+    assert {tok.id_to_token[int(v)] for v in out_die1["acts"][:, 0, 0]} <= {f"d{i}" for i in range(1, 7)}
+    assert (out_player["acts"][:, 0, 0] != out_dice["acts"][:, 0, 0]).any()
+    for k in ("rel11", "type", "game"):
+        assert (out_player[k] == out_dice[k]).all() and (out_die1[k] == out_dice[k]).all()
 
 
 def test_mlp_probe_learns_a_nonlinear_rule():

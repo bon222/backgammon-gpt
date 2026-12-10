@@ -162,6 +162,10 @@ def load_games_by_index(dataset_dir, wanted, workers=8):
 
 # ---------------------------------------------------------------- activations
 ANCHORS = ("eot", "dice")
+# Token offset of each read-out position from the eot that ends turn t (turn
+# t+1's player, high die and low die follow it). "player" and "die1" are used
+# only by the causal test's multi-token edit (bgpt/intervene.py, span 4).
+OFFSETS = {"eot": 0, "player": 1, "die1": 2, "dice": 3}
 
 
 @torch.no_grad()
@@ -187,7 +191,7 @@ def collect(model, split, games, records, device, max_batch_tokens=16384, anchor
       game   int64 [positions]       which game each position came from
       key    int64 [positions]       position id (board_key), for seen/unseen
     """
-    assert anchor in ANCHORS, anchor
+    assert anchor in OFFSETS, anchor
     eot_id = get_tokenizer("hop").token_to_id[EOT]
     off, ids = split["offsets"], split["ids"]
     model.eval()
@@ -204,8 +208,8 @@ def collect(model, split, games, records, device, max_batch_tokens=16384, anchor
             rec = records[int(split["game_index"][g])]
             lab = game_labels(rec)
             assert len(pos) == len(rec["turns"]), "one eot per turn"
-            if anchor == "dice":  # read at turn t+1's low die; drop the last turn
-                pos = pos[:-1] + 3
+            if OFFSETS[anchor]:  # read inside turn t+1; the last turn has no next turn
+                pos = pos[:-1] + OFFSETS[anchor]
                 lab = {k: v[:-1] for k, v in lab.items()}
             acts.append(stack[r, torch.from_numpy(pos).to(device)].half().cpu())
             labels.append(lab)

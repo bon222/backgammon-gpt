@@ -132,24 +132,33 @@ def random_like(delta, gen):
 
 # ------------------------------------------------------------------ model
 @torch.no_grad()
-def anchor_probs(model, x, last, edit=None):
+def anchor_probs(model, x, last, edit=None, span=1):
     """Next-token distribution at each row's anchor token.
 
     x [B, T] right-padded prefixes, last [B] = index of each row's anchor
     (its last real token). This is GPT.forward written out, so that
     edit(layer, a) can replace the anchor's residual stream after block
     `layer` (1..n_layer, numbered as in the probes; return None = no change).
-    Only the anchor token is edited: every earlier token runs exactly as in
-    a clean pass. Returns probabilities [B, vocab] (float32)."""
+    With span = 1 only the anchor token is edited: every earlier token runs
+    exactly as in a clean pass. With span > 1, edit gets and returns the last
+    `span` tokens of each row, a [B, span, C], oldest first (span 4 = the eot
+    ending turn t, then turn t+1's player, high die and low die: four tokens
+    that all follow the same board). Returns probabilities [B, vocab] (float32)."""
     model.eval()
     rows = torch.arange(len(x), device=x.device)
+    cols = last[:, None] - torch.arange(span - 1, -1, -1, device=x.device)  # [B, span]
     h = model.tok_emb(x) + model.pos_emb(torch.arange(x.shape[1], device=x.device))
     for layer, block in enumerate(model.blocks, start=1):
         h = block(h)
         if edit is not None:
-            new = edit(layer, h[rows, last])
-            if new is not None:
-                h[rows, last] = new.to(h.dtype)
+            if span == 1:
+                new = edit(layer, h[rows, last])
+                if new is not None:
+                    h[rows, last] = new.to(h.dtype)
+            else:
+                new = edit(layer, h[rows[:, None], cols])
+                if new is not None:
+                    h[rows[:, None], cols] = new.to(h.dtype)
     return F.softmax(model.head(model.ln_f(h[rows, last])).float(), dim=-1)
 
 
@@ -177,6 +186,20 @@ def make_edit(probes, layers, point, target, kind, gen, log, scale=1.0):
                     "reads_target": (after[rows, point] == target).cpu(),
                     "others_changed": (changed.sum(1) / (changed.shape[1] - 1)).cpu()})
         return a + delta
+    return edit
+
+
+def make_span_edit(probes_list, layers, point, target, kind, gen, log, scale=1.0):
+    """make_edit for several consecutive tokens at once (anchor_probs with
+    span = len(probes_list)): token j is edited with its own probes,
+    probes_list[j], toward the same board. Diagnostics are logged per token
+    and layer, so run_experiment averages them over both."""
+    per_token = [make_edit(p, layers, point, target, kind, gen, log, scale) for p in probes_list]
+
+    def edit(layer, a):
+        if layer not in layers:
+            return None
+        return torch.stack([f(layer, a[:, j]) for j, f in enumerate(per_token)], dim=1)
     return edit
 
 
@@ -238,10 +261,12 @@ def metric(experiment, probs, points):
 
 
 def run_experiment(model, probes, prefixes, points, experiment, layers, mode, kind, device,
-                   scale=1.0, seed=0, max_batch_tokens=16384):
+                   scale=1.0, seed=0, max_batch_tokens=16384, span=1):
     """One edit configuration over all items. Returns (probs [N, vocab] numpy,
     diagnostics {name: [N]}: see make_edit; success = the minimal edit worked
-    at every edited layer, the others are averaged over the edited layers)."""
+    at every edited layer, the others are averaged over the edited layers).
+    span > 1: probes is a list of probe sets, one per edited token, oldest
+    first (see anchor_probs)."""
     target = TARGET[experiment]
     gen = torch.Generator().manual_seed(seed)
     n_layer = len(model.blocks)
@@ -253,7 +278,11 @@ def run_experiment(model, probes, prefixes, points, experiment, layers, mode, ki
         point = torch.tensor([points[i] - 1 for i in idx], device=device)
         tgt = torch.full_like(point, target)
         log = []
-        p = anchor_probs(model, x, last, make_edit(probes, edit_layers, point, tgt, kind, gen, log, scale))
+        if span == 1:
+            editor = make_edit(probes, edit_layers, point, tgt, kind, gen, log, scale)
+        else:
+            editor = make_span_edit(probes, edit_layers, point, tgt, kind, gen, log, scale)
+        p = anchor_probs(model, x, last, editor, span=span)
         probs[idx] = p.cpu().numpy()
         for k in diag:
             v = torch.stack([d[k].float() for d in log])

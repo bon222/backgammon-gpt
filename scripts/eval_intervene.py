@@ -37,8 +37,11 @@ from bgpt.probe import bootstrap_ci, collect, load_games_by_index, to_classes  #
 from bgpt.train import pick_device  # noqa: E402
 
 
-def get_probes(args, model, device, layers):
-    path = Path(args.run) / f"probes_dice_rel11_{args.ckpt}.pt"
+SPAN_ANCHORS = ("eot", "player", "die1", "dice")  # the 4 tokens of a span-4 edit, oldest first
+
+
+def get_probes(args, model, device, layers, anchor="dice"):
+    path = Path(args.run) / f"probes_{anchor}_rel11_{args.ckpt}.pt"
     if path.exists():
         saved = torch.load(path, map_location=device)
         if all(layer in saved for layer in layers):
@@ -47,7 +50,7 @@ def get_probes(args, model, device, layers):
     games = np.sort(np.random.default_rng(0).choice(len(tr["offsets"]) - 1, args.train_games, replace=False))
     records = load_games_by_index(args.data, tr["game_index"][games])
     t0 = time.time()
-    d = collect(model, tr, games, records, device, anchor="dice")
+    d = collect(model, tr, games, records, device, anchor=anchor)
     print(f"collected {len(d['rel11'])} training positions ({time.time() - t0:.0f}s)", flush=True)
     probes = fit_probes(d["acts"], d["rel11"], layers, device)
     torch.save(probes, path)
@@ -73,11 +76,13 @@ def main():
     ap.add_argument("--scales", default="1,2", help="edit size as a multiple of the minimal probe edit")
     ap.add_argument("--out", default=str(REPO / "results" / "intervene"))
     ap.add_argument("--max-batch-tokens", type=int, default=65536)
+    ap.add_argument("--span", type=int, choices=(1, 4), default=1,
+                    help="tokens edited: 1 = the decision token; 4 = eot..low die, each with its own probes")
     ap.add_argument("--overwrite", action="store_true")
     args = ap.parse_args()
 
     run, dataset = Path(args.run).name, Path(args.data).name
-    out = Path(args.out) / f"{run}__{args.ckpt}__{dataset}.json"
+    out = Path(args.out) / f"{run}__{args.ckpt}__{dataset}{'__span4' if args.span > 1 else ''}.json"
     if out.exists() and not args.overwrite:
         print(f"skip {out.name} (exists)")
         return
@@ -89,6 +94,8 @@ def main():
     assert all(m in MODES for m in modes), modes
     model, meta = load_checkpoint(Path(args.run) / f"ckpt_{args.ckpt}.pt", device)
     probes = get_probes(args, model, device, layers)
+    edit_probes = probes if args.span == 1 else [get_probes(args, model, device, layers, a)
+                                                 for a in SPAN_ANCHORS]
 
     # the test turns of scripts/eval_play.py
     te = load_cache(args.data, splits=("test",))["test"]
@@ -115,7 +122,7 @@ def main():
           + " ".join(f"L{k}:{v:.3f}" for k, v in probe_acc.items()), flush=True)
 
     result = {"run": run, "ckpt": args.ckpt, "dataset": dataset,
-              "tokens_seen": int(meta.get("tokens_seen", 0)), "items": len(items),
+              "tokens_seen": int(meta.get("tokens_seen", 0)), "items": len(items), "span": args.span,
               "probe_acc_on_items": probe_acc, "experiments": {}}
     rng = np.random.default_rng(0)
     for exp in EXPERIMENTS:
@@ -136,9 +143,9 @@ def main():
                     if mode == "onward" and layer == layers[-1] and "single" in modes:
                         continue  # identical to single at the last layer
                     for kind in KINDS:
-                        probs, diag = run_experiment(model, probes, [prefixes[i] for i in sub], points,
+                        probs, diag = run_experiment(model, edit_probes, [prefixes[i] for i in sub], points,
                                                      exp, layer, mode, kind, device, scale=scale,
-                                                     max_batch_tokens=args.max_batch_tokens)
+                                                     max_batch_tokens=args.max_batch_tokens, span=args.span)
                         m = metric(exp, probs, points)
                         res["configs"].append({
                             "scale": scale, "mode": mode, "layer": layer, "kind": kind,
