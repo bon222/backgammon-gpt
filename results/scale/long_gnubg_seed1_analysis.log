@@ -1,0 +1,29 @@
+=== analyse runs/long_gnubg_seed1  Fri Dec 11 11:23:56 EST 2026
+loaded 3000 game records in 28s
+long_gnubg_seed1 final: 108792 train / 55353 test positions (37s)
+  layer 0: rel11 0.589 (macro 0.276, exact 0.000)  abs11 0.589  rel3 0.740  pip R2 -0.001
+  layer 1: rel11 0.732 (macro 0.542, exact 0.045)  abs11 0.644  rel3 0.873  pip R2 0.342
+  layer 2: rel11 0.744 (macro 0.561, exact 0.049)  abs11 0.646  rel3 0.880  pip R2 0.367
+  layer 3: rel11 0.770 (macro 0.599, exact 0.058)  abs11 0.648  rel3 0.902  pip R2 0.518
+  layer 4: rel11 0.834 (macro 0.691, exact 0.113)  abs11 0.650  rel3 0.945  pip R2 0.709
+  layer 5: rel11 0.863 (macro 0.733, exact 0.149)  abs11 0.654  rel3 0.959  pip R2 0.821
+  layer 6: rel11 0.904 (macro 0.793, exact 0.207)  abs11 0.660  rel3 0.977  pip R2 0.891
+  layer 7: rel11 0.928 (macro 0.830, exact 0.251)  abs11 0.668  rel3 0.985  pip R2 0.914
+  layer 8: rel11 0.901 (macro 0.777, exact 0.121)  abs11 0.665  rel3 0.975  pip R2 0.839
+wrote results/probes/long_gnubg_seed1__final__gnubg_s1_n300000__dice.json
+long_gnubg_seed1 final on gnubg_s1_n300000: loss 0.1737 (unigram 3.5108)  legal 0.981  sampled-legal 0.964  gnubg-agree 0.756  eq-loss 0.0174  (39s)
+long_gnubg_seed1 final on random_s1_n200000: loss 1.4782 (unigram 3.6417)  legal 0.769  sampled-legal 0.706  gnubg-agree 0.336  eq-loss 0.1316  (42s)
+loaded 3000 game records in 16s
+long_gnubg_seed1 final: 195030 train / 94733 test positions (32s)
+  layer 0: rel11 0.492 (macro 0.231, exact 0.001)  abs11 0.492  rel3 0.612  pip R2 -0.001
+  layer 1: rel11 0.606 (macro 0.420, exact 0.019)  abs11 0.536  rel3 0.774  pip R2 0.234
+  layer 2: rel11 0.615 (macro 0.432, exact 0.019)  abs11 0.541  rel3 0.781  pip R2 0.239
+  layer 3: rel11 0.634 (macro 0.446, exact 0.021)  abs11 0.548  rel3 0.799  pip R2 0.315
+  layer 4: rel11 0.675 (macro 0.488, exact 0.032)  abs11 0.552  rel3 0.837  pip R2 0.434
+  layer 5: rel11 0.698 (macro 0.516, exact 0.040)  abs11 0.556  rel3 0.853  pip R2 0.524
+  layer 6: rel11 0.730 (macro 0.563, exact 0.044)  abs11 0.561  rel3 0.873  pip R2 0.604
+  layer 7: rel11 0.761 (macro 0.606, exact 0.049)  abs11 0.571  rel3 0.890  pip R2 0.644
+  layer 8: rel11 0.749 (macro 0.588, exact 0.023)  abs11 0.569  rel3 0.882  pip R2 0.617
+wrote results/probes/long_gnubg_seed1__final__random_s1_n200000__dice.json
+long_gnubg_seed1 final on gnubg_s1_n300000: 1581 decisions  gnubg-agree 0.720 (random 0.127)  eq-loss 0.0209 (random 0.2438)  legal-mass 0.965  (108s)
+=== analysed runs/long_gnubg_seed1  Fri Dec 11 11:40:53 EST 2026
