@@ -38,6 +38,19 @@ A perfect model of random-legal play still can't guess which legal play was pick
 | gnubg_s1_n300000 | 0.003 | 0.000 | 0.284, 0.295 | 0.286 |
 | random_s1_n200000 | 0.547 | 1.067 | 0.791, 0.757 | 0.227 |
 
+## Causal test, editing four tokens instead of one
+
+Span 4 = the same edit applied to the eot that ends turn t and to turn t+1's player, high-die and low-die tokens (all four follow the same board), each token with its own probes (`eval_intervene.py --span 4`). Onward edits, x1; same decision points and same seeds as the one-token test. P: no edit -> probe edit (random edit of the same size), mean over start layers 1-8; 'best layer' = the start layer where the probe edit moves P most, with its random edit.
+
+| model data | edit | seeds | one token, mean | four tokens, mean | one token, best layer | four tokens, best layer | reads target (probe / random), four tokens |
+|---|---|---|---|---|---|---|---|
+| random | remove | 0 | 0.442 -> 0.305 (0.410) | 0.442 -> 0.303 (0.400) | L2: 0.247 (0.389) | L2: 0.248 (0.348) | 1.00 / 0.25 |
+| random | add | 0 | 0.006 -> 0.063 (0.009) | 0.006 -> 0.063 (0.010) | L2: 0.086 (0.014) | L3: 0.086 (0.011) | 1.00 / 0.03 |
+| random | block | 0 | 0.445 -> 0.313 (0.347) | 0.445 -> 0.296 (0.338) | L2: 0.243 (0.245) | L2: 0.173 (0.206) | 1.00 / 0.04 |
+| gnubg | remove | 0 | 0.764 -> 0.577 (0.701) | 0.764 -> 0.587 (0.698) | L2: 0.501 (0.665) | L3: 0.548 (0.674) | 1.00 / 0.17 |
+| gnubg | add | 0 | 0.002 -> 0.020 (0.003) | 0.002 -> 0.021 (0.003) | L1: 0.029 (0.005) | L1: 0.032 (0.006) | 1.00 / 0.02 |
+| gnubg | block | 0 | 0.739 -> 0.659 (0.671) | 0.739 -> 0.628 (0.655) | L2: 0.607 (0.622) | L2: 0.495 (0.571) | 1.00 / 0.04 |
+
 ## Behaviour (held-out test games)
 
 Greedy decoding. Legal = a complete legal turn per OpenSpiel. gnubg agreement = same resulting board as gnubg 0-ply's best move. 95% CIs bootstrap over games.

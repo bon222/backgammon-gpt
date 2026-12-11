@@ -457,8 +457,10 @@ def fig_intervene(interv, mode="onward", scale=1.0, fname="fig_intervene.png", w
             found.setdefault(lab, h)
     fig.legend(list(found.values()), list(found.keys()), loc="lower center", ncol=len(found), fontsize=9)
     how = "layers L to 8" if mode == "onward" else "layer L only"
+    nseed = max(sum(regime_of(r["run"]) == g for r in finals) for g in regimes)
+    seeds = "Mean over seeds, band = range" if nseed > 1 else "Seed 0 only"
     fig.suptitle(f"Causal test: edit the probed board at {where} ({how}, {scale:g}x the "
-                 f"smallest edit). Mean over seeds, band = range", color=INK, fontsize=11, x=0.01, ha="left")
+                 f"smallest edit). {seeds}", color=INK, fontsize=11, x=0.01, ha="left")
     fig.tight_layout(rect=(0, 0.06, 1, 1))
     fig.savefig(FIG / fname)
     plt.close(fig)
@@ -471,14 +473,17 @@ def span_md(interv1, interv4):
     L = ["## Causal test, editing four tokens instead of one", "",
          "Span 4 = the same edit applied to the eot that ends turn t and to turn t+1's player, high-die "
          "and low-die tokens (all four follow the same board), each token with its own probes "
-         "(`eval_intervene.py --span 4`). Onward edits, x1, mean over start layers 1-8 and seeds; "
-         "same decision points as the one-token test. P: no edit -> probe edit (random edit of the same size).", "",
-         "| model data | edit | n seeds | one token | four tokens | reads target (probe / random), four tokens |",
-         "|---|---|---|---|---|---|"]
+         "(`eval_intervene.py --span 4`). Onward edits, x1; same decision points and same seeds as the "
+         "one-token test. P: no edit -> probe edit (random edit of the same size), mean over start layers "
+         "1-8; 'best layer' = the start layer where the probe edit moves P most, with its random edit.", "",
+         "| model data | edit | seeds | one token, mean | four tokens, mean | one token, best layer "
+         "| four tokens, best layer | reads target (probe / random), four tokens |",
+         "|---|---|---|---|---|---|---|---|"]
     for reg in ("random", "gnubg"):
-        r1 = [r for r in interv1 if regime_of(r["run"]) == reg and r["ckpt"] == "final"
-              and r["dataset"].startswith(reg)]
         r4 = [r for r in interv4 if regime_of(r["run"]) == reg and r["ckpt"] == "final"
+              and r["dataset"].startswith(reg)]
+        runs4 = {r["run"] for r in r4}
+        r1 = [r for r in interv1 if r["run"] in runs4 and r["ckpt"] == "final"
               and r["dataset"].startswith(reg)]
         if not r4:
             continue
@@ -491,10 +496,21 @@ def span_md(interv1, interv4):
                 rd = np.mean([interv_series(r, exp, "random")[1].mean() for r in rs])
                 return f"{clean:.3f} -> {pr:.3f} ({rd:.3f})"
 
+            def best(rs):
+                if not rs:
+                    return "-"
+                x, pr = interv_series(rs[0], exp, "probe")
+                pr = np.mean([interv_series(r, exp, "probe")[1] for r in rs], axis=0)
+                rd = np.mean([interv_series(r, exp, "random")[1] for r in rs], axis=0)
+                clean = np.mean([r["experiments"][exp]["clean"]["mean"] for r in rs])
+                k = int(np.argmax(np.abs(pr - clean)))
+                return f"L{x[k]}: {pr[k]:.3f} ({rd[k]:.3f})"
+
             def reads(kind):
                 return np.mean([np.mean([c["reads_target"] for c in r["experiments"][exp]["configs"]
                                          if c["kind"] == kind and c["scale"] == 1.0]) for r in r4])
-            L.append(f"| {reg} | {exp} | {len(r4)} | {fmt(r1)} | {fmt(r4)} | "
+            seeds = ",".join(sorted(r["run"].rsplit("seed", 1)[1] for r in r4))
+            L.append(f"| {reg} | {exp} | {seeds} | {fmt(r1)} | {fmt(r4)} | {best(r1)} | {best(r4)} | "
                      f"{reads('probe'):.2f} / {reads('random'):.2f} |")
     L.append("")
     return L
