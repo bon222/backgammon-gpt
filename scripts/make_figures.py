@@ -639,7 +639,9 @@ def headline_md(probes_all, play, constrained, interv=()):
         return best_layer(p)["rel11"]["acc"]
 
     rows = [
-        ("test loss (nats/graded token)", lambda reg: [r["test_loss"]["all"] for r in own(play, reg)]),
+        ("test loss on move tokens (nats/move token)", lambda reg: [r["test_loss"]["move"] for r in own(play, reg)]),
+        ("  test loss, all graded tokens (the training objective)",
+         lambda reg: [r["test_loss"]["all"] for r in own(play, reg)]),
         ("legal turns, greedy", lambda reg: [r["greedy"]["legal"] for r in own(play, reg)]),
         ("legal turns, sampled T=1", lambda reg: [r["sampled_t1"]["legal"] for r in own(play, reg)]),
         ("constrained: agreement with gnubg", lambda reg: [r["matches_gnubg"] for r in own(constrained, reg)]),
@@ -704,7 +706,8 @@ def _scale_rows(reg, probes, play, constrained, interv):
 
     dice = dict(anchor=("dice", "eot"), mlp=(False, False))
     out = {
-        "test loss (nats/graded token)": [r["test_loss"]["all"] for r in pick(play)],
+        "test loss on move tokens (nats/move token)": [r["test_loss"]["move"] for r in pick(play)],
+        "  test loss, all graded tokens": [r["test_loss"]["all"] for r in pick(play)],
         "legal turns, greedy": [r["greedy"]["legal"] for r in pick(play)],
         "legal turns, sampled T=1": [r["sampled_t1"]["legal"] for r in pick(play)],
         "legal turns on the other data's games": [r["greedy"]["legal"] for r in pick(play, oth)],
@@ -797,17 +800,26 @@ def floor_md(floors, play):
          "A perfect model of random-legal play still can't guess which legal play was picked: its loss "
          "is ln(number of distinct plays) per decision node, plus ln 2 per game for who starts "
          "(`scripts/loss_floor.py`, same 3,000 test games as the test loss). gnubg 0-ply is "
-         "deterministic, so on engine games only the ln 2 per game is left.", "",
-         "| data | floor (nats/graded token) | floor per move token | trained models' test loss (seeds) | "
-         "above the floor |", "|---|---|---|---|---|"]
+         "deterministic, so on engine games the move-token floor is 0 and only the ln 2 per game "
+         "(on the first player token) is left. Move tokens are the headline: the player and eot "
+         "tokens are nearly free and make up about half of all graded tokens.", "",
+         "| data | floor per move token | models' move-token loss (seeds) | above the floor | "
+         "floor per graded token | models' all-token loss (seeds) | above the floor |",
+         "|---|---|---|---|---|---|---|"]
     for f in sorted(floors, key=lambda f: f["dataset"]):
         reg = f["dataset"].split("_")[0]
-        losses = [p["test_loss"]["all"] for p in play if regime_of(p["run"]) == reg
-                  and p["ckpt"] == "final" and p["dataset"] == f["dataset"]]
+        mine = [p for p in play if regime_of(p["run"]) == reg and p["ckpt"] == "final"
+                and p["dataset"] == f["dataset"]]
+        mv_loss = [p["test_loss"]["move"] for p in mine]
+        all_loss = [p["test_loss"]["all"] for p in mine]
         fl = f["floor_nats_per_graded_token"]
         mv = f["floor_nats_per_move_token"] if f.get("decision_nodes") else 0.0
-        L.append(f"| {f['dataset']} | {fl:.3f} | {mv:.3f} | " + ", ".join(f"{x:.3f}" for x in losses)
-                 + " | " + (f"{np.mean(losses) - fl:.3f}" if losses else "-") + " |")
+
+        def gap(xs, floor):
+            return f"{np.mean(xs) - floor:.3f}" if xs else "-"
+        L.append(f"| {f['dataset']} | {mv:.3f} | " + ", ".join(f"{x:.3f}" for x in mv_loss)
+                 + f" | {gap(mv_loss, mv)} | {fl:.3f} | " + ", ".join(f"{x:.3f}" for x in all_loss)
+                 + f" | {gap(all_loss, fl)} |")
     L.append("")
     return L
 
@@ -823,9 +835,10 @@ def fig_scale(main, big, floors=(), long=None):
     panels = [("probe at dice: per-point acc", "board read-out (per-point acc)", "  same, random-weight control"),
               ("legal turns, greedy", "fully legal turns (greedy)", None),
               ("constrained: agreement with gnubg", "agreement with gnubg (legal moves only)", None),
-              ("test loss (nats/graded token)", "test loss (nats/graded token, lower = better)", None)]
+              ("test loss on move tokens (nats/move token)", "test loss on move tokens (lower = better)", None)]
     fig, axes = plt.subplots(1, 4, figsize=(13 + 2 * (len(sizes) - 2), 3.8))
-    floor = {f["dataset"].split("_")[0]: f["floor_nats_per_graded_token"] for f in floors}
+    floor = {f["dataset"].split("_")[0]: (f["floor_nats_per_move_token"] if f.get("decision_nodes") else 0.0)
+             for f in floors}
     for ax, (key, title, ctrl) in zip(axes, panels):
         xs = []
         for i, reg in enumerate(("random", "gnubg")):
@@ -911,11 +924,13 @@ def summary_md(probes, play, training, constrained=(), interv=(), scale=None, fl
               "Greedy decoding. Legal = a complete legal turn per OpenSpiel. "
               "gnubg agreement = same resulting board as gnubg 0-ply's best move. "
               "95% CIs bootstrap over games.", "",
-              "| model | ckpt | eval data | test loss | no-context loss | legal turns | legal (sampled T=1) | gnubg agreement | mean equity loss |",
-              "|---|---|---|---|---|---|---|---|---|"]
+              "| model | ckpt | eval data | move-token loss | all-token loss | no-context loss (all tokens) "
+              "| legal turns | legal (sampled T=1) | gnubg agreement | mean equity loss |",
+              "|---|---|---|---|---|---|---|---|---|---|"]
         for p in sorted(play, key=lambda p: (p["run"], p["ckpt"], p["dataset"])):
             g, s = p["greedy"], p["sampled_t1"]
-            L.append(f"| {p['run']} | {p['ckpt']} | {p['dataset']} | {p['test_loss']['all']:.4f} | "
+            L.append(f"| {p['run']} | {p['ckpt']} | {p['dataset']} | {p['test_loss']['move']:.4f} | "
+                     f"{p['test_loss']['all']:.4f} | "
                      f"{p['unigram_baseline_loss']:.4f} | {fmt_ci(g['legal'], g['legal_ci'])} | "
                      f"{s['legal']:.3f} | "
                      f"{fmt_ci(g['matches_gnubg'], g['matches_gnubg_ci']) if 'matches_gnubg' in g else '-'} | "
