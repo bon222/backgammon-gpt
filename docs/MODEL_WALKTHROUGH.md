@@ -183,6 +183,18 @@ A probe shows the board can be **read**. It doesn't show the model **uses** it: 
 
 Only the decision token is edited, and earlier tokens still carry the old board. The model can read it from them by attention, so these effects are a **lower bound** on how much the model relies on the board.
 
+**Four-token edit (`--span 4`, added 2026-12-10).** The same edit is also made at the three tokens before the low die: the eot that ends turn *t*, and turn *t+1*'s player and high-die tokens. All four follow the same board. Each token gets its own probes, fitted at that offset (`OFFSETS` in `bgpt/probe.py`). This tests whether the model rebuilds the old board from those nearby tokens. Block gets clearly stronger; remove and add don't. The model checks where a hop lands near the decision point, but re-reads where to move from out of older tokens. Run: `scripts/span4_all.sh` (seed 0).
+
+## 5d. Checks added 2026-12-10/11 (no new scope)
+
+- **`scripts/loss_floor.py`: the best possible test loss.** A perfect model of the data-generating player pays ln(number of distinct legal plays) at each decision, plus ln 2 per game for who starts. gnubg 0-ply is deterministic, so its move floor is 0. The script reports the floor per move token and per graded token, on the same 3,000 test games as the test loss. Move-token loss is the headline: player and eot tokens are nearly free and make up about half of the graded tokens.
+- **`scripts/seed1_cross.sh`:** seed 1 probed and played on the other data's games, so the same-positions comparison has two seeds.
+- **`scripts/scale_all.sh` and `scripts/long_all.sh`: the scale check, one seed.**
+  - `big_<regime>_seed0`: width 384, 14.8M params, 270M tokens.
+  - `long_<regime>_seed0`: the same small model as the main runs, trained on 270M tokens (a control that separates training length from width).
+  - Both repeat the training data about 3 times. Validation loss tracks train loss, and never-seen test positions score the same as all positions, so neither overfits.
+  - Runs whose names start with `big_` or `long_` stay out of the main tables. `make_figures.py` puts them in a separate scale section.
+
 ## 6. `scripts/make_figures.py`: figures only from saved results
 
 It reads `results/probes`, `results/play` and the training logs, which it copies to `results/training/` so the figures rebuild without the large checkpoints. It writes `results/figures/*.png` and `results/SUMMARY.md`.
@@ -202,6 +214,10 @@ It reads `results/probes`, `results/play` and the training logs, which it copies
 | `*_dice.png` | Every probe figure again, read at the next turn's dice |
 | `fig_intervene.png` | **Causal test:** P(first hop from / to the edited point) by start layer; probe edit vs a random edit of the same size vs no edit |
 | `fig_intervene_single.png`, `fig_intervene_x2.png` | The same, editing one layer only, and with edits twice as large |
+| `fig_intervene_span4.png` | The causal test editing four tokens instead of one (seed 0) |
+| `fig_same_positions_dice.png` | **H2 board, fair comparison:** both models probed on the same test games, both seeds |
+| `fig_scale.png` | **Scale check:** small 90M vs small 270M vs big 270M on four headline numbers, with the loss floor |
+| `fig_scale_dynamics.png` | Board read-out and validation loss during training, all six scale-check runs |
 
 ## 7. Choices made for you (change them if you disagree)
 
@@ -249,4 +265,10 @@ It reads `results/probes`, `results/play` and the training logs, which it copies
   - `tests/test_model.py`, `test_probe.py`, `test_play_eval.py`, `test_constrained.py`;
   - this document.
 - **2026-12-08 (Claude Code):** the causal-intervention stretch goal: `bgpt/intervene.py`, `scripts/eval_intervene.py`, `intervene_all.sh`, `tests/test_intervene.py`, and its figures and SUMMARY section.
+- **2026-12-10/11 (Claude Code, overnight, at Aaron's request to tighten the existing results without new scope):**
+  - `scripts/loss_floor.py`, `seed1_cross.sh`, `span4_all.sh`, `scale_all.sh`, `long_all.sh`;
+  - the `--span 4` option in `bgpt/intervene.py` and `scripts/eval_intervene.py`, `OFFSETS` in `bgpt/probe.py`, and their tests;
+  - the new `make_figures.py` sections: the loss floor, the move-token headline loss, the four-token table, the scale tables and figures;
+  - running every job, and drafting the results write-ups.
+  - Aaron decided to make move-token loss the headline loss (11 Dec).
 - **Aaron:** the research question, the proposal and its design; freezing all decisions (2026-12-07); reviewing and owning the code; interpreting the results; the paper and the talk.

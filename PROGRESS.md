@@ -1,5 +1,56 @@
 # PROGRESS
 
+## 2026-12-10/11: overnight checks that tighten the existing results (no new scope)
+
+All tables are in `results/SUMMARY.md`. Code: `scripts/loss_floor.py`, `seed1_cross.sh`, `span4_all.sh`, `scale_all.sh`, `long_all.sh`; `--span 4` in `bgpt/intervene.py` and `scripts/eval_intervene.py`; new sections in `scripts/make_figures.py`.
+
+1. **Loss floor, and move-token loss as the headline (Aaron's decision, 11 Dec).**
+   - A perfect copy of random play still pays ln(number of legal plays) per move. Its floor is 1.067 nats per move token; the models sit at 1.48. On gnubg data the floor is 0; the models sit at 0.58.
+   - Player and eot tokens are nearly free and make up about half of the graded tokens. Move-token loss is therefore reported first; the all-token loss (the training objective) comes second.
+2. **Seed 1 on the other data's games.** The same-positions comparison now rests on both seeds.
+   - Each model reads the board best on its own kind of games.
+   - The random-data model's lead on random games (+0.030) is about the seed spread.
+3. **Four-token causal edit (seed 0).** The same edit is applied to eot, player, high die and low die, each with its own probes.
+   - **block** becomes clearly specific. Engine model at layer 2: 0.495 vs a random edit's 0.571; it was 0.607 vs 0.622 with one token.
+   - **remove** and **add** are unchanged.
+   - Reading: the landing check reads the board near the decision point, while "where to move from" is re-read from older tokens.
+4. **Scale check (seed 0).** Three sizes:
+   - big: width 384, 14.8M params, 270M tokens (about 3 epochs);
+   - control: the small model trained on the same 270M tokens;
+   - against the 90M-token main runs.
+
+   Findings:
+   - Every measure improves. Random-big reaches 99.6% legal turns and a move-token loss of 1.109, against a floor of 1.067.
+   - Most of the gain is training length, not width:
+
+     | measure | from length, random data | from length, engine data |
+     |---|---|---|
+     | move-token loss | 96% | 75% |
+     | board read-out | 75% | 51% |
+     | legality on the other data's games | 97% | 36% (mostly from width) |
+
+   - **H2 board flips at 270M.** On the same positions the random-data model ties or beats the engine-data model on both game types:
+
+     | | random games | engine games |
+     |---|---|---|
+     | small, 270M | +0.117 | +0.006 |
+     | big | +0.050 | +0.002 |
+     | small, 90M | +0.030 | −0.042 |
+
+     The 90M runs were undertrained for random data: its board was still climbing steeply at the end of training.
+   - **Unchanged:**
+     - the board is stronger at the decision point than at eot;
+     - mine/theirs beats the absolute frame;
+     - the random-data model's move choice stays at random level (11% agreement with gnubg);
+     - not memorised: in the 270M runs, never-seen test positions score within 0.005 of all positions.
+   - Caveat: one seed per scale run, and 270M tokens repeats each dataset about 3 times. Validation loss tracks train loss, so it isn't overfitting.
+
+**Test status:** `uv run pytest` → **133 passed**.
+
+**Not done (deliberately, no new scope):** `split_abs`, the heuristic regime, the visualiser.
+
+---
+
 ## 2026-12-08: causal test of the probed board (stretch goal)
 
 Probes show the board can be *read*; this tests whether the model *uses* it. At the decision point (turn t+1's low-die token), the activation is edited so that the layer's linear probe reads one point differently, with its other 23 points unchanged. The rest of the network then runs as normal. The control is a random edit of exactly the same size. Method: `docs/MODEL_WALKTHROUGH.md` §5c. Code: `bgpt/intervene.py`, `scripts/eval_intervene.py`, `scripts/intervene_all.sh`.
