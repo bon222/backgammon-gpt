@@ -44,6 +44,7 @@ All tables are in `results/SUMMARY.md`. Code: `scripts/loss_floor.py`, `seed1_cr
      - the random-data model's move choice stays at random level (11% agreement with gnubg);
      - not memorised: in the 270M runs, never-seen test positions score within 0.005 of all positions.
    - Caveat: one seed per scale run, and 270M tokens repeats each dataset about 3 times. Validation loss tracks train loss, so it isn't overfitting.
+   - **Running:** seed 1 of the 3×-training control (`SEED=1 ORDER="random gnubg" CKPTS=final bash scripts/long_all.sh`), started 11 Dec 06:08, due around 12:00.
 
 **Test status:** `uv run pytest` → **133 passed**.
 
