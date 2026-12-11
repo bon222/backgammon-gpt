@@ -60,8 +60,8 @@ bash scripts/build_gnubg.sh
 | Causal test, editing four tokens (seed 0) | `bash scripts/span4_all.sh` | `results/intervene/*span4*` |
 | Seed 1 on the other data's games | `bash scripts/seed1_cross.sh` | `results/probes/`, `results/play/` |
 | Best possible test loss (loss floor) | `uv run python scripts/loss_floor.py` | `results/floor/` |
-| Scale check: bigger model, 270M tokens (~4 h per run) | `bash scripts/scale_all.sh` | `runs/big_*`, results as above |
-| Scale control: small model, 270M tokens (~3 h per run) | `bash scripts/long_all.sh` | `runs/long_*`, results as above |
+| Scale check: bigger model, 270M tokens (~3–4 h per run) | `bash scripts/scale_all.sh` | `runs/big_*`, results as above |
+| Scale control: small model, 270M tokens (~2–3 h per run) | `bash scripts/long_all.sh` | `runs/long_*`, results as above |
 | Figures and summary tables (from saved results only) | `uv run python scripts/make_figures.py` | `results/figures/`, `results/SUMMARY.md` |
 
 Generation options: `--workers N` (default min(8, CPUs−1)), `--gnubg-plies 0|1|2` and `--max-turns 500`. The output is identical for any number of workers.
