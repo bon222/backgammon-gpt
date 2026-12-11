@@ -775,6 +775,37 @@ def scale_md(main, big, long=None):
     for name in tables[("random", "small")]:
         L.append(f"| {name} | " + " | ".join(cell(tables[(reg, size)][name])
                                             for reg in ("random", "gnubg") for size, _ in sizes) + " |")
+
+    def mean(reg, size, name):
+        v = tables[(reg, size)].get(name)
+        return float(np.mean(v)) if v else None
+
+    own, other = "probe at dice: per-point acc", "probe at dice, other data's games"
+    L += ["", "H2 board on the same positions, at each size (probe at dice, per-point acc). Each row's "
+          "two models are read on the same test games; the gap is random-data model minus engine-data model:",
+          "", "| size | random games: random-data model | random games: engine-data model | gap | "
+          "engine games: random-data model | engine games: engine-data model | gap |",
+          "|---|---|---|---|---|---|---|"]
+    for size, _ in sizes:
+        rr, gr = mean("random", size, own), mean("gnubg", size, other)
+        rg, gg = mean("random", size, other), mean("gnubg", size, own)
+        f = lambda x: "-" if x is None else f"{x:.3f}"
+        g = lambda a, b: "-" if a is None or b is None else f"{a - b:+.3f}"
+        L.append(f"| {SIZE_LABEL[size]} | {f(rr)} | {f(gr)} | {g(rr, gr)} | {f(rg)} | {f(gg)} | {g(rg, gg)} |")
+
+    if long is not None and big is not None:
+        L += ["", "How much of the small-90M -> big-270M change the longer training alone gives "
+              "((small 270M - small 90M) / (big 270M - small 90M); the rest comes from the extra width):", "",
+              "| measure | random data | engine data |", "|---|---|---|"]
+        for name in ("test loss on move tokens (nats/move token)", "legal turns, greedy",
+                     "legal turns on the other data's games", "constrained: agreement with gnubg",
+                     own, other, "  whole board exactly right"):
+            cells = []
+            for reg in ("random", "gnubg"):
+                s, lo, b = (mean(reg, z, name) for z in ("small", "long", "big"))
+                ok = None not in (s, lo, b) and abs(b - s) > 0.01
+                cells.append(f"{(lo - s) / (b - s):.0%} ({s:.3f} -> {lo:.3f} -> {b:.3f})" if ok else "-")
+            L.append(f"| {name.strip()} | " + " | ".join(cells) + " |")
     L += ["", "Board read-out during training (best-layer per-point accuracy at the decision point, seed 0):", "",
           "| run | 10% | 25% | 50% | 100% | tokens at 100% |", "|---|---|---|---|---|---|"]
     for size, d in sizes:

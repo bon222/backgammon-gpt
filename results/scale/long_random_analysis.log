@@ -1,0 +1,62 @@
+=== analyse runs/long_random_seed0  Fri Dec 11 05:24:37 EST 2026
+loaded 3000 game records in 15s
+long_random_seed0 10pct: 195030 train / 94733 test positions (61s)
+  layer 0: rel11 0.491 (macro 0.227, exact 0.001)  abs11 0.491  rel3 0.612  pip R2 -0.000
+  layer 1: rel11 0.525 (macro 0.307, exact 0.002)  abs11 0.523  rel3 0.691  pip R2 0.001
+  layer 2: rel11 0.527 (macro 0.309, exact 0.002)  abs11 0.524  rel3 0.692  pip R2 0.005
+  layer 3: rel11 0.533 (macro 0.316, exact 0.002)  abs11 0.525  rel3 0.701  pip R2 0.132
+  layer 4: rel11 0.535 (macro 0.319, exact 0.002)  abs11 0.525  rel3 0.703  pip R2 0.153
+  layer 5: rel11 0.538 (macro 0.322, exact 0.002)  abs11 0.527  rel3 0.706  pip R2 0.196
+  layer 6: rel11 0.540 (macro 0.325, exact 0.002)  abs11 0.528  rel3 0.708  pip R2 0.233
+  layer 7: rel11 0.540 (macro 0.324, exact 0.002)  abs11 0.528  rel3 0.708  pip R2 0.246
+  layer 8: rel11 0.539 (macro 0.323, exact 0.002)  abs11 0.527  rel3 0.707  pip R2 0.246
+wrote results/probes/long_random_seed0__10pct__random_s1_n200000__dice.json
+long_random_seed0 25pct: 195030 train / 94733 test positions (85s)
+  layer 0: rel11 0.492 (macro 0.228, exact 0.001)  abs11 0.491  rel3 0.612  pip R2 -0.001
+  layer 1: rel11 0.550 (macro 0.346, exact 0.007)  abs11 0.533  rel3 0.730  pip R2 0.021
+  layer 2: rel11 0.553 (macro 0.349, exact 0.007)  abs11 0.535  rel3 0.731  pip R2 0.024
+  layer 3: rel11 0.569 (macro 0.362, exact 0.007)  abs11 0.538  rel3 0.747  pip R2 0.104
+  layer 4: rel11 0.572 (macro 0.366, exact 0.007)  abs11 0.539  rel3 0.751  pip R2 0.153
+  layer 5: rel11 0.579 (macro 0.373, exact 0.007)  abs11 0.542  rel3 0.757  pip R2 0.217
+  layer 6: rel11 0.644 (macro 0.440, exact 0.015)  abs11 0.546  rel3 0.820  pip R2 0.407
+  layer 7: rel11 0.732 (macro 0.560, exact 0.032)  abs11 0.554  rel3 0.885  pip R2 0.743
+  layer 8: rel11 0.752 (macro 0.595, exact 0.030)  abs11 0.558  rel3 0.896  pip R2 0.814
+wrote results/probes/long_random_seed0__25pct__random_s1_n200000__dice.json
+long_random_seed0 50pct: 195030 train / 94733 test positions (84s)
+  layer 0: rel11 0.492 (macro 0.229, exact 0.001)  abs11 0.491  rel3 0.612  pip R2 -0.001
+  layer 1: rel11 0.550 (macro 0.348, exact 0.008)  abs11 0.534  rel3 0.734  pip R2 0.038
+  layer 2: rel11 0.555 (macro 0.352, exact 0.008)  abs11 0.537  rel3 0.736  pip R2 0.040
+  layer 3: rel11 0.571 (macro 0.365, exact 0.007)  abs11 0.541  rel3 0.751  pip R2 0.117
+  layer 4: rel11 0.573 (macro 0.367, exact 0.006)  abs11 0.542  rel3 0.753  pip R2 0.159
+  layer 5: rel11 0.580 (macro 0.373, exact 0.005)  abs11 0.546  rel3 0.760  pip R2 0.228
+  layer 6: rel11 0.716 (macro 0.524, exact 0.025)  abs11 0.549  rel3 0.878  pip R2 0.583
+  layer 7: rel11 0.818 (macro 0.676, exact 0.057)  abs11 0.572  rel3 0.935  pip R2 0.850
+  layer 8: rel11 0.844 (macro 0.704, exact 0.061)  abs11 0.579  rel3 0.953  pip R2 0.879
+wrote results/probes/long_random_seed0__50pct__random_s1_n200000__dice.json
+long_random_seed0 final: 195030 train / 94733 test positions (77s)
+  layer 0: rel11 0.492 (macro 0.230, exact 0.001)  abs11 0.492  rel3 0.613  pip R2 -0.001
+  layer 1: rel11 0.558 (macro 0.357, exact 0.010)  abs11 0.535  rel3 0.743  pip R2 0.080
+  layer 2: rel11 0.563 (macro 0.361, exact 0.009)  abs11 0.539  rel3 0.747  pip R2 0.083
+  layer 3: rel11 0.578 (macro 0.372, exact 0.009)  abs11 0.543  rel3 0.760  pip R2 0.170
+  layer 4: rel11 0.580 (macro 0.374, exact 0.008)  abs11 0.544  rel3 0.763  pip R2 0.194
+  layer 5: rel11 0.586 (macro 0.377, exact 0.008)  abs11 0.549  rel3 0.768  pip R2 0.246
+  layer 6: rel11 0.797 (macro 0.633, exact 0.052)  abs11 0.556  rel3 0.930  pip R2 0.768
+  layer 7: rel11 0.875 (macro 0.756, exact 0.096)  abs11 0.591  rel3 0.964  pip R2 0.908
+  layer 8: rel11 0.884 (macro 0.745, exact 0.087)  abs11 0.600  rel3 0.975  pip R2 0.870
+wrote results/probes/long_random_seed0__final__random_s1_n200000__dice.json
+long_random_seed0 final on random_s1_n200000: loss 0.5786 (unigram 3.6417)  legal 0.987  sampled-legal 0.961  gnubg-agree 0.263  eq-loss 0.2609  (90s)
+long_random_seed0 final on gnubg_s1_n300000: loss 0.5746 (unigram 3.5108)  legal 0.989  sampled-legal 0.966  gnubg-agree 0.303  eq-loss 0.1945  (62s)
+loaded 3000 game records in 13s
+long_random_seed0 final: 108792 train / 55353 test positions (56s)
+  layer 0: rel11 0.589 (macro 0.277, exact 0.000)  abs11 0.589  rel3 0.740  pip R2 -0.002
+  layer 1: rel11 0.670 (macro 0.435, exact 0.020)  abs11 0.642  rel3 0.828  pip R2 0.128
+  layer 2: rel11 0.672 (macro 0.439, exact 0.020)  abs11 0.643  rel3 0.829  pip R2 0.129
+  layer 3: rel11 0.692 (macro 0.468, exact 0.022)  abs11 0.644  rel3 0.848  pip R2 0.294
+  layer 4: rel11 0.696 (macro 0.474, exact 0.022)  abs11 0.647  rel3 0.851  pip R2 0.318
+  layer 5: rel11 0.702 (macro 0.484, exact 0.023)  abs11 0.651  rel3 0.856  pip R2 0.386
+  layer 6: rel11 0.892 (macro 0.774, exact 0.147)  abs11 0.657  rel3 0.973  pip R2 0.854
+  layer 7: rel11 0.934 (macro 0.851, exact 0.261)  abs11 0.682  rel3 0.987  pip R2 0.928
+  layer 8: rel11 0.928 (macro 0.820, exact 0.208)  abs11 0.686  rel3 0.990  pip R2 0.886
+wrote results/probes/long_random_seed0__final__gnubg_s1_n300000__dice.json
+long_random_seed0 final on random_s1_n200000: 1652 decisions  gnubg-agree 0.110 (random 0.115)  eq-loss 0.3173 (random 0.3122)  legal-mass 0.961  (282s)
+=== analysed runs/long_random_seed0  Fri Dec 11 06:03:15 EST 2026

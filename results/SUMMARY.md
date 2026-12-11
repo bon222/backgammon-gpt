@@ -58,21 +58,21 @@ small, 90M = the main runs (width 256, 6.75M params, 90M tokens; mean over 2 see
 
 | measure | random data, small, 90M | random data, small, 270M | random data, big, 270M | engine data, small, 90M | engine data, small, 270M | engine data, big, 270M |
 |---|---|---|---|---|---|---|
-| test loss on move tokens (nats/move token) | 1.482 [1.451-1.512] | - | 1.109 | 0.577 [0.565-0.589] | 0.342 | 0.265 |
-|   test loss, all graded tokens | 0.774 [0.757-0.791] | - | 0.569 | 0.289 [0.284-0.295] | 0.171 | 0.132 |
-| legal turns, greedy | 0.788 [0.763-0.812] | - | 0.996 | 0.946 [0.944-0.947] | 0.982 | 0.998 |
-| legal turns, sampled T=1 | 0.621 [0.594-0.648] | - | 0.979 | 0.883 [0.876-0.890] | 0.969 | 0.991 |
-| legal turns on the other data's games | 0.829 [0.818-0.840] | - | 0.993 | 0.688 [0.681-0.695] | 0.755 | 0.875 |
-| constrained: agreement with gnubg | 0.094 [0.087-0.102] | - | 0.112 | 0.600 [0.599-0.601] | - | 0.775 |
-| constrained: equity loss | 0.360 [0.352-0.367] | - | 0.307 | 0.051 [0.050-0.051] | - | 0.010 |
+| test loss on move tokens (nats/move token) | 1.482 [1.451-1.512] | 1.125 | 1.109 | 0.577 [0.565-0.589] | 0.342 | 0.265 |
+|   test loss, all graded tokens | 0.774 [0.757-0.791] | 0.579 | 0.569 | 0.289 [0.284-0.295] | 0.171 | 0.132 |
+| legal turns, greedy | 0.788 [0.763-0.812] | 0.987 | 0.996 | 0.946 [0.944-0.947] | 0.982 | 0.998 |
+| legal turns, sampled T=1 | 0.621 [0.594-0.648] | 0.961 | 0.979 | 0.883 [0.876-0.890] | 0.969 | 0.991 |
+| legal turns on the other data's games | 0.829 [0.818-0.840] | 0.989 | 0.993 | 0.688 [0.681-0.695] | 0.755 | 0.875 |
+| constrained: agreement with gnubg | 0.094 [0.087-0.102] | 0.110 | 0.112 | 0.600 [0.599-0.601] | 0.730 | 0.775 |
+| constrained: equity loss | 0.360 [0.352-0.367] | 0.317 | 0.307 | 0.051 [0.050-0.051] | 0.019 | 0.010 |
 | constrained on the other data's positions: agreement | 0.133 [0.128-0.137] | - | 0.125 | 0.232 [0.228-0.235] | - | 0.424 |
-| probe at dice: per-point acc | 0.759 [0.745-0.773] | - | 0.927 | 0.890 [0.888-0.892] | 0.927 | 0.963 |
+| probe at dice: per-point acc | 0.759 [0.745-0.773] | 0.884 | 0.927 | 0.890 [0.888-0.892] | 0.927 | 0.963 |
 |   same, random-weight control | 0.494 [0.494-0.494] | - | 0.497 | 0.588 [0.588-0.588] | - | 0.596 |
-|   same, test positions never seen in training | 0.750 [0.736-0.765] | - | 0.924 | 0.881 [0.878-0.884] | 0.922 | 0.961 |
-|   whole board exactly right | 0.029 [0.024-0.034] | - | 0.261 | 0.128 [0.128-0.128] | 0.236 | 0.457 |
-| probe at dice: pip-diff R² | 0.800 [0.771-0.830] | - | 0.938 | 0.882 [0.878-0.886] | 0.912 | 0.938 |
-| probe at dice: absolute frame | 0.560 [0.558-0.563] | - | 0.638 | 0.701 [0.696-0.706] | 0.669 | 0.729 |
-| probe at dice, other data's games | 0.847 [0.837-0.858] | - | 0.965 | 0.729 [0.724-0.734] | - | 0.877 |
+|   same, test positions never seen in training | 0.750 [0.736-0.765] | 0.880 | 0.924 | 0.881 [0.878-0.884] | 0.922 | 0.961 |
+|   whole board exactly right | 0.029 [0.024-0.034] | 0.087 | 0.261 | 0.128 [0.128-0.128] | 0.236 | 0.457 |
+| probe at dice: pip-diff R² | 0.800 [0.771-0.830] | 0.870 | 0.938 | 0.882 [0.878-0.886] | 0.912 | 0.938 |
+| probe at dice: absolute frame | 0.560 [0.558-0.563] | 0.600 | 0.638 | 0.701 [0.696-0.706] | 0.669 | 0.729 |
+| probe at dice, other data's games | 0.847 [0.837-0.858] | 0.934 | 0.965 | 0.729 [0.724-0.734] | 0.767 | 0.877 |
 | probe at eot: per-point acc | 0.558 [0.550-0.566] | - | 0.602 | 0.736 [0.719-0.753] | - | 0.755 |
 | causal remove: no edit | 0.444 [0.442-0.446] | - | 0.481 | 0.761 [0.758-0.764] | - | 0.875 |
 | causal remove: probe edit | 0.298 [0.290-0.305] | - | 0.287 | 0.575 [0.573-0.577] | - | 0.674 |
@@ -84,12 +84,33 @@ small, 90M = the main runs (width 256, 6.75M params, 90M tokens; mean over 2 see
 | causal block: probe edit | 0.301 [0.289-0.313] | - | 0.368 | 0.649 [0.638-0.659] | - | 0.755 |
 | causal block: random edit | 0.355 [0.347-0.362] | - | 0.512 | 0.664 [0.656-0.671] | - | 0.834 |
 
+H2 board on the same positions, at each size (probe at dice, per-point acc). Each row's two models are read on the same test games; the gap is random-data model minus engine-data model:
+
+| size | random games: random-data model | random games: engine-data model | gap | engine games: random-data model | engine games: engine-data model | gap |
+|---|---|---|---|---|---|---|
+| small, 90M | 0.759 | 0.729 | +0.030 | 0.847 | 0.890 | -0.042 |
+| small, 270M | 0.884 | 0.767 | +0.117 | 0.934 | 0.927 | +0.006 |
+| big, 270M | 0.927 | 0.877 | +0.050 | 0.965 | 0.963 | +0.002 |
+
+How much of the small-90M -> big-270M change the longer training alone gives ((small 270M - small 90M) / (big 270M - small 90M); the rest comes from the extra width):
+
+| measure | random data | engine data |
+|---|---|---|
+| test loss on move tokens (nats/move token) | 96% (1.482 -> 1.125 -> 1.109) | 75% (0.577 -> 0.342 -> 0.265) |
+| legal turns, greedy | 96% (0.788 -> 0.987 -> 0.996) | 69% (0.946 -> 0.982 -> 0.998) |
+| legal turns on the other data's games | 97% (0.829 -> 0.989 -> 0.993) | 36% (0.688 -> 0.755 -> 0.875) |
+| constrained: agreement with gnubg | 86% (0.094 -> 0.110 -> 0.112) | 74% (0.600 -> 0.730 -> 0.775) |
+| probe at dice: per-point acc | 75% (0.759 -> 0.884 -> 0.927) | 51% (0.890 -> 0.927 -> 0.963) |
+| probe at dice, other data's games | 73% (0.847 -> 0.934 -> 0.965) | 26% (0.729 -> 0.767 -> 0.877) |
+| whole board exactly right | 25% (0.029 -> 0.087 -> 0.261) | 33% (0.128 -> 0.236 -> 0.457) |
+
 Board read-out during training (best-layer per-point accuracy at the decision point, seed 0):
 
 | run | 10% | 25% | 50% | 100% | tokens at 100% |
 |---|---|---|---|---|---|
 | random, small, 90M | 0.508 | 0.529 | 0.575 | 0.745 | 90M |
 | gnubg, small, 90M | 0.651 | 0.714 | 0.795 | 0.892 | 90M |
+| random, small, 270M | 0.540 | 0.752 | 0.844 | 0.884 | 270M |
 | gnubg, small, 270M | 0.727 | 0.831 | 0.894 | 0.927 | 270M |
 | random, big, 270M | 0.559 | 0.791 | 0.885 | 0.927 | 270M |
 | gnubg, big, 270M | 0.747 | 0.886 | 0.946 | 0.963 | 270M |
