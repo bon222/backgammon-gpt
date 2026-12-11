@@ -68,6 +68,8 @@ small, 90M = the main runs (width 256, 6.75M params, 90M tokens; mean over 2 see
 | constrained on the other data's positions: agreement | 0.133 [0.128-0.137] | - | 0.125 | 0.232 [0.228-0.235] | - | 0.424 |
 | probe at dice: per-point acc | 0.759 [0.745-0.773] | - | 0.927 | 0.890 [0.888-0.892] | 0.927 | 0.963 |
 |   same, random-weight control | 0.494 [0.494-0.494] | - | 0.497 | 0.588 [0.588-0.588] | - | 0.596 |
+|   same, test positions never seen in training | 0.750 [0.736-0.765] | - | 0.924 | 0.881 [0.878-0.884] | 0.922 | 0.961 |
+|   whole board exactly right | 0.029 [0.024-0.034] | - | 0.261 | 0.128 [0.128-0.128] | 0.236 | 0.457 |
 | probe at dice: pip-diff R² | 0.800 [0.771-0.830] | - | 0.938 | 0.882 [0.878-0.886] | 0.912 | 0.938 |
 | probe at dice: absolute frame | 0.560 [0.558-0.563] | - | 0.638 | 0.701 [0.696-0.706] | 0.669 | 0.729 |
 | probe at dice, other data's games | 0.847 [0.837-0.858] | - | 0.965 | 0.729 [0.724-0.734] | - | 0.877 |

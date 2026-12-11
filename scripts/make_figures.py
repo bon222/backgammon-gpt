@@ -716,6 +716,9 @@ def _scale_rows(reg, probes, play, constrained, interv):
         "constrained on the other data's positions: agreement": [r["matches_gnubg"] for r in pick(constrained, oth)],
         "probe at dice: per-point acc": [best_layer(p)["rel11"]["acc"] for p in pick(probes, **dice)],
         "  same, random-weight control": [best_layer(p)["rel11"]["acc"] for p in pick(probes, ck="init", **dice)],
+        "  same, test positions never seen in training": [best_layer(p)["rel11"]["unseen"]["acc"]
+                                                          for p in pick(probes, **dice)],
+        "  whole board exactly right": [best_layer(p)["rel11"]["exact_board"] for p in pick(probes, **dice)],
         "probe at dice: pip-diff R²": [best_layer(p)["pip_diff"]["r2"] for p in pick(probes, **dice)],
         "probe at dice: absolute frame": [best_layer(p)["abs11"]["acc"] for p in pick(probes, **dice)],
         "probe at dice, other data's games": [best_layer(p)["rel11"]["acc"] for p in pick(probes, oth, **dice)],
