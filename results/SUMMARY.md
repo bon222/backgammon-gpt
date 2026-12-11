@@ -56,31 +56,31 @@ Span 4 = the same edit applied to the eot that ends turn t and to turn t+1's pla
 
 small, 90M = the main runs (width 256, 6.75M params, 90M tokens; mean over 2 seeds [min-max]). small, 270M = the same model trained 3x longer (`scripts/long_all.sh`). big, 270M = width 384, 14.8M params, 270M tokens (`scripts/scale_all.sh`). 270M tokens = the training data repeated ~3x. Scale-check runs are seed 0 only; every other setting and every test set identical. Causal rows: P(...) as in the headline table, onward edits, x1, mean over start layers 1-8.
 
-| measure | random data, small, 90M | random data, big, 270M | engine data, small, 90M | engine data, big, 270M |
-|---|---|---|---|---|
-| test loss on move tokens (nats/move token) | 1.482 [1.451-1.512] | - | 0.577 [0.565-0.589] | 0.265 |
-|   test loss, all graded tokens | 0.774 [0.757-0.791] | - | 0.289 [0.284-0.295] | 0.132 |
-| legal turns, greedy | 0.788 [0.763-0.812] | - | 0.946 [0.944-0.947] | 0.998 |
-| legal turns, sampled T=1 | 0.621 [0.594-0.648] | - | 0.883 [0.876-0.890] | 0.991 |
-| legal turns on the other data's games | 0.829 [0.818-0.840] | - | 0.688 [0.681-0.695] | 0.875 |
-| constrained: agreement with gnubg | 0.094 [0.087-0.102] | - | 0.600 [0.599-0.601] | 0.775 |
-| constrained: equity loss | 0.360 [0.352-0.367] | - | 0.051 [0.050-0.051] | 0.010 |
-| constrained on the other data's positions: agreement | 0.133 [0.128-0.137] | - | 0.232 [0.228-0.235] | 0.424 |
-| probe at dice: per-point acc | 0.759 [0.745-0.773] | - | 0.890 [0.888-0.892] | 0.963 |
-|   same, random-weight control | 0.494 [0.494-0.494] | 0.497 | 0.588 [0.588-0.588] | 0.596 |
-| probe at dice: pip-diff R² | 0.800 [0.771-0.830] | - | 0.882 [0.878-0.886] | 0.938 |
-| probe at dice: absolute frame | 0.560 [0.558-0.563] | - | 0.701 [0.696-0.706] | 0.729 |
-| probe at dice, other data's games | 0.847 [0.837-0.858] | - | 0.729 [0.724-0.734] | 0.877 |
-| probe at eot: per-point acc | 0.558 [0.550-0.566] | - | 0.736 [0.719-0.753] | 0.755 |
-| causal remove: no edit | 0.444 [0.442-0.446] | - | 0.761 [0.758-0.764] | 0.875 |
-| causal remove: probe edit | 0.298 [0.290-0.305] | - | 0.575 [0.573-0.577] | 0.674 |
-| causal remove: random edit | 0.411 [0.410-0.412] | - | 0.700 [0.699-0.701] | 0.832 |
-| causal add: no edit | 0.006 [0.006-0.006] | - | 0.002 [0.002-0.002] | 0.000 |
-| causal add: probe edit | 0.066 [0.063-0.069] | - | 0.023 [0.020-0.025] | 0.018 |
-| causal add: random edit | 0.010 [0.009-0.010] | - | 0.003 [0.003-0.004] | 0.000 |
-| causal block: no edit | 0.455 [0.445-0.465] | - | 0.734 [0.729-0.739] | 0.858 |
-| causal block: probe edit | 0.301 [0.289-0.313] | - | 0.649 [0.638-0.659] | 0.755 |
-| causal block: random edit | 0.355 [0.347-0.362] | - | 0.664 [0.656-0.671] | 0.834 |
+| measure | random data, small, 90M | random data, small, 270M | random data, big, 270M | engine data, small, 90M | engine data, small, 270M | engine data, big, 270M |
+|---|---|---|---|---|---|---|
+| test loss on move tokens (nats/move token) | 1.482 [1.451-1.512] | - | 1.109 | 0.577 [0.565-0.589] | 0.342 | 0.265 |
+|   test loss, all graded tokens | 0.774 [0.757-0.791] | - | 0.569 | 0.289 [0.284-0.295] | 0.171 | 0.132 |
+| legal turns, greedy | 0.788 [0.763-0.812] | - | 0.996 | 0.946 [0.944-0.947] | 0.982 | 0.998 |
+| legal turns, sampled T=1 | 0.621 [0.594-0.648] | - | 0.979 | 0.883 [0.876-0.890] | 0.969 | 0.991 |
+| legal turns on the other data's games | 0.829 [0.818-0.840] | - | 0.993 | 0.688 [0.681-0.695] | 0.755 | 0.875 |
+| constrained: agreement with gnubg | 0.094 [0.087-0.102] | - | 0.112 | 0.600 [0.599-0.601] | - | 0.775 |
+| constrained: equity loss | 0.360 [0.352-0.367] | - | 0.307 | 0.051 [0.050-0.051] | - | 0.010 |
+| constrained on the other data's positions: agreement | 0.133 [0.128-0.137] | - | 0.125 | 0.232 [0.228-0.235] | - | 0.424 |
+| probe at dice: per-point acc | 0.759 [0.745-0.773] | - | 0.927 | 0.890 [0.888-0.892] | 0.927 | 0.963 |
+|   same, random-weight control | 0.494 [0.494-0.494] | - | 0.497 | 0.588 [0.588-0.588] | - | 0.596 |
+| probe at dice: pip-diff R² | 0.800 [0.771-0.830] | - | 0.938 | 0.882 [0.878-0.886] | 0.912 | 0.938 |
+| probe at dice: absolute frame | 0.560 [0.558-0.563] | - | 0.638 | 0.701 [0.696-0.706] | 0.669 | 0.729 |
+| probe at dice, other data's games | 0.847 [0.837-0.858] | - | 0.965 | 0.729 [0.724-0.734] | - | 0.877 |
+| probe at eot: per-point acc | 0.558 [0.550-0.566] | - | 0.602 | 0.736 [0.719-0.753] | - | 0.755 |
+| causal remove: no edit | 0.444 [0.442-0.446] | - | 0.481 | 0.761 [0.758-0.764] | - | 0.875 |
+| causal remove: probe edit | 0.298 [0.290-0.305] | - | 0.287 | 0.575 [0.573-0.577] | - | 0.674 |
+| causal remove: random edit | 0.411 [0.410-0.412] | - | 0.472 | 0.700 [0.699-0.701] | - | 0.832 |
+| causal add: no edit | 0.006 [0.006-0.006] | - | 0.000 | 0.002 [0.002-0.002] | - | 0.000 |
+| causal add: probe edit | 0.066 [0.063-0.069] | - | 0.009 | 0.023 [0.020-0.025] | - | 0.018 |
+| causal add: random edit | 0.010 [0.009-0.010] | - | 0.000 | 0.003 [0.003-0.004] | - | 0.000 |
+| causal block: no edit | 0.455 [0.445-0.465] | - | 0.527 | 0.734 [0.729-0.739] | - | 0.858 |
+| causal block: probe edit | 0.301 [0.289-0.313] | - | 0.368 | 0.649 [0.638-0.659] | - | 0.755 |
+| causal block: random edit | 0.355 [0.347-0.362] | - | 0.512 | 0.664 [0.656-0.671] | - | 0.834 |
 
 Board read-out during training (best-layer per-point accuracy at the decision point, seed 0):
 
@@ -88,7 +88,8 @@ Board read-out during training (best-layer per-point accuracy at the decision po
 |---|---|---|---|---|---|
 | random, small, 90M | 0.508 | 0.529 | 0.575 | 0.745 | 90M |
 | gnubg, small, 90M | 0.651 | 0.714 | 0.795 | 0.892 | 90M |
-| random, big, 270M | 0.559 | 0.791 | - | - | - |
+| gnubg, small, 270M | 0.727 | 0.831 | 0.894 | 0.927 | 270M |
+| random, big, 270M | 0.559 | 0.791 | 0.885 | 0.927 | 270M |
 | gnubg, big, 270M | 0.747 | 0.886 | 0.946 | 0.963 | 270M |
 
 ## Behaviour (held-out test games)
