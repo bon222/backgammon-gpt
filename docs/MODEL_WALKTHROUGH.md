@@ -189,9 +189,9 @@ Only the decision token is edited, and earlier tokens still carry the old board.
 
 - **`scripts/loss_floor.py`: the best possible test loss.** A perfect model of the data-generating player pays ln(number of distinct legal plays) at each decision, plus ln 2 per game for who starts. gnubg 0-ply is deterministic, so its move floor is 0. The script reports the floor per move token and per graded token, on the same 3,000 test games as the test loss. Move-token loss is the headline: player and eot tokens are nearly free and make up about half of the graded tokens.
 - **`scripts/seed1_cross.sh`:** seed 1 probed and played on the other data's games, so the same-positions comparison has two seeds.
-- **`scripts/scale_all.sh` and `scripts/long_all.sh`: the scale check, one seed.**
-  - `big_<regime>_seed0`: width 384, 14.8M params, 270M tokens.
-  - `long_<regime>_seed0`: the same small model as the main runs, trained on 270M tokens (a control that separates training length from width).
+- **`scripts/scale_all.sh` and `scripts/long_all.sh`: the scale check.**
+  - `big_<regime>_seed0`: width 384, 14.8M params, 270M tokens (one seed).
+  - `long_<regime>_seed{0,1}`: the same small model as the main runs, trained on 270M tokens (a control that separates training length from width). Seed 1 (`SEED=1 CKPTS=final`) is analysed at the final checkpoint only.
   - Both repeat the training data about 3 times. Validation loss tracks train loss, and never-seen test positions score the same as all positions, so neither overfits.
   - Runs whose names start with `big_` or `long_` stay out of the main tables. `make_figures.py` puts them in a separate scale section.
 
@@ -269,6 +269,6 @@ It reads `results/probes`, `results/play` and the training logs, which it copies
   - `scripts/loss_floor.py`, `seed1_cross.sh`, `span4_all.sh`, `scale_all.sh`, `long_all.sh`;
   - the `--span 4` option in `bgpt/intervene.py` and `scripts/eval_intervene.py`, `OFFSETS` in `bgpt/probe.py`, and their tests;
   - the new `make_figures.py` sections: the loss floor, the move-token headline loss, the four-token table, the scale tables and figures;
-  - running every job, and drafting the results write-ups.
+  - running every job (including seed 1 of the 3×-training control, 11 Dec), and drafting the results write-ups.
   - Aaron decided to make move-token loss the headline loss (11 Dec).
 - **Aaron:** the research question, the proposal and its design; freezing all decisions (2026-12-07); reviewing and owning the code; interpreting the results; the paper and the talk.

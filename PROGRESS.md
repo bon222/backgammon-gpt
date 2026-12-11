@@ -14,9 +14,9 @@ All tables are in `results/SUMMARY.md`. Code: `scripts/loss_floor.py`, `seed1_cr
    - **block** becomes clearly specific. Engine model at layer 2: 0.495 vs a random edit's 0.571; it was 0.607 vs 0.622 with one token.
    - **remove** and **add** are unchanged.
    - Reading: the landing check reads the board near the decision point, while "where to move from" is re-read from older tokens.
-4. **Scale check (seed 0).** Three sizes:
-   - big: width 384, 14.8M params, 270M tokens (about 3 epochs);
-   - control: the small model trained on the same 270M tokens;
+4. **Scale check.** Three sizes:
+   - big: width 384, 14.8M params, 270M tokens (about 3 epochs; seed 0);
+   - control: the small model trained on the same 270M tokens (seeds 0 and 1);
    - against the 90M-token main runs.
 
    Findings:
@@ -26,14 +26,14 @@ All tables are in `results/SUMMARY.md`. Code: `scripts/loss_floor.py`, `seed1_cr
      | measure | from length, random data | from length, engine data |
      |---|---|---|
      | move-token loss | 96% | 75% |
-     | board read-out | 75% | 51% |
-     | legality on the other data's games | 97% | 36% (mostly from width) |
+     | board read-out | 78% | 51% |
+     | legality on the other data's games | 97% | 40% (mostly from width) |
 
-   - **H2 board flips at 270M.** On the same positions the random-data model ties or beats the engine-data model on both game types:
+   - **H2 board flips at 270M, in both seeds.** On the same positions the random-data model leads on random games and edges ahead on engine games:
 
      | | random games | engine games |
      |---|---|---|
-     | small, 270M | +0.117 | +0.006 |
+     | small, 270M (2 seeds) | +0.125 (seed 0 +0.117, seed 1 +0.133) | +0.013 (+0.007, +0.019) |
      | big | +0.050 | +0.002 |
      | small, 90M | +0.030 | −0.042 |
 
@@ -43,8 +43,8 @@ All tables are in `results/SUMMARY.md`. Code: `scripts/loss_floor.py`, `seed1_cr
      - mine/theirs beats the absolute frame;
      - the random-data model's move choice stays at random level (11% agreement with gnubg);
      - not memorised: in the 270M runs, never-seen test positions score within 0.005 of all positions.
-   - Caveat: one seed per scale run, and 270M tokens repeats each dataset about 3 times. Validation loss tracks train loss, so it isn't overfitting.
-   - **Running:** seed 1 of the 3×-training control (`SEED=1 ORDER="random gnubg" CKPTS=final bash scripts/long_all.sh`), started 11 Dec 06:08, due around 12:00.
+   - Caveat: the big model is one seed; 270M tokens repeats each dataset about 3 times. Validation loss tracks train loss, so it isn't overfitting.
+   - **Seed 1 of the 3×-training control** (`SEED=1 ORDER="random gnubg" CKPTS=final bash scripts/long_all.sh`) finished 11 Dec 11:41 (random 3 h, engine 2 h). It matches seed 0 on every measure; the SUMMARY column is now a 2-seed mean. Logs in `results/scale/`.
 
 **Test status:** `uv run pytest` → **133 passed**.
 
