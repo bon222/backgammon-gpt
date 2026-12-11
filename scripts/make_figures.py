@@ -46,13 +46,27 @@ def regime_of(run):
     return run.split("_seed")[0]
 
 
-# Scale-check runs (scripts/scale_all.sh) are named big_<regime>_seed0. They are
-# kept out of every main table and figure and reported in their own section.
-BIG = "big_"
+# Scale-check runs are kept out of every main table and figure and reported in
+# their own section: big_<regime>_seed0 (scripts/scale_all.sh: width 384, 270M
+# tokens) and long_<regime>_seed0 (scripts/long_all.sh: the main width 256,
+# 270M tokens; the control that separates more training from more width).
+SCALE = {"long_": "long", "big_": "big"}
+SIZE_LABEL = {"small": "small, 90M", "long": "small, 270M", "big": "big, 270M"}
+
+
+def scale_size(run):
+    return next((v for k, v in SCALE.items() if run.startswith(k)), "small")
+
+
+def base_regime(run):
+    for k in SCALE:
+        run = run.removeprefix(k)
+    return regime_of(run)
 
 
 def is_big(run):
-    return run.startswith(BIG)
+    """Any scale-check run (big_ or long_)."""
+    return scale_size(run) != "small"
 
 
 def split_big(rows):
@@ -684,7 +698,7 @@ def _scale_rows(reg, probes, play, constrained, interv):
     oth = other_regime(reg)
 
     def pick(rows, data_reg=reg, ck="final", **match):
-        return [r for r in rows if regime_of(r["run"]).removeprefix(BIG) == reg and r["ckpt"] == ck
+        return [r for r in rows if base_regime(r["run"]) == reg and r["ckpt"] == ck
                 and r["dataset"].startswith(data_reg)
                 and all(r.get(k, d) == v for k, (v, d) in match.items())]
 
@@ -718,19 +732,33 @@ def _scale_rows(reg, probes, play, constrained, interv):
     return out
 
 
-def scale_md(main, big):
-    """Small 2x2-grid models vs the bigger, longer-trained scale-check models."""
-    if not big["probes"] and not big["play"]:
+def _sizes(main, big, long=None):
+    """[(size, data)] for the sizes that have results, in the order small, long, big."""
+    out = [("small", main)]
+    if long and (long["probes"] or long["play"]):
+        out.append(("long", long))
+    if big["probes"] or big["play"]:
+        out.append(("big", big))
+    return out
+
+
+def scale_md(main, big, long=None):
+    """Small 2x2-grid models vs the scale-check models (longer training; wider + longer)."""
+    sizes = _sizes(main, big, long)
+    if len(sizes) == 1:
         return []
     L = ["## Scale check: a bigger model trained for longer", "",
-         "Small = the main runs (width 256, 6.75M params, 90M tokens; mean over 2 seeds [min-max]). "
-         "Big = width 384, 14.8M params, 270M tokens (the training data repeats ~3x), seed 0 only; "
-         "every other setting and every test set identical (`scripts/scale_all.sh`). Causal rows: P(...) "
-         "as in the headline table, onward edits, x1, mean over start layers 1-8.", "",
-         "| measure | random data, small | random data, big | engine data, small | engine data, big |",
-         "|---|---|---|---|---|"]
+         "small, 90M = the main runs (width 256, 6.75M params, 90M tokens; mean over 2 seeds [min-max]). "
+         "small, 270M = the same model trained 3x longer (`scripts/long_all.sh`). "
+         "big, 270M = width 384, 14.8M params, 270M tokens (`scripts/scale_all.sh`). 270M tokens = the "
+         "training data repeated ~3x. Scale-check runs are seed 0 only; every other setting and every test "
+         "set identical. Causal rows: P(...) as in the headline table, onward edits, x1, mean over start "
+         "layers 1-8.", "",
+         "| measure | " + " | ".join(f"{'random' if reg == 'random' else 'engine'} data, {SIZE_LABEL[size]}"
+                                     for reg in ("random", "gnubg") for size, _ in sizes) + " |",
+         "|---|" + "---|" * (2 * len(sizes))]
     tables = {(reg, size): _scale_rows(reg, *[d[k] for k in ("probes", "play", "constrained", "interv")])
-              for reg in ("random", "gnubg") for size, d in (("small", main), ("big", big))}
+              for reg in ("random", "gnubg") for size, d in sizes}
 
     def cell(vals, n_show=True):
         if not vals:
@@ -740,14 +768,15 @@ def scale_md(main, big):
 
     for name in tables[("random", "small")]:
         L.append(f"| {name} | " + " | ".join(cell(tables[(reg, size)][name])
-                                            for reg in ("random", "gnubg") for size in ("small", "big")) + " |")
+                                            for reg in ("random", "gnubg") for size, _ in sizes) + " |")
     L += ["", "Board read-out during training (best-layer per-point accuracy at the decision point, seed 0):", "",
           "| run | 10% | 25% | 50% | 100% | tokens at 100% |", "|---|---|---|---|---|---|"]
-    for p_rows, size in ((main["probes"], "small"), (big["probes"], "big")):
+    for size, d in sizes:
+        p_rows = d["probes"]
         for reg in ("random", "gnubg"):
             accs, tok = {}, None
             for p in p_rows:
-                if (regime_of(p["run"]).removeprefix(BIG) == reg and p["run"].endswith("seed0")
+                if (base_regime(p["run"]) == reg and p["run"].endswith("seed0")
                         and p["dataset"].startswith(reg) and p.get("anchor") == "dice" and not p.get("mlp")):
                     accs[p["ckpt"]] = best_layer(p)["rel11"]["acc"]
                     if p["ckpt"] == "final":
@@ -755,7 +784,7 @@ def scale_md(main, big):
             if accs:
                 cells = " | ".join(f"{accs[c]:.3f}" if c in accs else "-"
                                    for c in ("10pct", "25pct", "50pct", "final"))
-                L.append(f"| {reg}, {size} | {cells} | " + (f"{tok / 1e6:.0f}M |" if tok else "- |"))
+                L.append(f"| {reg}, {SIZE_LABEL[size]} | {cells} | " + (f"{tok / 1e6:.0f}M |" if tok else "- |"))
     L.append("")
     return L
 
@@ -783,28 +812,30 @@ def floor_md(floors, play):
     return L
 
 
-def fig_scale(main, big, floors=()):
-    """Small vs big, four headline numbers, both data types: one axis per panel."""
-    if not big["play"] and not big["probes"]:
+def fig_scale(main, big, floors=(), long=None):
+    """Small vs longer-trained vs big, four headline numbers, both data types: one axis per panel."""
+    sizes = _sizes(main, big, long)
+    if len(sizes) == 1:
         return
     t = {(reg, size): _scale_rows(reg, *[d[k] for k in ("probes", "play", "constrained", "interv")])
-         for reg in ("random", "gnubg") for size, d in (("small", main), ("big", big))}
+         for reg in ("random", "gnubg") for size, d in sizes}
+    alpha = {"small": 0.4, "long": 0.7, "big": 1.0}
     panels = [("probe at dice: per-point acc", "board read-out (per-point acc)", "  same, random-weight control"),
               ("legal turns, greedy", "fully legal turns (greedy)", None),
               ("constrained: agreement with gnubg", "agreement with gnubg (legal moves only)", None),
-              ("test loss (nats/graded token)", "test loss (nats per graded token; lower is better)", None)]
-    fig, axes = plt.subplots(1, 4, figsize=(13, 3.6))
+              ("test loss (nats/graded token)", "test loss (nats/graded token, lower = better)", None)]
+    fig, axes = plt.subplots(1, 4, figsize=(13 + 2 * (len(sizes) - 2), 3.8))
     floor = {f["dataset"].split("_")[0]: f["floor_nats_per_graded_token"] for f in floors}
     for ax, (key, title, ctrl) in zip(axes, panels):
         xs = []
         for i, reg in enumerate(("random", "gnubg")):
-            for j, size in enumerate(("small", "big")):
-                x = i * 2.6 + j
+            for j, (size, _) in enumerate(sizes):
+                x = i * (len(sizes) + 0.6) + j
                 vals = t[(reg, size)][key]
                 if not vals:
                     continue
                 m = float(np.mean(vals))
-                ax.bar(x, m, width=0.8, color=COLORS[reg], alpha=0.45 if size == "small" else 1.0,
+                ax.bar(x, m, width=0.8, color=COLORS[reg], alpha=alpha[size],
                        edgecolor="white", linewidth=2)
                 if len(vals) > 1:
                     ax.plot([x] * len(vals), vals, "o", color=INK2, ms=3.5)
@@ -814,36 +845,45 @@ def fig_scale(main, big, floors=()):
                     ax.plot([x - 0.4, x + 0.4], [c, c], color=GREY, ls="--", lw=1.5)
                 if key.startswith("test loss") and reg in floor:
                     ax.plot([x - 0.4, x + 0.4], [floor[reg]] * 2, color=INK, ls=":", lw=1.5)
-                xs.append((x, f"{size}\n{'random' if reg == 'random' else 'engine'}"))
+                xs.append((x, SIZE_LABEL[size].replace(", ", "\n")))
+            ax.annotate("random data" if reg == "random" else "engine data",
+                        xy=(i * (len(sizes) + 0.6) + (len(sizes) - 1) / 2, -0.25),
+                        xycoords=("data", "axes fraction"), ha="center", va="top", fontsize=9, color=INK)
         ax.set_xticks([x for x, _ in xs], [l for _, l in xs], fontsize=8.5)
         ax.set_title(title, loc="left", fontsize=9.5)
         ax.grid(axis="x", visible=False)
-    fig.suptitle("Scale check: small model (light; dots = seeds) vs bigger model trained 3x longer (solid). "
-                 "Grey dashed = untrained control; black dotted = best possible loss", x=0.01, ha="left",
-                 fontsize=9.5, color=INK2)
+    what = ("small model 90M tokens (light; dots = seeds), same model 270M tokens (mid), bigger model "
+            "270M tokens (solid)" if len(sizes) == 3 else
+            "small model (light; dots = seeds) vs bigger model trained 3x longer (solid)")
+    fig.suptitle(f"Scale check: {what}. Grey dashed = untrained control; black dotted = best possible loss",
+                 x=0.01, ha="left", fontsize=9.5, color=INK2)
     fig.tight_layout()
     fig.savefig(FIG / "fig_scale.png")
     plt.close(fig)
 
 
-def fig_scale_dynamics(main, big, training_all):
-    """Board read-out and validation loss against tokens seen, small vs big."""
-    if not big["probes"]:
+def fig_scale_dynamics(main, big, training_all, long=None):
+    """Board read-out and validation loss against tokens seen, for each model size."""
+    sizes = _sizes(main, big, long)
+    if len(sizes) == 1:
         return
+    style = {"small": "--", "long": ":", "big": "-"}
+    prefix = {v: k for k, v in SCALE.items()} | {"small": ""}
     fig, (a1, a2) = plt.subplots(1, 2, figsize=(10, 3.6))
-    for rows, size, ls in ((main["probes"], "small", "--"), (big["probes"], "big", "-")):
+    for size, d in sizes:
+        rows, ls = d["probes"], style[size]
         for reg in ("random", "gnubg"):
             pts = sorted((p["tokens_seen"] / 1e6, best_layer(p)["rel11"]["acc"]) for p in rows
-                         if regime_of(p["run"]).removeprefix(BIG) == reg and p["run"].endswith("seed0")
+                         if base_regime(p["run"]) == reg and p["run"].endswith("seed0")
                          and p["dataset"].startswith(reg) and p.get("anchor") == "dice"
                          and not p.get("mlp") and p["ckpt"] != "init")
             if pts:
                 a1.plot(*zip(*pts), ls=ls, marker="o", ms=4, color=COLORS[reg],
-                        label=f"{LABEL[reg]}, {size}")
-            recs = training_all.get(f"{BIG if size == 'big' else ''}{reg}_seed0", [])
+                        label=f"{LABEL[reg]}, {SIZE_LABEL[size]}")
+            recs = training_all.get(f"{prefix[size]}{reg}_seed0", [])
             if recs:
                 a2.plot([r["tokens"] / 1e6 for r in recs], [r["val_loss"] for r in recs], ls=ls,
-                        color=COLORS[reg], label=f"{LABEL[reg]}, {size}")
+                        color=COLORS[reg], label=f"{LABEL[reg]}, {SIZE_LABEL[size]}")
     a1.set_xlabel("training tokens (millions)")
     a1.set_ylabel("best-layer per-point accuracy")
     a1.set_title("Board read-out at the decision point during training", loc="left")
@@ -960,7 +1000,9 @@ def main():
     training = {k: v for k, v in training_all.items() if not is_big(k)}
     floors = load_json_dir(RES / "floor") if (RES / "floor").exists() else []
     main_d = {"probes": probes_all, "play": play, "constrained": constrained, "interv": interv}
-    big_d = {"probes": big_probes, "play": big_play, "constrained": big_con, "interv": big_int}
+    big_all = {"probes": big_probes, "play": big_play, "constrained": big_con, "interv": big_int}
+    big_d = {k: [r for r in v if scale_size(r["run"]) == "big"] for k, v in big_all.items()}
+    long_d = {k: [r for r in v if scale_size(r["run"]) == "long"] for k, v in big_all.items()}
     for group, tag in ((probes, ""), (probes_dice, "_dice")):
         fig_probe(group, "rel11", "acc", "per-point accuracy (11 classes)", "fig_probe_acc.png",
                   "Linear probe: can the board be read? (mine/theirs, 11 classes)", "rel11", tag=tag)
@@ -982,9 +1024,9 @@ def main():
     if interv4:
         fig_intervene(interv4, fname="fig_intervene_span4.png",
                       where="the 4 tokens eot .. low die")
-    fig_scale(main_d, big_d, floors)
-    fig_scale_dynamics(main_d, big_d, training_all)
-    summary_md(probes_all, play, training, constrained, interv, scale=(main_d, big_d), floors=floors,
+    fig_scale(main_d, big_d, floors, long=long_d)
+    fig_scale_dynamics(main_d, big_d, training_all, long=long_d)
+    summary_md(probes_all, play, training, constrained, interv, scale=(main_d, big_d, long_d), floors=floors,
                interv4=interv4)
     print("figures:", sorted(p.name for p in FIG.glob("*.png")))
 
