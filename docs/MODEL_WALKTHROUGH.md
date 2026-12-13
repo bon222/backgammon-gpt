@@ -183,7 +183,7 @@ A probe shows the board can be **read**. It doesn't show the model **uses** it: 
 
 Only the decision token is edited, and earlier tokens still carry the old board. The model can read it from them by attention, so these effects are a **lower bound** on how much the model relies on the board.
 
-**Four-token edit (`--span 4`, added 2026-12-10).** The same edit is also made at the three tokens before the low die: the eot that ends turn *t*, and turn *t+1*'s player and high-die tokens. All four follow the same board. Each token gets its own probes, fitted at that offset (`OFFSETS` in `bgpt/probe.py`). This tests whether the model rebuilds the old board from those nearby tokens. Block gets clearly stronger; remove and add don't. The model checks where a hop lands near the decision point, but re-reads where to move from out of older tokens. Run: `scripts/span4_all.sh` (seed 0).
+**Four-token edit (`--span 4`, added 2026-12-10).** The same edit is also made at the three tokens before the low die: the eot that ends turn *t*, and turn *t+1*'s player and high-die tokens. All four follow the same board. Each token gets its own probes, fitted at that offset (`OFFSETS` in `bgpt/probe.py`). This tests whether the model rebuilds the old board from those nearby tokens. At 90M (seed 0), one-token block was barely more specific than a random edit, and four tokens made it clearly specific at the best start layer; remove and add didn't change. At 270M (headline, 2 seeds), one token is already specific for all three edits: four tokens move the means by at most 0.05, and the gap to the random edit stays about the same. So the better-trained model reads the board for its move mostly at the decision point. Run: `scripts/span4_all.sh` (90M, seed 0); `scripts/long_extra.sh` (270M, both seeds).
 
 ## 5d. Checks added 2026-12-10/11 (no new scope)
 
@@ -193,11 +193,12 @@ Only the decision token is edited, and earlier tokens still carry the old board.
   - `big_<regime>_seed0`: width 384, 14.8M params, 270M tokens (one seed).
   - `long_<regime>_seed{0,1}`: the same small model as the main runs, trained on 270M tokens (a control that separates training length from width). Seed 1 (`SEED=1 CKPTS=final`) is analysed at the final checkpoint only.
   - Both repeat the training data about 3 times. Validation loss tracks train loss, and never-seen test positions score the same as all positions, so neither overfits.
-  - Runs whose names start with `big_` or `long_` stay out of the main tables. `make_figures.py` puts them in a separate scale section.
+  - **Headline (Aaron's decision, 13 Dec):** the `long_*` runs are the headline, because they are the better-trained models and have 2 seeds. `scripts/long_extra.sh` gave them the full scope of the 90M runs, on both seeds (several 90M analyses were seed 0 only): the one- and four-token causal edits, probes at end of turn and at the decision point through training (init, 10/25/50%, final), the MLP probe, the untrained controls, end-of-turn probes and move quality on the other data's games, and the untrained model's move quality.
+  - `make_figures.py` fills the main tables and figures from the headline runs (`--headline 270M`, the default). `--headline 90M` writes the same for the 90M runs to `results/SUMMARY_90M.md` and `results/figures_90M/`. Both include the scale section, which compares 90M, 270M and the bigger model.
 
 ## 6. `scripts/make_figures.py`: figures only from saved results
 
-It reads `results/probes`, `results/play` and the training logs, which it copies to `results/training/` so the figures rebuild without the large checkpoints. It writes `results/figures/*.png` and `results/SUMMARY.md`.
+It reads `results/probes`, `results/play` and the training logs, which it copies to `results/training/` so the figures rebuild without the large checkpoints. It writes `results/figures/*.png` and `results/SUMMARY.md` for the headline runs (270M tokens); `--headline 90M` writes `results/figures_90M/` and `results/SUMMARY_90M.md`.
 
 | figure | shows |
 |---|---|
@@ -214,7 +215,7 @@ It reads `results/probes`, `results/play` and the training logs, which it copies
 | `*_dice.png` | Every probe figure again, read at the next turn's dice |
 | `fig_intervene.png` | **Causal test:** P(first hop from / to the edited point) by start layer; probe edit vs a random edit of the same size vs no edit |
 | `fig_intervene_single.png`, `fig_intervene_x2.png` | The same, editing one layer only, and with edits twice as large |
-| `fig_intervene_span4.png` | The causal test editing four tokens instead of one (seed 0) |
+| `fig_intervene_span4.png` | The causal test editing four tokens instead of one (both seeds at 270M; seed 0 at 90M) |
 | `fig_same_positions_dice.png` | **H2 board, fair comparison:** both models probed on the same test games, both seeds |
 | `fig_scale.png` | **Scale check:** small 90M vs small 270M vs big 270M on four headline numbers, with the loss floor |
 | `fig_scale_dynamics.png` | Board read-out and validation loss during training, all six scale-check runs |
@@ -271,4 +272,5 @@ It reads `results/probes`, `results/play` and the training logs, which it copies
   - the new `make_figures.py` sections: the loss floor, the move-token headline loss, the four-token table, the scale tables and figures;
   - running every job (including seed 1 of the 3×-training control, 11 Dec), and drafting the results write-ups.
   - Aaron decided to make move-token loss the headline loss (11 Dec).
+- **2026-12-13 (Claude Code, at Aaron's request):** `scripts/long_extra.sh` (the missing analyses on the 270M runs) and the `--headline` option in `make_figures.py`. Aaron decided the 270M runs are the headline (13 Dec). Claude also wrote a talk-prep page (a private web page, not in this repo) whose numbers are all filled in from the files in `results/`.
 - **Aaron:** the research question, the proposal and its design; freezing all decisions (2026-12-07); reviewing and owning the code; interpreting the results; the paper and the talk.

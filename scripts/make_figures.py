@@ -1,6 +1,13 @@
 """Every figure and summary table, built ONLY from saved result files.
 
-    uv run python scripts/make_figures.py
+    uv run python scripts/make_figures.py                  # headline: the 270M-token runs
+    uv run python scripts/make_figures.py --headline 90M   # the 90M-token runs (the frozen design)
+
+The headline runs (default: long_<regime>_seed<N>, the main model trained on
+270M tokens) fill every main table and figure, in results/SUMMARY.md and
+results/figures/. --headline 90M writes the same tables and figures for the
+90M-token runs to results/SUMMARY_90M.md and results/figures_90M/. Both carry the
+scale section, which compares 90M, 270M and the bigger model side by side.
 
 Reads   results/probes/*.json, results/play/*.json, runs/*/metrics.jsonl
         (training logs are first copied to results/training/ so the figures
@@ -42,35 +49,28 @@ plt.rcParams.update({
 })
 
 
+# Run sizes: <regime>_seed<N> = the 90M-token runs (the frozen design);
+# long_<regime>_seed<N> = the same model trained on 270M tokens (scripts/long_all.sh,
+# the headline runs); big_<regime>_seed0 = width 384, 270M tokens (scripts/scale_all.sh).
+# One size fills the main tables and figures (--headline); the scale section
+# compares all three.
+SCALE = {"long_": "long", "big_": "big"}
+SIZE_LABEL = {"small": "small, 90M", "long": "small, 270M", "big": "big, 270M"}
+HEADLINE = {"270M": "long", "90M": "small"}
+
+
 def regime_of(run):
+    """The run's training data (random or gnubg), whatever its size prefix."""
+    for k in SCALE:
+        run = run.removeprefix(k)
     return run.split("_seed")[0]
 
 
-# Scale-check runs are kept out of every main table and figure and reported in
-# their own section: big_<regime>_seed0 (scripts/scale_all.sh: width 384, 270M
-# tokens) and long_<regime>_seed0 (scripts/long_all.sh: the main width 256,
-# 270M tokens; the control that separates more training from more width).
-SCALE = {"long_": "long", "big_": "big"}
-SIZE_LABEL = {"small": "small, 90M", "long": "small, 270M", "big": "big, 270M"}
+base_regime = regime_of
 
 
 def scale_size(run):
     return next((v for k, v in SCALE.items() if run.startswith(k)), "small")
-
-
-def base_regime(run):
-    for k in SCALE:
-        run = run.removeprefix(k)
-    return regime_of(run)
-
-
-def is_big(run):
-    """Any scale-check run (big_ or long_)."""
-    return scale_size(run) != "small"
-
-
-def split_big(rows):
-    return [r for r in rows if not is_big(r["run"])], [r for r in rows if is_big(r["run"])]
 
 
 def other_regime(reg):
@@ -293,7 +293,7 @@ def fig_dynamics(probes, training, tag=""):
         pts.sort()
         a1.plot([t for t, _ in pts], [a for _, a in pts], color=COLORS[reg], marker="o", ms=5,
                 label=LABEL[reg])
-        recs = training.get(f"{reg}_seed0", [])
+        recs = next((v for k, v in training.items() if regime_of(k) == reg and k.endswith("_seed0")), [])
         if recs:
             a2.plot([r["tokens"] / 1e6 for r in recs], [r["val_loss"] for r in recs],
                     color=COLORS[reg], label=LABEL[reg])
@@ -617,7 +617,7 @@ def error_analysis_md(probes_all):
     return L
 
 
-def headline_md(probes_all, play, constrained, interv=()):
+def headline_md(probes_all, play, constrained, interv=(), what=""):
     """The numbers for the talk: per regime, mean over seeds [min-max], own test data."""
     def own(rows, reg, ck="final", **match):
         out = []
@@ -659,7 +659,7 @@ def headline_md(probes_all, play, constrained, interv=()):
         ("  same, random-weight control", lambda reg: [best_acc(p) for p in own(
             probes_all, reg, ck="init", anchor=("eot", "eot"), mlp=(False, False))]),
     ]
-    L = ["## Headline numbers (own test data; mean over seeds [min-max])", "",
+    L = ["## Headline numbers (own test data; mean over seeds [min-max])", ""] + ([what, ""] if what else []) + [
          "| measure | random-legal data | engine-guided data |", "|---|---|---|"]
     for name, f in rows:
         L.append(f"| {name} | {stat(f('random'))} | {stat(f('gnubg'))} |")
@@ -754,11 +754,11 @@ def scale_md(main, big, long=None):
     if len(sizes) == 1:
         return []
     L = ["## Scale check: a bigger model trained for longer", "",
-         "small, 90M = the main runs (width 256, 6.75M params, 90M tokens; mean over 2 seeds [min-max]). "
-         "small, 270M = the same model trained 3x longer (`scripts/long_all.sh`). "
-         "big, 270M = width 384, 14.8M params, 270M tokens (`scripts/scale_all.sh`). 270M tokens = the "
-         "training data repeated ~3x. Scale-check runs are seed 0 only; every other setting and every test "
-         "set identical. Causal rows: P(...) as in the headline table, onward edits, x1, mean over start "
+         "small, 90M = the frozen design (width 256, 6.75M params, 90M tokens; 2 seeds, mean [min-max]). "
+         "small, 270M = the same model trained 3x longer, the headline runs (`scripts/long_all.sh`, "
+         "`scripts/long_extra.sh`; 2 seeds). big, 270M = width 384, 14.8M params, 270M tokens "
+         "(`scripts/scale_all.sh`; seed 0 only). 270M tokens = the training data repeated ~3x. Every other "
+         "setting and every test set identical. Causal rows: P(...) as in the headline table, onward edits, x1, mean over start "
          "layers 1-8.", "",
          "| measure | " + " | ".join(f"{'random' if reg == 'random' else 'engine'} data, {SIZE_LABEL[size]}"
                                      for reg in ("random", "gnubg") for size, _ in sizes) + " |",
@@ -945,12 +945,13 @@ def fig_scale_dynamics(main, big, training_all, long=None):
     plt.close(fig)
 
 
-def summary_md(probes, play, training, constrained=(), interv=(), scale=None, floors=(), interv4=()):
+def summary_md(probes, play, training, constrained=(), interv=(), scale=None, floors=(), interv4=(),
+               interv4_base=(), what="", path=RES / "SUMMARY.md"):
     L = ["# Results summary", "",
          "_Generated by `scripts/make_figures.py` from the files in `results/`; do not edit by hand._", ""]
-    L += headline_md(probes, play, list(constrained), list(interv))
+    L += headline_md(probes, play, list(constrained), list(interv), what=what)
     L += floor_md(list(floors), play)
-    L += span_md(list(interv), list(interv4))
+    L += span_md(list(interv4_base), list(interv4))
     if scale:
         L += scale_md(*scale)
     if play:
@@ -1030,28 +1031,49 @@ def summary_md(probes, play, training, constrained=(), interv=(), scale=None, fl
         L.append("")
     if probes:
         L += error_analysis_md(probes)
-    (RES / "SUMMARY.md").write_text("\n".join(L))
+    path.write_text("\n".join(L))
 
 
 def main():
+    global FIG
+    import argparse
+    ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    ap.add_argument("--headline", choices=tuple(HEADLINE), default="270M",
+                    help="which runs fill the main tables and figures (default: 270M tokens)")
+    args = ap.parse_args()
+    head = HEADLINE[args.headline]
+    if head != "long":
+        FIG = RES / f"figures_{args.headline}"
     FIG.mkdir(parents=True, exist_ok=True)
     copy_training_logs()
-    probes_all, big_probes = split_big(load_json_dir(RES / "probes"))
+
+    def load(name):
+        return load_json_dir(RES / name) if (RES / name).exists() else []
+
+    def size(rows, z):
+        return [r for r in rows if scale_size(r["run"]) == z]
+
+    rows = {k: load(k) for k in ("probes", "play", "constrained", "intervene")}
+    interv_all = [r for r in rows["intervene"] if r.get("span", 1) == 1]
+    interv4_all = [r for r in rows["intervene"] if r.get("span", 1) == 4]
+    by_size = {z: {"probes": size(rows["probes"], z), "play": size(rows["play"], z),
+                   "constrained": size(rows["constrained"], z), "interv": size(interv_all, z)}
+               for z in ("small", "long", "big")}
+    d = by_size[head]
+    probes_all, play, constrained, interv = d["probes"], d["play"], d["constrained"], d["interv"]
     probes = [p for p in probes_all if p.get("anchor", "eot") == "eot" and not p.get("mlp")]
     probes_dice = [p for p in probes_all if p.get("anchor") == "dice" and not p.get("mlp")]
-    play, big_play = split_big(load_json_dir(RES / "play"))
-    constrained, big_con = split_big(load_json_dir(RES / "constrained") if (RES / "constrained").exists() else [])
-    interv, big_int = split_big(load_json_dir(RES / "intervene") if (RES / "intervene").exists() else [])
-    interv4 = [r for r in interv if r.get("span", 1) == 4]
-    interv = [r for r in interv if r.get("span", 1) == 1]
-    big_int = [r for r in big_int if r.get("span", 1) == 1]
+    # The four-token edit: from the headline runs (falls back to the 90M runs, seed 0, if absent).
+    span_size = head if size(interv4_all, head) else "small"
+    interv4, interv4_base = size(interv4_all, span_size), by_size[span_size]["interv"]
     training_all = load_training()
-    training = {k: v for k, v in training_all.items() if not is_big(k)}
-    floors = load_json_dir(RES / "floor") if (RES / "floor").exists() else []
-    main_d = {"probes": probes_all, "play": play, "constrained": constrained, "interv": interv}
-    big_all = {"probes": big_probes, "play": big_play, "constrained": big_con, "interv": big_int}
-    big_d = {k: [r for r in v if scale_size(r["run"]) == "big"] for k, v in big_all.items()}
-    long_d = {k: [r for r in v if scale_size(r["run"]) == "long"] for k, v in big_all.items()}
+    training = {k: v for k, v in training_all.items() if scale_size(k) == head}
+    floors = load("floor")
+    what = {"long": "Headline runs: the main model (width 256, 6.75M params) trained on 270M tokens, about 3 "
+                    "passes over each dataset (`long_<data>_seed<N>`). The 90M-token runs of the frozen design "
+                    "are in `SUMMARY_90M.md` and the scale section below.",
+            "small": "These are the 90M-token runs of the frozen design (`<data>_seed<N>`). The headline runs "
+                     "(270M tokens) are in `SUMMARY.md`; the scale section below compares the sizes."}[head]
     for group, tag in ((probes, ""), (probes_dice, "_dice")):
         fig_probe(group, "rel11", "acc", "per-point accuracy (11 classes)", "fig_probe_acc.png",
                   "Linear probe: can the board be read? (mine/theirs, 11 classes)", "rel11", tag=tag)
@@ -1072,11 +1094,13 @@ def main():
     fig_intervene(interv, scale=2.0, fname="fig_intervene_x2.png")
     if interv4:
         fig_intervene(interv4, fname="fig_intervene_span4.png",
-                      where="the 4 tokens eot .. low die")
-    fig_scale(main_d, big_d, floors, long=long_d)
-    fig_scale_dynamics(main_d, big_d, training_all, long=long_d)
-    summary_md(probes_all, play, training, constrained, interv, scale=(main_d, big_d, long_d), floors=floors,
-               interv4=interv4)
+                      where="the 4 tokens eot .. low die" + (" (90M runs)" if span_size != head else ""))
+    fig_scale(by_size["small"], by_size["big"], floors, long=by_size["long"])
+    fig_scale_dynamics(by_size["small"], by_size["big"], training_all, long=by_size["long"])
+    summary_md(probes_all, play, training, constrained, interv,
+               scale=(by_size["small"], by_size["big"], by_size["long"]), floors=floors,
+               interv4=interv4, interv4_base=interv4_base, what=what,
+               path=RES / ("SUMMARY.md" if head == "long" else f"SUMMARY_{args.headline}.md"))
     print("figures:", sorted(p.name for p in FIG.glob("*.png")))
 
 

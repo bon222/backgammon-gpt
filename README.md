@@ -57,12 +57,14 @@ bash scripts/build_gnubg.sh
 | Evaluate every run as it finishes, then make the figures | `bash scripts/analyse_all.sh` | `results/` |
 | Constrained decoding, every run on both regimes' positions | `bash scripts/constrained_all.sh` | `results/constrained/` |
 | Causal interventions on the probed board, every run | `bash scripts/intervene_all.sh` | `results/intervene/` |
-| Causal test, editing four tokens (seed 0) | `bash scripts/span4_all.sh` | `results/intervene/*span4*` |
+| Causal test, editing four tokens (90M, seed 0; the 270M runs get it from `long_extra.sh`) | `bash scripts/span4_all.sh` | `results/intervene/*span4*` |
 | Seed 1 on the other data's games | `bash scripts/seed1_cross.sh` | `results/probes/`, `results/play/` |
 | Best possible test loss (loss floor) | `uv run python scripts/loss_floor.py` | `results/floor/` |
 | Scale check: bigger model, 270M tokens (~3–4 h per run) | `bash scripts/scale_all.sh` | `runs/big_*`, results as above |
 | Scale control: small model, 270M tokens (~2–3 h per run) | `bash scripts/long_all.sh` | `runs/long_*`, results as above |
-| Figures and summary tables (from saved results only) | `uv run python scripts/make_figures.py` | `results/figures/`, `results/SUMMARY.md` |
+| The rest of the 90M runs' analyses on the 270M runs (causal edits, end-of-turn probes, controls, cross-data) | `bash scripts/long_extra.sh` | results as above |
+| Figures and summary tables, headline = 270M runs (from saved results only) | `uv run python scripts/make_figures.py` | `results/figures/`, `results/SUMMARY.md` |
+| The same for the 90M-token runs | `uv run python scripts/make_figures.py --headline 90M` | `results/figures_90M/`, `results/SUMMARY_90M.md` |
 
 Generation options: `--workers N` (default min(8, CPUs−1)), `--gnubg-plies 0|1|2` and `--max-turns 500`. The output is identical for any number of workers.
 
@@ -86,8 +88,9 @@ bgpt/        board.py moves.py players.py generate.py splits.py tokenizers.py re
 scripts/     pilot_report.py engine_match.py build_gnubg.sh make_samples.py trace_game.py
              run_grid.sh run_probes.py eval_play.py eval_constrained.py eval_intervene.py make_figures.py
              analyse_all.sh constrained_all.sh dice_all.sh cross_dice.sh intervene_all.sh
-             loss_floor.py seed1_cross.sh span4_all.sh scale_all.sh long_all.sh
-results/     probes/ play/ constrained/ intervene/ training/ floor/ scale/ figures/ SUMMARY.md (committed; small)
+             loss_floor.py seed1_cross.sh span4_all.sh scale_all.sh long_all.sh long_extra.sh
+results/     probes/ play/ constrained/ intervene/ training/ floor/ scale/ figures/ SUMMARY.md (headline: 270M runs)
+             figures_90M/ SUMMARY_90M.md (the 90M runs); all committed, small
 runs/        checkpoints and training logs (git-ignored; logs are copied to results/training/)
 examples/    01–04: small runnable OpenSpiel examples
 tests/       pytest suite (round trips, replay, edge cases, generator, loader, players)

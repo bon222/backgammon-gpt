@@ -1,0 +1,217 @@
+=== extra runs/long_gnubg_seed0  Sun Dec 13 11:40:51 EST 2026
+collected 108792 training positions (5s)
+long_gnubg_seed0: 1957 decision points; probe accuracy on them L1:0.737 L2:0.746 L3:0.818 L4:0.837 L5:0.870 L6:0.912 L7:0.930 L8:0.902
+  remove x1 single L1: P 0.847 -> probe 0.827 / random 0.841  (reads target 1.00 / 0.25, others changed 0.000, |d|/|a| 0.14)
+  remove x1 single L2: P 0.847 -> probe 0.623 / random 0.831  (reads target 1.00 / 0.23, others changed 0.000, |d|/|a| 0.14)
+  remove x1 single L3: P 0.847 -> probe 0.687 / random 0.832  (reads target 1.00 / 0.16, others changed 0.000, |d|/|a| 0.16)
+  remove x1 single L4: P 0.847 -> probe 0.788 / random 0.834  (reads target 1.00 / 0.14, others changed 0.000, |d|/|a| 0.18)
+  remove x1 single L5: P 0.847 -> probe 0.772 / random 0.835  (reads target 1.00 / 0.07, others changed 0.000, |d|/|a| 0.21)
+  remove x1 single L6: P 0.847 -> probe 0.746 / random 0.833  (reads target 1.00 / 0.03, others changed 0.000, |d|/|a| 0.25)
+  remove x1 single L7: P 0.847 -> probe 0.632 / random 0.833  (reads target 1.00 / 0.01, others changed 0.000, |d|/|a| 0.27)
+  remove x1 single L8: P 0.847 -> probe 0.669 / random 0.833  (reads target 1.00 / 0.01, others changed 0.000, |d|/|a| 0.26)
+  remove x1 onward L1: P 0.847 -> probe 0.546 / random 0.719  (reads target 1.00 / 0.11, others changed 0.000, |d|/|a| 0.08)
+  remove x1 onward L2: P 0.847 -> probe 0.439 / random 0.720  (reads target 1.00 / 0.09, others changed 0.000, |d|/|a| 0.08)
+  remove x1 onward L3: P 0.847 -> probe 0.511 / random 0.747  (reads target 1.00 / 0.07, others changed 0.000, |d|/|a| 0.09)
+  remove x1 onward L4: P 0.847 -> probe 0.611 / random 0.758  (reads target 1.00 / 0.05, others changed 0.000, |d|/|a| 0.10)
+  remove x1 onward L5: P 0.847 -> probe 0.615 / random 0.785  (reads target 1.00 / 0.03, others changed 0.000, |d|/|a| 0.12)
+  remove x1 onward L6: P 0.847 -> probe 0.633 / random 0.802  (reads target 1.00 / 0.01, others changed 0.000, |d|/|a| 0.13)
+  remove x1 onward L7: P 0.847 -> probe 0.605 / random 0.818  (reads target 1.00 / 0.01, others changed 0.000, |d|/|a| 0.15)
+  remove x2 onward L1: P 0.847 -> probe 0.420 / random 0.467  (reads target 1.00 / 0.15, others changed 0.030, |d|/|a| 0.10)
+  remove x2 onward L2: P 0.847 -> probe 0.294 / random 0.481  (reads target 1.00 / 0.13, others changed 0.031, |d|/|a| 0.10)
+  remove x2 onward L3: P 0.847 -> probe 0.347 / random 0.524  (reads target 1.00 / 0.10, others changed 0.035, |d|/|a| 0.11)
+  remove x2 onward L4: P 0.847 -> probe 0.441 / random 0.542  (reads target 1.00 / 0.07, others changed 0.041, |d|/|a| 0.13)
+  remove x2 onward L5: P 0.847 -> probe 0.408 / random 0.597  (reads target 1.00 / 0.04, others changed 0.045, |d|/|a| 0.15)
+  remove x2 onward L6: P 0.847 -> probe 0.378 / random 0.663  (reads target 1.00 / 0.03, others changed 0.055, |d|/|a| 0.19)
+  remove x2 onward L7: P 0.847 -> probe 0.324 / random 0.740  (reads target 1.00 / 0.02, others changed 0.077, |d|/|a| 0.27)
+  remove: n=1530 (134s)
+  add    x1 single L1: P 0.000 -> probe 0.001 / random 0.000  (reads target 1.00 / 0.01, others changed 0.000, |d|/|a| 0.19)
+  add    x1 single L2: P 0.000 -> probe 0.005 / random 0.000  (reads target 1.00 / 0.02, others changed 0.000, |d|/|a| 0.19)
+  add    x1 single L3: P 0.000 -> probe 0.006 / random 0.000  (reads target 1.00 / 0.01, others changed 0.000, |d|/|a| 0.19)
+  add    x1 single L4: P 0.000 -> probe 0.008 / random 0.000  (reads target 1.00 / 0.00, others changed 0.000, |d|/|a| 0.21)
+  add    x1 single L5: P 0.000 -> probe 0.022 / random 0.000  (reads target 1.00 / 0.00, others changed 0.000, |d|/|a| 0.23)
+  add    x1 single L6: P 0.000 -> probe 0.025 / random 0.000  (reads target 1.00 / 0.00, others changed 0.000, |d|/|a| 0.23)
+  add    x1 single L7: P 0.000 -> probe 0.010 / random 0.000  (reads target 1.00 / 0.00, others changed 0.000, |d|/|a| 0.23)
+  add    x1 single L8: P 0.000 -> probe 0.000 / random 0.000  (reads target 1.00 / 0.00, others changed 0.000, |d|/|a| 0.23)
+  add    x1 onward L1: P 0.000 -> probe 0.045 / random 0.001  (reads target 1.00 / 0.01, others changed 0.000, |d|/|a| 0.07)
+  add    x1 onward L2: P 0.000 -> probe 0.059 / random 0.001  (reads target 1.00 / 0.01, others changed 0.000, |d|/|a| 0.08)
+  add    x1 onward L3: P 0.000 -> probe 0.045 / random 0.002  (reads target 1.00 / 0.00, others changed 0.000, |d|/|a| 0.08)
+  add    x1 onward L4: P 0.000 -> probe 0.037 / random 0.001  (reads target 1.00 / 0.00, others changed 0.000, |d|/|a| 0.09)
+  add    x1 onward L5: P 0.000 -> probe 0.033 / random 0.000  (reads target 1.00 / 0.00, others changed 0.000, |d|/|a| 0.10)
+  add    x1 onward L6: P 0.000 -> probe 0.026 / random 0.000  (reads target 1.00 / 0.00, others changed 0.000, |d|/|a| 0.11)
+  add    x1 onward L7: P 0.000 -> probe 0.010 / random 0.000  (reads target 1.00 / 0.00, others changed 0.000, |d|/|a| 0.13)
+  add    x2 onward L1: P 0.000 -> probe 0.074 / random 0.012  (reads target 1.00 / 0.04, others changed 0.025, |d|/|a| 0.10)
+  add    x2 onward L2: P 0.000 -> probe 0.120 / random 0.011  (reads target 1.00 / 0.03, others changed 0.027, |d|/|a| 0.11)
+  add    x2 onward L3: P 0.000 -> probe 0.098 / random 0.010  (reads target 1.00 / 0.02, others changed 0.025, |d|/|a| 0.11)
+  add    x2 onward L4: P 0.000 -> probe 0.085 / random 0.005  (reads target 0.99 / 0.01, others changed 0.028, |d|/|a| 0.13)
+  add    x2 onward L5: P 0.000 -> probe 0.097 / random 0.005  (reads target 0.99 / 0.01, others changed 0.027, |d|/|a| 0.15)
+  add    x2 onward L6: P 0.000 -> probe 0.098 / random 0.002  (reads target 0.98 / 0.01, others changed 0.027, |d|/|a| 0.17)
+  add    x2 onward L7: P 0.000 -> probe 0.059 / random 0.001  (reads target 0.98 / 0.01, others changed 0.035, |d|/|a| 0.23)
+  add: n=1540 (127s)
+  block  x1 single L1: P 0.829 -> probe 0.835 / random 0.819  (reads target 1.00 / 0.06, others changed 0.000, |d|/|a| 0.17)
+  block  x1 single L2: P 0.829 -> probe 0.666 / random 0.803  (reads target 1.00 / 0.05, others changed 0.000, |d|/|a| 0.16)
+  block  x1 single L3: P 0.829 -> probe 0.754 / random 0.816  (reads target 1.00 / 0.03, others changed 0.000, |d|/|a| 0.17)
+  block  x1 single L4: P 0.829 -> probe 0.832 / random 0.813  (reads target 1.00 / 0.02, others changed 0.000, |d|/|a| 0.20)
+  block  x1 single L5: P 0.829 -> probe 0.818 / random 0.811  (reads target 1.00 / 0.02, others changed 0.000, |d|/|a| 0.21)
+  block  x1 single L6: P 0.829 -> probe 0.790 / random 0.811  (reads target 1.00 / 0.00, others changed 0.000, |d|/|a| 0.22)
+  block  x1 single L7: P 0.829 -> probe 0.748 / random 0.814  (reads target 1.00 / 0.00, others changed 0.000, |d|/|a| 0.22)
+  block  x1 single L8: P 0.829 -> probe 0.728 / random 0.812  (reads target 1.00 / 0.00, others changed 0.000, |d|/|a| 0.25)
+  block  x1 onward L1: P 0.829 -> probe 0.686 / random 0.693  (reads target 1.00 / 0.03, others changed 0.000, |d|/|a| 0.07)
+  block  x1 onward L2: P 0.829 -> probe 0.549 / random 0.709  (reads target 1.00 / 0.02, others changed 0.000, |d|/|a| 0.08)
+  block  x1 onward L3: P 0.829 -> probe 0.638 / random 0.740  (reads target 1.00 / 0.01, others changed 0.000, |d|/|a| 0.08)
+  block  x1 onward L4: P 0.829 -> probe 0.714 / random 0.749  (reads target 1.00 / 0.01, others changed 0.000, |d|/|a| 0.09)
+  block  x1 onward L5: P 0.829 -> probe 0.709 / random 0.774  (reads target 1.00 / 0.01, others changed 0.000, |d|/|a| 0.10)
+  block  x1 onward L6: P 0.829 -> probe 0.711 / random 0.785  (reads target 1.00 / 0.00, others changed 0.000, |d|/|a| 0.11)
+  block  x1 onward L7: P 0.829 -> probe 0.714 / random 0.801  (reads target 1.00 / 0.00, others changed 0.000, |d|/|a| 0.14)
+  block  x2 onward L1: P 0.829 -> probe 0.517 / random 0.341  (reads target 0.99 / 0.06, others changed 0.022, |d|/|a| 0.10)
+  block  x2 onward L2: P 0.829 -> probe 0.392 / random 0.367  (reads target 1.00 / 0.05, others changed 0.025, |d|/|a| 0.10)
+  block  x2 onward L3: P 0.829 -> probe 0.444 / random 0.455  (reads target 0.99 / 0.03, others changed 0.026, |d|/|a| 0.11)
+  block  x2 onward L4: P 0.829 -> probe 0.562 / random 0.516  (reads target 0.99 / 0.02, others changed 0.029, |d|/|a| 0.13)
+  block  x2 onward L5: P 0.829 -> probe 0.512 / random 0.594  (reads target 0.98 / 0.02, others changed 0.029, |d|/|a| 0.15)
+  block  x2 onward L6: P 0.829 -> probe 0.448 / random 0.662  (reads target 0.95 / 0.01, others changed 0.033, |d|/|a| 0.18)
+  block  x2 onward L7: P 0.829 -> probe 0.460 / random 0.725  (reads target 0.94 / 0.01, others changed 0.046, |d|/|a| 0.24)
+  block: n=1419 (94s)
+wrote /Users/bon/University/Neural Networks and Deep Learning/Final Project/backgammon-gpt/results/intervene/long_gnubg_seed0__final__gnubg_s1_n300000.json
+loaded 3000 game records in 6s
+long_gnubg_seed0 init: 110792 train / 56353 test positions (13s)
+  layer 0: rel11 0.578 (macro 0.259, exact 0.000)  abs11 0.577  rel3 0.721  pip R2 -0.003
+  layer 1: rel11 0.584 (macro 0.273, exact 0.004)  abs11 0.582  rel3 0.726  pip R2 -0.003
+  layer 2: rel11 0.592 (macro 0.285, exact 0.009)  abs11 0.591  rel3 0.737  pip R2 -0.002
+  layer 3: rel11 0.597 (macro 0.292, exact 0.011)  abs11 0.595  rel3 0.742  pip R2 -0.002
+  layer 4: rel11 0.599 (macro 0.295, exact 0.012)  abs11 0.597  rel3 0.745  pip R2 -0.002
+  layer 5: rel11 0.599 (macro 0.295, exact 0.013)  abs11 0.597  rel3 0.746  pip R2 -0.002
+  layer 6: rel11 0.600 (macro 0.296, exact 0.014)  abs11 0.599  rel3 0.747  pip R2 -0.002
+  layer 7: rel11 0.600 (macro 0.296, exact 0.016)  abs11 0.598  rel3 0.747  pip R2 -0.002
+  layer 8: rel11 0.601 (macro 0.297, exact 0.016)  abs11 0.599  rel3 0.748  pip R2 -0.002
+wrote results/probes/long_gnubg_seed0__init__gnubg_s1_n300000.json
+long_gnubg_seed0 final: 110792 train / 56353 test positions (12s)
+  layer 0: rel11 0.592 (macro 0.273, exact 0.000)  abs11 0.591  rel3 0.738  pip R2 -0.002
+  layer 1: rel11 0.679 (macro 0.437, exact 0.025)  abs11 0.643  rel3 0.825  pip R2 0.233
+  layer 2: rel11 0.693 (macro 0.458, exact 0.022)  abs11 0.647  rel3 0.841  pip R2 0.271
+  layer 3: rel11 0.710 (macro 0.489, exact 0.021)  abs11 0.650  rel3 0.860  pip R2 0.430
+  layer 4: rel11 0.741 (macro 0.531, exact 0.024)  abs11 0.662  rel3 0.886  pip R2 0.543
+  layer 5: rel11 0.733 (macro 0.517, exact 0.020)  abs11 0.671  rel3 0.880  pip R2 0.531
+  layer 6: rel11 0.729 (macro 0.507, exact 0.019)  abs11 0.672  rel3 0.876  pip R2 0.537
+  layer 7: rel11 0.722 (macro 0.494, exact 0.018)  abs11 0.672  rel3 0.871  pip R2 0.529
+  layer 8: rel11 0.714 (macro 0.477, exact 0.016)  abs11 0.672  rel3 0.864  pip R2 0.519
+wrote results/probes/long_gnubg_seed0__final__gnubg_s1_n300000.json
+loaded 3000 game records in 6s
+long_gnubg_seed0 init: 108792 train / 55353 test positions (12s)
+  layer 0: rel11 0.574 (macro 0.261, exact 0.000)  abs11 0.573  rel3 0.722  pip R2 -0.002
+  layer 1: rel11 0.575 (macro 0.268, exact 0.001)  abs11 0.574  rel3 0.721  pip R2 -0.002
+  layer 2: rel11 0.580 (macro 0.277, exact 0.002)  abs11 0.579  rel3 0.728  pip R2 -0.002
+  layer 3: rel11 0.583 (macro 0.282, exact 0.003)  abs11 0.582  rel3 0.733  pip R2 -0.001
+  layer 4: rel11 0.586 (macro 0.285, exact 0.003)  abs11 0.585  rel3 0.736  pip R2 -0.001
+  layer 5: rel11 0.586 (macro 0.286, exact 0.003)  abs11 0.585  rel3 0.738  pip R2 -0.001
+  layer 6: rel11 0.588 (macro 0.287, exact 0.002)  abs11 0.587  rel3 0.739  pip R2 -0.001
+  layer 7: rel11 0.588 (macro 0.288, exact 0.003)  abs11 0.587  rel3 0.739  pip R2 -0.001
+  layer 8: rel11 0.588 (macro 0.288, exact 0.003)  abs11 0.587  rel3 0.740  pip R2 -0.001
+wrote results/probes/long_gnubg_seed0__init__gnubg_s1_n300000__dice.json
+long_gnubg_seed0 final on random_s1_n200000: 1652 decisions  gnubg-agree 0.347 (random 0.115)  eq-loss 0.1546 (random 0.3122)  legal-mass 0.704  (140s)
+loaded 3000 game records in 6s
+long_gnubg_seed0 init: 108792 train / 55353 test positions (13s)
+  layer 0: rel11 0.574 (macro 0.261, exact 0.000)  abs11 0.573  rel3 0.722  pip R2 -0.002  MLP rel11 0.585
+  layer 4: rel11 0.586 (macro 0.285, exact 0.003)  abs11 0.585  rel3 0.736  pip R2 -0.001  MLP rel11 0.616
+  layer 6: rel11 0.588 (macro 0.287, exact 0.002)  abs11 0.587  rel3 0.739  pip R2 -0.001  MLP rel11 0.615
+  layer 8: rel11 0.588 (macro 0.288, exact 0.003)  abs11 0.587  rel3 0.740  pip R2 -0.001  MLP rel11 0.614
+wrote results/probes/long_gnubg_seed0__init__gnubg_s1_n300000__dice__mlp.json
+long_gnubg_seed0 final: 108792 train / 55353 test positions (10s)
+  layer 0: rel11 0.589 (macro 0.278, exact 0.000)  abs11 0.589  rel3 0.740  pip R2 -0.001  MLP rel11 0.587
+  layer 4: rel11 0.835 (macro 0.693, exact 0.113)  abs11 0.649  rel3 0.945  pip R2 0.743  MLP rel11 0.853
+  layer 6: rel11 0.910 (macro 0.803, exact 0.219)  abs11 0.660  rel3 0.979  pip R2 0.908  MLP rel11 0.925
+  layer 8: rel11 0.900 (macro 0.772, exact 0.114)  abs11 0.666  rel3 0.977  pip R2 0.850  MLP rel11 0.933
+wrote results/probes/long_gnubg_seed0__final__gnubg_s1_n300000__dice__mlp.json
+=== extra done runs/long_gnubg_seed0  Sun Dec 13 11:56:57 EST 2026
+=== extra runs/long_gnubg_seed0  Sun Dec 13 12:17:25 EST 2026
+loaded 3000 game records in 7s
+long_gnubg_seed0 final: 197030 train / 95733 test positions (18s)
+  layer 0: rel11 0.495 (macro 0.230, exact 0.001)  abs11 0.494  rel3 0.613  pip R2 -0.001
+  layer 1: rel11 0.535 (macro 0.319, exact 0.009)  abs11 0.522  rel3 0.689  pip R2 0.074
+  layer 2: rel11 0.547 (macro 0.343, exact 0.006)  abs11 0.531  rel3 0.715  pip R2 0.095
+  layer 3: rel11 0.579 (macro 0.370, exact 0.005)  abs11 0.544  rel3 0.753  pip R2 0.269
+  layer 4: rel11 0.600 (macro 0.392, exact 0.006)  abs11 0.548  rel3 0.774  pip R2 0.344
+  layer 5: rel11 0.593 (macro 0.383, exact 0.004)  abs11 0.550  rel3 0.766  pip R2 0.347
+  layer 6: rel11 0.587 (macro 0.378, exact 0.004)  abs11 0.549  rel3 0.761  pip R2 0.338
+  layer 7: rel11 0.582 (macro 0.371, exact 0.004)  abs11 0.550  rel3 0.756  pip R2 0.323
+  layer 8: rel11 0.576 (macro 0.363, exact 0.004)  abs11 0.549  rel3 0.748  pip R2 0.309
+wrote results/probes/long_gnubg_seed0__final__random_s1_n200000.json
+collected 110792 training positions (4s)
+collected 108792 training positions (21s)
+collected 108792 training positions (5s)
+long_gnubg_seed0: 1957 decision points; probe accuracy on them L1:0.737 L2:0.746 L3:0.818 L4:0.837 L5:0.870 L6:0.912 L7:0.930 L8:0.902
+  remove x1 onward L1: P 0.847 -> probe 0.558 / random 0.708  (reads target 1.00 / 0.23, others changed 0.000, |d|/|a| 0.05)
+  remove x1 onward L2: P 0.847 -> probe 0.496 / random 0.720  (reads target 1.00 / 0.21, others changed 0.000, |d|/|a| 0.05)
+  remove x1 onward L3: P 0.847 -> probe 0.546 / random 0.741  (reads target 1.00 / 0.19, others changed 0.000, |d|/|a| 0.06)
+  remove x1 onward L4: P 0.847 -> probe 0.611 / random 0.763  (reads target 1.00 / 0.17, others changed 0.000, |d|/|a| 0.07)
+  remove x1 onward L5: P 0.847 -> probe 0.615 / random 0.789  (reads target 1.00 / 0.15, others changed 0.000, |d|/|a| 0.07)
+  remove x1 onward L6: P 0.847 -> probe 0.633 / random 0.802  (reads target 1.00 / 0.15, others changed 0.000, |d|/|a| 0.08)
+  remove x1 onward L7: P 0.847 -> probe 0.603 / random 0.819  (reads target 1.00 / 0.15, others changed 0.000, |d|/|a| 0.10)
+  remove x1 onward L8: P 0.847 -> probe 0.669 / random 0.834  (reads target 1.00 / 0.15, others changed 0.000, |d|/|a| 0.18)
+  remove: n=1530 (90s)
+  add    x1 onward L1: P 0.000 -> probe 0.048 / random 0.001  (reads target 1.00 / 0.03, others changed 0.000, |d|/|a| 0.06)
+  add    x1 onward L2: P 0.000 -> probe 0.060 / random 0.001  (reads target 1.00 / 0.02, others changed 0.000, |d|/|a| 0.07)
+  add    x1 onward L3: P 0.000 -> probe 0.047 / random 0.001  (reads target 1.00 / 0.02, others changed 0.000, |d|/|a| 0.07)
+  add    x1 onward L4: P 0.000 -> probe 0.037 / random 0.001  (reads target 1.00 / 0.01, others changed 0.000, |d|/|a| 0.07)
+  add    x1 onward L5: P 0.000 -> probe 0.033 / random 0.000  (reads target 1.00 / 0.01, others changed 0.000, |d|/|a| 0.08)
+  add    x1 onward L6: P 0.000 -> probe 0.027 / random 0.000  (reads target 1.00 / 0.01, others changed 0.000, |d|/|a| 0.08)
+  add    x1 onward L7: P 0.000 -> probe 0.010 / random 0.000  (reads target 1.00 / 0.01, others changed 0.000, |d|/|a| 0.10)
+  add    x1 onward L8: P 0.000 -> probe 0.000 / random 0.000  (reads target 1.00 / 0.01, others changed 0.000, |d|/|a| 0.21)
+  add: n=1540 (338s)
+  block  x1 onward L1: P 0.829 -> probe 0.679 / random 0.669  (reads target 1.00 / 0.06, others changed 0.000, |d|/|a| 0.06)
+  block  x1 onward L2: P 0.829 -> probe 0.525 / random 0.692  (reads target 1.00 / 0.05, others changed 0.000, |d|/|a| 0.06)
+  block  x1 onward L3: P 0.829 -> probe 0.646 / random 0.734  (reads target 1.00 / 0.04, others changed 0.000, |d|/|a| 0.06)
+  block  x1 onward L4: P 0.829 -> probe 0.712 / random 0.758  (reads target 1.00 / 0.03, others changed 0.000, |d|/|a| 0.07)
+  block  x1 onward L5: P 0.829 -> probe 0.710 / random 0.776  (reads target 1.00 / 0.03, others changed 0.000, |d|/|a| 0.08)
+  block  x1 onward L6: P 0.829 -> probe 0.711 / random 0.787  (reads target 1.00 / 0.02, others changed 0.000, |d|/|a| 0.09)
+  block  x1 onward L7: P 0.829 -> probe 0.715 / random 0.800  (reads target 1.00 / 0.02, others changed 0.000, |d|/|a| 0.11)
+  block  x1 onward L8: P 0.829 -> probe 0.728 / random 0.814  (reads target 1.00 / 0.02, others changed 0.000, |d|/|a| 0.21)
+  block: n=1419 (191s)
+wrote /Users/bon/University/Neural Networks and Deep Learning/Final Project/backgammon-gpt/results/intervene/long_gnubg_seed0__final__gnubg_s1_n300000__span4.json
+loaded 3000 game records in 6s
+long_gnubg_seed0 10pct: 110792 train / 56353 test positions (11s)
+  layer 0: rel11 0.591 (macro 0.274, exact 0.000)  abs11 0.590  rel3 0.738  pip R2 -0.002
+  layer 1: rel11 0.637 (macro 0.360, exact 0.016)  abs11 0.633  rel3 0.784  pip R2 0.007
+  layer 2: rel11 0.643 (macro 0.375, exact 0.016)  abs11 0.637  rel3 0.792  pip R2 0.033
+  layer 3: rel11 0.658 (macro 0.400, exact 0.017)  abs11 0.641  rel3 0.811  pip R2 0.263
+  layer 4: rel11 0.668 (macro 0.416, exact 0.019)  abs11 0.652  rel3 0.821  pip R2 0.358
+  layer 5: rel11 0.669 (macro 0.418, exact 0.019)  abs11 0.659  rel3 0.823  pip R2 0.371
+  layer 6: rel11 0.668 (macro 0.416, exact 0.019)  abs11 0.662  rel3 0.822  pip R2 0.379
+  layer 7: rel11 0.666 (macro 0.409, exact 0.018)  abs11 0.660  rel3 0.819  pip R2 0.383
+  layer 8: rel11 0.665 (macro 0.407, exact 0.018)  abs11 0.660  rel3 0.818  pip R2 0.401
+wrote results/probes/long_gnubg_seed0__10pct__gnubg_s1_n300000.json
+long_gnubg_seed0 25pct: 110792 train / 56353 test positions (10s)
+  layer 0: rel11 0.591 (macro 0.273, exact 0.000)  abs11 0.590  rel3 0.738  pip R2 -0.003
+  layer 1: rel11 0.642 (macro 0.373, exact 0.019)  abs11 0.635  rel3 0.788  pip R2 0.009
+  layer 2: rel11 0.654 (macro 0.395, exact 0.018)  abs11 0.643  rel3 0.804  pip R2 0.049
+  layer 3: rel11 0.687 (macro 0.448, exact 0.018)  abs11 0.649  rel3 0.841  pip R2 0.300
+  layer 4: rel11 0.712 (macro 0.482, exact 0.019)  abs11 0.663  rel3 0.865  pip R2 0.416
+  layer 5: rel11 0.707 (macro 0.474, exact 0.018)  abs11 0.670  rel3 0.862  pip R2 0.420
+  layer 6: rel11 0.704 (macro 0.471, exact 0.017)  abs11 0.668  rel3 0.858  pip R2 0.406
+  layer 7: rel11 0.700 (macro 0.463, exact 0.016)  abs11 0.667  rel3 0.853  pip R2 0.390
+  layer 8: rel11 0.695 (macro 0.454, exact 0.012)  abs11 0.665  rel3 0.849  pip R2 0.381
+wrote results/probes/long_gnubg_seed0__25pct__gnubg_s1_n300000.json
+long_gnubg_seed0 50pct: 110792 train / 56353 test positions (11s)
+  layer 0: rel11 0.591 (macro 0.273, exact 0.000)  abs11 0.591  rel3 0.738  pip R2 -0.002
+  layer 1: rel11 0.658 (macro 0.399, exact 0.022)  abs11 0.638  rel3 0.805  pip R2 0.124
+  layer 2: rel11 0.673 (macro 0.429, exact 0.020)  abs11 0.646  rel3 0.823  pip R2 0.145
+  layer 3: rel11 0.698 (macro 0.468, exact 0.018)  abs11 0.652  rel3 0.850  pip R2 0.371
+  layer 4: rel11 0.728 (macro 0.509, exact 0.022)  abs11 0.663  rel3 0.877  pip R2 0.500
+  layer 5: rel11 0.724 (macro 0.501, exact 0.019)  abs11 0.668  rel3 0.873  pip R2 0.491
+  layer 6: rel11 0.722 (macro 0.498, exact 0.018)  abs11 0.669  rel3 0.871  pip R2 0.489
+  layer 7: rel11 0.717 (macro 0.488, exact 0.017)  abs11 0.668  rel3 0.867  pip R2 0.486
+  layer 8: rel11 0.711 (macro 0.477, exact 0.015)  abs11 0.667  rel3 0.862  pip R2 0.474
+wrote results/probes/long_gnubg_seed0__50pct__gnubg_s1_n300000.json
+loaded 3000 game records in 7s
+long_gnubg_seed0 init: 195030 train / 94733 test positions (17s)
+  layer 0: rel11 0.482 (macro 0.195, exact 0.001)  abs11 0.482  rel3 0.590  pip R2 -0.001
+  layer 1: rel11 0.484 (macro 0.202, exact 0.001)  abs11 0.484  rel3 0.593  pip R2 -0.001
+  layer 2: rel11 0.488 (macro 0.213, exact 0.001)  abs11 0.487  rel3 0.600  pip R2 -0.001
+  layer 3: rel11 0.490 (macro 0.220, exact 0.001)  abs11 0.490  rel3 0.604  pip R2 -0.001
+  layer 4: rel11 0.492 (macro 0.226, exact 0.001)  abs11 0.491  rel3 0.607  pip R2 -0.001
+  layer 5: rel11 0.493 (macro 0.227, exact 0.001)  abs11 0.492  rel3 0.609  pip R2 -0.000
+  layer 6: rel11 0.493 (macro 0.229, exact 0.001)  abs11 0.493  rel3 0.610  pip R2 -0.000
+  layer 7: rel11 0.493 (macro 0.230, exact 0.001)  abs11 0.493  rel3 0.611  pip R2 -0.000
+  layer 8: rel11 0.494 (macro 0.232, exact 0.001)  abs11 0.493  rel3 0.611  pip R2 -0.000
+wrote results/probes/long_gnubg_seed0__init__random_s1_n200000__dice.json
+long_gnubg_seed0 init on gnubg_s1_n300000: 1581 decisions  gnubg-agree 0.104 (random 0.127)  eq-loss 0.2301 (random 0.2438)  legal-mass 0.000  (576s)
+long_gnubg_seed0 init on random_s1_n200000: 1652 decisions  gnubg-agree 0.100 (random 0.115)  eq-loss 0.3387 (random 0.3122)  legal-mass 0.000  (864s)
+=== extra done runs/long_gnubg_seed0  Sun Dec 13 13:16:30 EST 2026
