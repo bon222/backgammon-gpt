@@ -1,3 +1,6 @@
+# Author: Aaron Herbert (AIM 5007 final project, solo).
+# AI-generated: written by Claude Code (Anthropic), first on 2026-12-07, at Aaron's request.
+# Ours: design and direction by Aaron; no hand edits to this file are recorded. Full record: AUTHORSHIP.md.
 """Checks on the probe labels and the probe fitting code."""
 
 import numpy as np

@@ -1,0 +1,7 @@
+# Author: Aaron Herbert. AI-generated: written by Claude Code (Anthropic) on 2026-12-16.
+# Minimal requirements (Python 3.12). Same pins as pyproject.toml / uv.lock.
+open_spiel==2.0.2
+torch==2.15.0
+numpy==2.5.5
+matplotlib==3.11.2
+pytest==9.2.0

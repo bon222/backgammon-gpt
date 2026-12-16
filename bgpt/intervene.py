@@ -1,3 +1,6 @@
+# Author: Aaron Herbert (AIM 5007 final project, solo).
+# AI-generated: written by Claude Code (Anthropic), first on 2026-12-08, at Aaron's request.
+# Ours: activation editing was the stretch goal in Aaron's proposal. Full record: AUTHORSHIP.md.
 """Causal test: does the model USE the board that the probes can read?
 
 The probes (bgpt/probe.py) show that the board can be READ from the residual

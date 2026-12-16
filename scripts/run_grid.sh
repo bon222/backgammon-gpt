@@ -1,4 +1,7 @@
 #!/usr/bin/env bash
+# Author: Aaron Herbert (AIM 5007 final project, solo).
+# AI-generated: written by Claude Code (Anthropic), first on 2026-12-07, at Aaron's request.
+# Ours: the 2x2 grid (data type x seed) from Aaron's proposal. Full record: AUTHORSHIP.md.
 # The core 2x2 grid: {random, gnubg} data x {seed 0, seed 1}, same model and
 # the same token budget for every run (decision 6). ~45 min per run on an M5 Pro.
 #   bash scripts/run_grid.sh            (logs to runs/grid.log)

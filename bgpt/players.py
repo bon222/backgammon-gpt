@@ -1,3 +1,6 @@
+# Author: Aaron Herbert (AIM 5007 final project, solo).
+# AI-generated: written by Claude Code (Anthropic), first on 2026-11-16, at Aaron's request.
+# Ours: the two data regimes (random-legal vs gnubg) from Aaron's proposal. Full record: AUTHORSHIP.md.
 """Move-choosing policies ("players") used to generate games.
 
 Every player has one method:

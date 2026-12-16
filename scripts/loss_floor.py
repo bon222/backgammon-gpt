@@ -1,3 +1,6 @@
+# Author: Aaron Herbert (AIM 5007 final project, solo).
+# AI-generated: written by Claude Code (Anthropic), first on 2026-12-10, at Aaron's request.
+# Ours: design and direction by Aaron; no hand edits to this file are recorded. Full record: AUTHORSHIP.md.
 """The best test loss any model could reach on random-legal games (added 2026-12-10).
 
 Why: random moves can't be predicted, so the random-data model's 0.77 nats

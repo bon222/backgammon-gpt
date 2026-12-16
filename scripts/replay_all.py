@@ -1,3 +1,6 @@
+# Author: Aaron Herbert (AIM 5007 final project, solo).
+# AI-generated: written by Claude Code (Anthropic), first on 2026-11-16, at Aaron's request.
+# Ours: written after Aaron asked how we know the replay plays the same game as the original (16 Nov). Full record: AUTHORSHIP.md.
 """Replay EVERY game of the pilot datasets from its tokens and compare every board.
 
 The test suite replays ~80 games. This script runs the same check on every

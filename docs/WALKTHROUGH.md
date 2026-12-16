@@ -1,5 +1,7 @@
 # Walkthrough: how the data side of Backgammon GPT works
 
+> Author: Aaron Herbert. AI-generated: explainer written by Claude Code (Anthropic) for Aaron on 2026-11-16. See AUTHORSHIP.md.
+
 This is a plain-English tour for the person who has to own this code: you. Read it with the code open. At the end there are exercises to check you really understand it. **Do them before building the model on top.**
 
 Contents:

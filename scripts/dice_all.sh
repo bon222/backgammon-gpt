@@ -1,4 +1,7 @@
 #!/usr/bin/env bash
+# Author: Aaron Herbert (AIM 5007 final project, solo).
+# AI-generated: written by Claude Code (Anthropic), first on 2026-12-07, at Aaron's request.
+# Ours: design and direction by Aaron; no hand edits to this file are recorded. Full record: AUTHORSHIP.md.
 # Probes at the decision point (anchor "dice": turn t+1's dice) for every run,
 # once scripts/analyse_all.sh has finished that run. Seed 0 also gets the
 # training snapshots and the MLP backup probe (layers 0,4,6,8).

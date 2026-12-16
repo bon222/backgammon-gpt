@@ -1,3 +1,6 @@
+# Author: Aaron Herbert (AIM 5007 final project, solo).
+# AI-generated: written by Claude Code (Anthropic), first on 2026-11-16, at Aaron's request.
+# Ours: Aaron chose the 'hop' scheme from the measured comparison (decision 1, docs/decisions_needed.md). Full record: AUTHORSHIP.md.
 """Candidate tokenisations of a game. NOTHING here is frozen: Aaron picks one
 (see docs/decisions_needed.md, which compares them with measured numbers).
 

@@ -1,5 +1,7 @@
 # Decisions needed (for Aaron)
 
+> Author: Aaron Herbert. AI-generated: memo written by Claude Code (Anthropic) on 2026-11-16; the decisions were made by Aaron on 2026-12-07. See AUTHORSHIP.md.
+
 > **Status: frozen on 2026-12-07.** Aaron accepted every recommendation below as written. In particular, the probe frame is mine/theirs from the player to move next, and canonical hop ordering is not done, so legality is scored per whole turn. The one addition: linear probes are the main test, and an MLP backup probe is run only if time allows.
 
 Each section gives the options, the measured evidence, the trade-offs and a recommendation.

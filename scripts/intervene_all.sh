@@ -1,4 +1,7 @@
 #!/usr/bin/env bash
+# Author: Aaron Herbert (AIM 5007 final project, solo).
+# AI-generated: written by Claude Code (Anthropic), first on 2026-12-08, at Aaron's request.
+# Ours: design and direction by Aaron; no hand edits to this file are recorded. Full record: AUTHORSHIP.md.
 # Causal interventions (scripts/eval_intervene.py) for every grid run, each on
 # its own regime's test positions. Two runs at a time (one per regime).
 #   bash scripts/intervene_all.sh      (logs to results/intervene/log_<run>.txt)

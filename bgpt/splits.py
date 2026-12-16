@@ -1,3 +1,6 @@
+# Author: Aaron Herbert (AIM 5007 final project, solo).
+# AI-generated: written by Claude Code (Anthropic), first on 2026-11-16, at Aaron's request.
+# Ours: split by game, so no test position leaks into training (Aaron's brief). Full record: AUTHORSHIP.md.
 """Train/val/test split BY GAME.
 
 Every turn of a game goes to the same split, so no position (or near-copy of

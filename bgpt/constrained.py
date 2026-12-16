@@ -1,3 +1,6 @@
+# Author: Aaron Herbert (AIM 5007 final project, solo).
+# AI-generated: written by Claude Code (Anthropic), first on 2026-12-07, at Aaron's request.
+# Ours: constrained decoding scored by gnubg equity loss, from Aaron's proposal. Full record: AUTHORSHIP.md.
 """Constrained decoding: the model CHOOSES among the legal moves.
 
 Free generation (bgpt/play_eval.py) mixes two skills: knowing the rules and

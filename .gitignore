@@ -14,3 +14,11 @@ __pycache__/
 
 # Training runs (checkpoints are large; small results are copied to results/)
 runs/
+
+# Manifest written by the README demo (step 4)
+manifests/random_s7_n2000.json
+
+# LaTeX build logs
+report/*.log
+report/*.blg
+report/*.aux

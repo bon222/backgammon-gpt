@@ -1,4 +1,7 @@
 #!/usr/bin/env bash
+# Author: Aaron Herbert (AIM 5007 final project, solo).
+# AI-generated: written by Claude Code (Anthropic), first on 2026-12-10, at Aaron's request.
+# Ours: Aaron approved the 3x-training control for the scale check. Full record: AUTHORSHIP.md.
 # Control for the scale check (added 2026-12-10). The big models differ from the
 # main ones in two ways at once: wider (384 vs 256) AND trained 3x longer
 # (270M vs 90M tokens). This trains the SMALL model (width 256, 6.75M params)

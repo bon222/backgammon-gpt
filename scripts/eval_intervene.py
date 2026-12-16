@@ -1,3 +1,6 @@
+# Author: Aaron Herbert (AIM 5007 final project, solo).
+# AI-generated: written by Claude Code (Anthropic), first on 2026-12-08, at Aaron's request.
+# Ours: design and direction by Aaron; no hand edits to this file are recorded. Full record: AUTHORSHIP.md.
 """Causal interventions on the probed board (bgpt/intervene.py).
 
     uv run python scripts/eval_intervene.py --run runs/gnubg_seed0 \
@@ -47,7 +50,7 @@ def get_probes(args, model, device, layers, anchor="dice"):
         if all(layer in saved for layer in layers):
             return saved
     tr = load_cache(args.data, splits=("train",))["train"]
-    games = np.sort(np.random.default_rng(0).choice(len(tr["offsets"]) - 1, args.train_games, replace=False))
+    games = np.sort(np.random.default_rng(0).choice(len(tr["offsets"]) - 1, min(args.train_games, len(tr["offsets"]) - 1), replace=False))
     records = load_games_by_index(args.data, tr["game_index"][games])
     t0 = time.time()
     d = collect(model, tr, games, records, device, anchor=anchor)
@@ -99,7 +102,7 @@ def main():
 
     # the test turns of scripts/eval_play.py
     te = load_cache(args.data, splits=("test",))["test"]
-    games = np.sort(np.random.default_rng(2).choice(len(te["offsets"]) - 1, args.games, replace=False))
+    games = np.sort(np.random.default_rng(2).choice(len(te["offsets"]) - 1, min(args.games, len(te["offsets"]) - 1), replace=False))
     records = load_games_by_index(args.data, te["game_index"][games])
     items = [it for it in sample_turns(te, records, games, args.turns_per_game, seed=0) if it["turn"] > 0]
     prefixes = [it["prefix"] for it in items]

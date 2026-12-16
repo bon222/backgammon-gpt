@@ -1,5 +1,15 @@
 # PROGRESS
 
+> Author: Aaron Herbert. AI-generated: progress log, written by Claude Code (Anthropic) during each work session at Aaron's request. See AUTHORSHIP.md.
+
+## 2026-12-16: final report and submission clean-up
+
+- **Report:** `report/Final-Report-Backgammon-GPT.pdf` (9 pages, IEEE template, built with Tectonic from `report/*.tex` and `refs.bib`). Headline = the 270M-token runs, 2 seeds; every number checked against `results/SUMMARY.md` and the run summaries.
+- **New figure:** `scripts/make_dataset_figure.py` → `results/figures/fig_dataset.png` and `results/dataset_stats.json`.
+- **Repository:** author/AI headers on every code and doc file; `AUTHORSHIP.md`, `PROMPTS.md`, `requirements.txt`; README rewritten with run steps the professor can follow; one trained checkpoint (`checkpoints/long_random_seed0/`) so the README can probe the real model on fresh games (0.884 board accuracy vs 0.497 untrained, 98.8% legal turns).
+- **Fixes found while testing the README steps:** `run_probes.py`, `eval_play.py`, `eval_constrained.py` and `eval_intervene.py` now cap the sampled games at what a split holds, and accept a relative `--out` folder. Sampling is unchanged for the real datasets, so saved results are unaffected (`make_figures.py` rebuilds `SUMMARY.md` byte for byte).
+- **Tests:** 133 passed.
+
 ## 2026-12-10/11: overnight checks that tighten the existing results (no new scope)
 
 All tables are in `results/SUMMARY.md`. Code: `scripts/loss_floor.py`, `seed1_cross.sh`, `span4_all.sh`, `scale_all.sh`, `long_all.sh`; `--span 4` in `bgpt/intervene.py` and `scripts/eval_intervene.py`; new sections in `scripts/make_figures.py`.

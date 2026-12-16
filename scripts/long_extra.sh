@@ -1,4 +1,7 @@
 #!/usr/bin/env bash
+# Author: Aaron Herbert (AIM 5007 final project, solo).
+# AI-generated: written by Claude Code (Anthropic), first on 2026-12-13, at Aaron's request.
+# Ours: Aaron asked for every analysis to be re-run on the 270M runs with both seeds (13 Dec). Full record: AUTHORSHIP.md.
 # Bring the 3x-training runs (runs/long_<regime>_seed<N>, from long_all.sh) up to the
 # full scope of the 90M runs, on BOTH seeds (several 90M analyses were seed 0 only), so
 # they can be the headline. Per run:

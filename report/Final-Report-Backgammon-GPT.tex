@@ -1,0 +1,393 @@
+% Author: Aaron Herbert (AIM 5007 final project, solo). AI-generated: drafted by Claude Code (Anthropic) on 2026-12-16
+% from the course IEEE template, at Aaron's request; every number comes from ../results/. See ../AUTHORSHIP.md.
+\documentclass[conference]{IEEEtran}
+%\documentclass[sigconf]{acmart}
+\makeatletter
+\def\ps@headings{%
+\def\@oddhead{\mbox{}\scriptsize\rightmark \hfil \thepage}%
+\def\@evenhead{\scriptsize\thepage \hfil \leftmark\mbox{}}%
+\def\@oddfoot{}%
+\def\@evenfoot{}}
+\makeatother
+\pagestyle{empty}
+\usepackage{url}
+\usepackage{graphicx,subfigure}
+\usepackage{epstopdf}
+\usepackage{amsmath}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{amsthm}
+\usepackage{epsfig}
+\newtheorem{theorem}{Theorem}
+\renewcommand{\algorithmicrequire}{\textbf{Input:}} % Use Input in the format of Algorithm
+\renewcommand{\algorithmicensure}{\textbf{Output:}} % Use Output in the format of Algorithm
+\usepackage{amsfonts}
+%\newtheorem{theorem}{Theorem}[section]
+\newtheorem{mydef}{Definition}[section]
+%\newtheorem{lemma}{Lemma}[section]
+\usepackage{multirow}
+\usepackage{color}
+\usepackage{array}
+\usepackage{listings}
+\usepackage{hyperref}
+\usepackage[underline=true]{pgf-umlsd}
+\newcommand{\tabincell}[2]
+{\begin{tabular}
+		{@{}#1@{}}#2\end{tabular}}
+\usepackage{setspace}
+\renewcommand{\labelitemi}{$\vcenter{\hbox{\tiny$\bullet$}}$}
+
+% ---- additions to the template (layout of tables and code only) ----
+\usepackage{iftex}
+\ifTUTeX % XeLaTeX/LuaLaTeX (e.g. Tectonic): load a Times font with bold and italic
+  \usepackage[no-math]{fontspec}
+  \setmainfont{texgyretermes}[Extension=.otf, UprightFont=*-regular,
+    BoldFont=*-bold, ItalicFont=*-italic, BoldItalicFont=*-bolditalic]
+\fi
+\usepackage{booktabs}
+\graphicspath{{../results/figures/}}
+\lstset{basicstyle=\ttfamily\scriptsize, columns=fullflexible, keepspaces=true,
+        frame=single, framerule=0.3pt, xleftmargin=2pt, xrightmargin=2pt,
+        language=Python, showstringspaces=false, commentstyle=\color[gray]{0.4}}
+\newcommand{\tok}[1]{\texttt{#1}}
+\hypersetup{hidelinks}
+
+\hyphenation{op-tical net-works semi-conduc-tor}
+
+
+\begin{document}
+
+\title{Backgammon GPT: A Transformer That Only Reads Moves Builds, and Uses, Its Own Board}
+
+\author{\IEEEauthorblockN{Aaron Herbert}
+\IEEEauthorblockA{\textit{AIM 5007: Neural Networks and Deep Learning} \\
+\textit{Final project (solo)}\\
+December 2026}
+}
+
+\maketitle
+
+
+\begin{abstract}
+Does a language model that predicts text well understand the world behind the text? Board games let us check, because the true state is known exactly. We trained a small GPT (6.75M parameters) from scratch on backgammon transcripts made only of dice and checker moves; it never sees the board. We generated 500,000 games with OpenSpiel, 200k of random legal moves and 300k played by the GNU Backgammon engine, and trained two seeds per dataset on 270M tokens each. Both models write legal turns about 98\% of the time, and the engine-data model picks the engine's move 72.5\% of the time. A linear probe reads 0.93 (engine data) and 0.89 (random data) of the 24 board points from the model's activations, against 0.59 and 0.49 for an untrained copy, also on positions never seen in training. Editing this board inside the model changes its move far more than a random edit of the same size. Engine data gives far better play; random data, trained long enough, gives an equal or better board and more robust rule-following. The method follows Othello-GPT; our contribution is a careful extension to a game with dice.
+\end{abstract}
+
+\section{Introduction}
+\textbf{The problem.} Large language models are trained only to predict the next token, yet they often seem to ``know'' about the world the text describes. Whether they build an internal model of that world, or only memorise surface patterns, is hard to test on natural language, because there is no answer key. Games solve this. A game transcript is text, and the true state of the game after every move can be computed exactly. Othello-GPT~\cite{li2023othello} showed that a transformer trained only on lists of Othello moves forms an internal board, and Nanda et al.~\cite{nanda2023linear} showed that this board can be read with a simple linear classifier if squares are labelled ``mine/theirs'' rather than ``black/white''. Chess models show the same~\cite{toshniwal2022chess,karvonen2024chess}. But Othello and chess are deterministic. Backgammon adds chance (two dice every turn), stacks of up to 15 checkers per point, hitting (a lone checker is sent to the ``bar''), re-entering from the bar and bearing off. None of this bookkeeping is written in the move text: a hop such as \tok{13/8} looks the same whether or not it hits a checker.
+
+\textbf{Research question} (from our proposal): \emph{Does a small transformer trained only on backgammon transcripts learn a linearly decodable representation of board state, and how does engine-guided versus random-legal training data affect that representation and move quality?} Hypothesis \textbf{H1}: a trained model's board can be read by a linear probe clearly better than from an untrained model or from the input embeddings. Hypothesis \textbf{H2} (exploratory): random-legal games cover more kinds of positions, while engine games give better moves.
+
+\textbf{Our approach in seven steps.} (1)~Generate games with the OpenSpiel game library~\cite{lanctot2019openspiel}: 200k random-legal games and 300k games in which GNU Backgammon (gnubg)~\cite{gnubg} picks every move, saving the exact board after every turn as a hidden answer key. (2)~Write each game as one line of tokens, e.g. \tok{X d6 d4 13/7 8/4 eot}. (3)~Train a decoder-only transformer (GPT) to predict the next token, once per dataset and seed. (4)~Check that it plays: legal moves, and agreement with gnubg. (5)~Record its internal activations and fit a \emph{linear probe} that tries to read the board from them. (6)~Compare against controls: an untrained copy, the embedding layer, and a majority guess. (7)~Edit the board inside the model and see whether its move changes.
+
+\textbf{Headline findings} (270M training tokens, mean of two seeds; Table~\ref{tab:results}):
+\begin{itemize}
+\item \emph{It plays.} 98.7\% (random data) and 98.1\% (engine data) of the turns it writes are fully legal. When it must choose among legal moves, the engine-data model picks gnubg's move 72.5\% of the time and loses only 0.020 equity per move. The random-data model plays like a random player (11.0\%), which is the correct imitation of its data.
+\item \emph{A board is inside, and a straight line reads it.} At the token where the model must choose its move, a linear probe reads 0.928 (engine) and 0.889 (random) of the board points correctly, against 0.588 and 0.494 for an untrained copy. It does almost as well on positions never seen in training (0.923 / 0.886).
+\item \emph{It is a ``mine/theirs'' board, built when needed.} Labels in the black/white frame read far worse (0.668 / 0.598). The board is much weaker three tokens earlier, at the end of the previous turn (0.722), where the next token does not need it.
+\item \emph{The model uses it.} Erasing, inside the model, the checkers its favourite move starts from drops that move's probability from 0.845 to 0.572 (engine) and from 0.481 to 0.278 (random). Random edits of the same size give only 0.767 and 0.463.
+\item \emph{Data decides play; enough training equalises the board.} Engine data gives far better moves, but it is brittle: only 76.2\% legal on random-game positions, against 98.8\% for the random-data model on engine positions. With our first, shorter training (90M tokens), engine data seemed to give the better board. Training 3$\times$ longer reversed that, in both seeds.
+\end{itemize}
+The methods are not new; they come from Othello-GPT and its follow-ups. What is new is the game (dice, stacks, hits), two observations that Othello cannot show (the board is built where it is needed, and a dataset verdict that flips with training length), and a careful set of controls. The code was drafted by an AI coding assistant~\cite{anthropic2026claudecode} under our direction. Section~\ref{sec:who} states exactly what we decided and what the AI wrote.
+
+\section{Related Work}
+\textbf{World models in transformers trained on game transcripts.} Toshniwal et al.~\cite{toshniwal2022chess} trained language models on chess move notation and found they track piece positions well given enough data and the full game history. Li et al.~\cite{li2023othello} trained a GPT on Othello move lists, both synthetic random-legal games and championship games. They found that the board could be read by \emph{nonlinear} (MLP) probes, and that editing it changed the predicted moves. Nanda et al.~\cite{nanda2023linear} showed the same board is \emph{linearly} readable when squares are labelled relative to the player to move. In the black/white frame, reading a square needs an XOR with ``whose turn is it'', which no linear classifier can compute. Karvonen~\cite{karvonen2024chess} found linear board and player-skill representations in a chess GPT trained on real games. Closest to a game with chance, Kamel et al.~\cite{kamel2025poker} probed a GPT trained on poker hand histories, using mostly nonlinear probes. \emph{Pros:} synthetic games give exact labels and unlimited data. \emph{Cons:} the classic studies use deterministic games, and poker hides information, so its ``state'' is a belief. Backgammon is in between: the whole board is public, but every turn depends on dice. In our searches we found no probing study of backgammon.
+
+\textbf{Probing methodology.} A probe is a small classifier trained on a frozen model's activations~\cite{alain2016probes}. Hewitt and Liang~\cite{hewitt2019control} warned that a powerful probe can learn the task itself, so a high score means little without controls and a simple probe. We therefore use linear probes as the main test, an MLP only as a backup, and three controls. Probes show that information can be \emph{read}, not that it is \emph{used}. Interventions that change the representation and watch the output~\cite{li2023othello,nanda2023linear} address this, and our causal edit follows them.
+
+\textbf{Neural networks for backgammon.} TD-Gammon~\cite{tesauro1995td} learned expert play by self-play, and GNU Backgammon is a neural evaluator of the same family. Both are \emph{given the board} as input. Our model is not: we use gnubg as a teacher (for the engine data) and as a judge of move quality, not as a competitor.
+
+\textbf{Model and training recipe.} Our GPT follows the transformer~\cite{vaswani2017attention} in its GPT-2 form~\cite{radford2019gpt2}, as written in nanoGPT~\cite{karpathy2023nanogpt}, with AdamW~\cite{loshchilov2019adamw}.
+
+\section{Our Solution}
+
+\subsection{Description of Dataset}
+\textbf{Source.} No external dataset exists for this question, so we generated our own (all code in~\cite{herbert2026repo}). OpenSpiel 2.0.2~\cite{lanctot2019openspiel} supplies the rules, legal moves and dice. Games are cubeless (no doubling cube). Two kinds of player give two datasets:
+\begin{itemize}
+\item \emph{Random-legal}: at every decision, pick uniformly among the distinct legal plays. These games teach the rules but no strategy.
+\item \emph{Engine-guided}: gnubg 0-ply chooses every move. We chose 0-ply because it is fast (0.05\,ms per move) and 1-ply was no stronger in a 400-game match (46.2\%\,$\pm$\,4.9\% wins for 1-ply). gnubg 0-ply beat our documented fallback heuristic player in 88.2\%\,$\pm$\,2.0\% of 1,000 games.
+\end{itemize}
+Every game record holds each turn's player, dice and checker hops, plus the \emph{exact board after the turn}: 24 points, bar and borne-off checkers for both players. This board is the answer key. The GPT never sees it; it is used only to fit and score probes. Every game has its own seed, so the data can be regenerated exactly, and a manifest (seed, git commit, settings, timing) is committed. Table~\ref{tab:data} summarises both datasets.
+
+\begin{table}[t]
+\caption{The two generated datasets (after preprocessing). Rows marked * come from the 5,000-game pilots; ``distinct boards'' is the share of all saved boards that are unique.}
+\label{tab:data}
+\centering\footnotesize
+\begin{tabular}{@{}lrr@{}}
+\toprule
+ & random-legal & engine (gnubg) \\
+\midrule
+games generated & 200,000 & 300,000 \\
+turns & 19.4M & 16.6M \\
+generation time (8 cores) & 11.3 min & 7.1 min \\
+dropped: too long / no result & 1,041 / 0 & 7 / 1 \\
+train games & 179,049 & 269,993 \\
+validation / test games & 9,957 / 9,953 & 15,000 / 14,999 \\
+training tokens & 107.5M & 92.4M \\
+mean tokens per game & 600 & 342 \\
+turns with a hit* & 29.3\% & 13.7\% \\
+empty board points* & 46.6\% & 52.0\% \\
+distinct boards* & 93.0\% & 84.2\% \\
+test positions unseen in training & 95.8\% & 87.9\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{fig_dataset.png}
+\caption{How the two datasets differ. (a)~Random games are about 1.75$\times$ longer, so we give every run the same number of \emph{tokens}, not games. (b)~About half of all points are empty, so guessing ``empty'' is already right half the time. This is why every probe score is compared with a majority guess and an untrained model. Engine games hold more made points (2 checkers), random games more lone checkers. (c)~Random games contain about twice as many hits and bar entries; engine games have more bear-offs and passes. Panel (a): full training sets; (b, c): 5,000-game pilots. Built by \texttt{scripts/make\_dataset\_figure.py}.}
+\label{fig:data}
+\end{figure*}
+
+\textbf{Visualisation and insights} (Fig.~\ref{fig:data}). Three properties of the raw data shaped the design. First, random games are much longer (mean 600 vs 342 tokens), because random play hits often and wanders. Second, the per-point target is dominated by empty points (47--52\%). A naive probe therefore looks good, so every probe score must be compared with a majority guess (0.471 / 0.521) and with an untrained model. Third, the random games are more varied: 93\% of their saved boards are distinct, against 84\% for engine games. That is the ``coverage'' side of H2.
+
+\textbf{Data issues found and fixed.} OpenSpiel has quirks that would silently corrupt the data. We found them by reading its source and running it.
+\begin{itemize}
+\item A double (e.g. 5-5, four moves) is two decision nodes for the same player.
+\item One play can have several action ids: on average there are 23.6 ids per decision for only 13.0 distinct plays. Sampling ids uniformly would bias ``random'' play, so the random player samples distinct plays.
+\item The borne-off count is not exposed, so we compute it.
+\item Games stop at a 500-turn cap. One engine game hit it and was dropped.
+\end{itemize}
+An independent rules implementation agreed with OpenSpiel on all 98,953 turns of 1,000 games.
+
+\textbf{Preprocessing pipeline.}
+\begin{enumerate}
+\item \emph{Tokenisation.} Each game becomes \tok{<bos> X d6 d4 13/7 8/4 eot O d3 d3 \dots win\_x <eos>}. The player is \tok{X}/\tok{O} and the dice come high die first (a double is written twice). There is one token per checker hop, written from the mover's own point of view, so \tok{24/18} means ``from my 24-point to my 18-point'' for either colour. Bar entry is \tok{bar/20}, bearing off is \tok{3/off}, and there are \tok{pass} and \tok{eot} (end of turn) tokens. The vocabulary has 151 tokens: 16 special tokens and 135 hops. We built three candidate schemes and chose this one by measurement. Writing each hop as two tokens (from, to) made games 34\% longer and added near-free ``to'' tokens.
+\item \emph{Round-trip check.} Decoding the tokens and replaying them through OpenSpiel rebuilt \emph{every} board of all 15,000 pilot games (1,022,632 turns) under all three schemes. The replay chose the same OpenSpiel action as the original game at all 1,164,783 decision nodes. So the tokens contain everything needed to know the board, and the saved boards are correct labels.
+\item \emph{Context length and filtering.} The board depends on the whole history, so a whole game must fit in the model's context. With 1,536 tokens, 99.5\% of random games and all but 7 engine games fit. Longer games are dropped and counted (Table~\ref{tab:data}).
+\item \emph{Splits by game.} Games are split 90/5/5 into train/validation/test with a fixed seed, so no position from a test game can leak into training. Identical positions can still occur in different games, so we also report probe accuracy on test positions that never occur in any training game.
+\item \emph{Loss mask.} Dice are pure chance and the result token is trivial (the last mover always wins), so neither is graded. The model still reads them as input. Player, move, \tok{pass} and \tok{eot} tokens are graded.
+\item \emph{Equal training budget.} Every run sees the same number of training tokens, not games. Otherwise the random-data model would get about 1.75$\times$ more training and confound H2.
+\item \emph{Probe labels.} Each saved board is converted to the frame of the player about to move. Each point gets one of 11 classes: \mbox{$\mathrm{clip}(\text{signed count},-5,5)+5$}, i.e.\ theirs 5+ \dots\ empty \dots\ mine 5+. This keeps a lone checker (``blot'') distinct from a made point. We also store the black/white (absolute) frame, a 3-class owner label, the pip-count difference, and bar and borne-off counts.
+\item \emph{Storage.} Each split is tokenised once into a flat \texttt{uint8} array with game offsets (151 tokens fit in a byte). Batches are \emph{length-bucketed}: games of similar length are grouped so little compute is spent on padding.
+\end{enumerate}
+
+\subsection{Machine Learning Algorithms}
+\textbf{1) The GPT (decoder-only transformer).} \emph{Why it fits:} the task is next-token prediction over long sequences, and the board at any moment depends on \emph{every} earlier move. Causal self-attention lets each token look back over the whole game. The ``residual stream'', a running vector of 256 numbers per token that every layer reads from and adds to~\cite{elhage2021framework}, gives a natural place to look for a board. It is also the architecture used by Othello-GPT, so the results are comparable. \emph{Design:} learned token and position embeddings, 8 pre-LayerNorm blocks (8 attention heads each, plus an MLP of width $4\times256$ with GELU), width 256, context 1,536, and an output layer tied to the token embeddings. That gives 6,750,464 parameters, inside the proposal's 5--8M budget, and small enough to train on a laptop. Pre-LN and the residual path keep 8 layers stable; GELU is the GPT standard. The model is trained on the masked cross-entropy
+\begin{equation}
+\mathcal{L}(\theta) = -\frac{1}{|M|}\sum_{t\in M}\log p_\theta(x_{t+1}\mid x_{\le t}),
+\end{equation}
+where $M$ is the set of graded positions. The board appears nowhere in this loss. If a board forms, it is because knowing where the checkers are helps predict legal, sensible moves.
+
+\textbf{2) Training recipe.} AdamW~\cite{loshchilov2019adamw} with learning rate $10^{-3}$, $\beta=(0.9,0.95)$ and weight decay 0.1 on weight matrices only (not biases or norms). The learning rate warms up linearly over the first 2\% of tokens, then follows a cosine decay to $10^{-4}$. Gradients are clipped at norm 1.0, batches hold at most 16,384 padded tokens, and training runs in fp32 with no dropout. Headline runs see 270M tokens (2.5 passes over the random training set, 2.9 over the engine set). There are two seeds per dataset, i.e.\ different initial weights and batch order on the same data.
+
+\textbf{3) Linear probes} (the H1 test). We freeze the GPT and record the residual stream $h^{(\ell)}\in\mathbb{R}^{256}$ at one token per turn, at every layer $\ell=0..8$ (0 = embeddings). For each layer we fit a multinomial logistic regression that reads all 24 points at once:
+\begin{equation}
+\hat y_p = \mathrm{softmax}\big(W_p\,z^{(\ell)} + b_p\big),\quad p=1..24,
+\end{equation}
+where $z^{(\ell)}$ is $h^{(\ell)}$ standardised with training statistics. In total this is one $264\times256$ matrix plus a bias. It is fitted on every decision point of 2,000 training games and scored on 1,000 held-out test games. Ridge regression reads the pip-count difference and the bar and borne-off counts. \emph{Why linear:} the probe sees the true boards during fitting. A powerful probe could work the board out itself from traces of the moves; a weighted sum cannot. So if a linear probe succeeds where the controls fail, the GPT did the work~\cite{hewitt2019control}. \emph{Controls:} (i)~the same probe on the \emph{untrained} model (same architecture and inputs, random weights); (ii)~layer 0 of the trained model (token plus position embedding only); (iii)~always guessing each point's most common class. \emph{Read-out position:} the proposal read probes at the \tok{eot} token. We also read them at the \emph{decision point}, the low-die token of the next turn (\tok{eot X d6 d4}), with the same labels, because that is where the model must choose its first hop. A one-hidden-layer MLP probe (256$\to$512$\to$GELU) serves only as a backup check, since ``not linearly readable'' does not mean ``not there''.
+
+\textbf{4) Behavioural tests.} \emph{Free generation:} give the model the true game up to the new dice, let it write its whole turn, and check in OpenSpiel that the turn is complete and legal. \emph{Constrained decoding:} list every legal turn, score each by the model's probability (summed over the orders in which its hops can be written), and play the best. This separates knowing the rules from choosing well. The pick is compared with gnubg 0-ply's best move (agreement) and scored by gnubg's equity loss, the expected points per game lost compared with gnubg's choice. A uniformly random legal player is the reference. \emph{Loss floor:} even a perfect model of random play pays $\ln(\text{number of legal plays})$ per decision, so we compute that floor to judge each model against what is possible.
+
+\textbf{5) Causal intervention} (does the model \emph{use} the board?). At the decision point we change the activation so that the layer's probe reads \emph{one} point differently while the other 23 stay the same, then let the rest of the network run. Following Li et al.~\cite{li2023othello}, the change $\delta$ is found by gradient descent on the probe's own loss, stopping at the first step where the probe reads the target class with $\geq$\,90\% confidence and every other point is unchanged. That makes $\delta$ as small as this method finds. The edit is applied at every layer from a start layer $L$ to 8, each with that layer's probe. There are three edits. \emph{Remove} sets the start point of the model's favourite first hop from ``mine'' to empty. \emph{Add} puts two of my checkers on an empty point from which both dice could be played. \emph{Block} puts two opposing checkers on the favourite hop's landing point. The measure is the model's probability that its first hop starts at (or lands on) the edited point. \emph{Control:} a random direction with exactly the same length as $\delta$.
+
+\subsection{Implementation Details}
+\textbf{Validation, testing and model selection.}
+\begin{itemize}
+\item \emph{Splits.} Every number in this report is measured on held-out test games; probes are fitted only on training games.
+\item \emph{Validation during training.} Loss on a fixed set of 1,000 validation games is logged 50 times per run.
+\item \emph{Uncertainty.} 95\% confidence intervals come from bootstrapping over \emph{games}~\cite{efron1993bootstrap}, not positions, because positions from one game are not independent. Probe CIs are about $\pm$0.002. Each headline number is the mean of two seeds, with the range given where it matters.
+\item \emph{No best-layer picking for the causal test.} The headline causal numbers average over all start layers and both seeds rather than reporting the best layer.
+\item \emph{Sanity checks before any real run.} The model memorised a single batch (loss 5.0$\to$0.008). The loss at initialisation is $\ln 151 \approx 5.02$ (uniform guessing). A short smoke run learned.
+\item \emph{Tests.} 133 unit tests cover, for example, tokeniser round trips, replay edge cases, causal masking (changing token 10 must not affect positions 0--9), legality checks and the probe-edit code.
+\end{itemize}
+
+\emph{Hyperparameters.} With one laptop GPU (Apple M5 Pro, PyTorch~\cite{paszke2019pytorch} on MPS; 20.5 GPU-hours over 10 runs) a full grid search was impossible. The architecture and optimiser follow nanoGPT/GPT-2 defaults inside the proposal's parameter budget. We tuned what mattered most, by measurement:
+\begin{itemize}
+\item \emph{Batch size}, by benchmark: 16k tokens gave about 36k tokens/s at 10.6\,GB, and 32k tokens was no faster at 32\,GB.
+\item \emph{Training length}: 90M tokens, then 270M after diagnosing under-training (item 8 below). A wider model (width 384, 14.8M parameters) was a control.
+\item \emph{Read-out position} (item 5 below).
+\end{itemize}
+The selected models are the 270M-token runs (2 seeds per dataset; 123--192 minutes and about 17,000 steps each). They are the best-trained runs that have both seeds. The 90M runs remain as the ``less training'' comparison.
+
+\textbf{Debugging and performance story.} Table~\ref{tab:debug} lists every significant problem, how we noticed it, and what we changed. Four were decisive.
+\begin{itemize}
+\item \emph{The board was weak where we planned to read it} (item 5). At \tok{eot} the probe scored barely above the untrained copy (0.56 vs 0.50 at 90M tokens). We worked out why: after \tok{eot} the next token is just \tok{X} or \tok{O}, which simply alternates, so nothing pushes the model to have the board there. Reading three tokens later, at the decision point, gave 0.76 at 90M and 0.89 at 270M.
+\item \emph{The headline loss flattered the model} (item 6). Player tokens are free and \tok{eot} mostly follows the dice. Together they are about half the graded tokens, so the headline became loss on move tokens, judged against a computed floor.
+\item \emph{One seed misled us} (item 7). A second seed reversed a seed-0 comparison, so every headline uses two seeds.
+\item \emph{The random-data model was under-trained at 90M tokens} (item 8; Fig.~\ref{fig:scale}). Its board was still climbing steeply when training ended (0.58 at half-way, 0.75 at the end). Training 3$\times$ longer raised it to 0.89, raised legal turns from 79\% to 99\%, and reversed the H2 board comparison in both seeds. A 2.2$\times$ wider model trained just as long added much less than the longer training (78--97\% of each random-data gain in the scale comparison came from length).
+\end{itemize}
+
+\begin{table*}[t]
+\caption{Problems we hit, how we noticed them, and what we changed (numbers from the saved results).}
+\label{tab:debug}
+\centering\footnotesize
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.3cm}>{\raggedright\arraybackslash}p{3.9cm}>{\raggedright\arraybackslash}p{3.0cm}>{\raggedright\arraybackslash}p{4.5cm}>{\raggedright\arraybackslash}p{4.8cm}@{}}
+\toprule
+\# & Problem & How we noticed & Fix & Effect \\
+\midrule
+1 & gnubg not packaged; 4 build errors (one from spaces in our folder path); a 12\,ms-per-move floor & install time-box; timing each move & built from source outside the repo; ran it as a small JSON server; single-threaded rebuild (the thread pool polled with sleeps) & 0.05\,ms per move (240$\times$ faster): 300k engine games in 7 min \\
+2 & proposal's 25k games = only 5--21\% of the $\sim$20 tokens/parameter rule~\cite{hoffmann2022chinchilla} & pilot measurements & generated 200k random and 300k engine games & 107.5M / 92.4M training tokens \\
+3 & random games 1.75$\times$ longer & pilot statistics & equal \emph{token} budget per run & a fair data comparison \\
+4 & 23.6 action ids per 13.0 distinct plays & reading OpenSpiel's source & random player samples distinct plays & unbiased random games \\
+5 & board barely readable at \tok{eot} (0.56 vs 0.50 untrained) & first probe results & diagnosed (next token is just X/O); added the decision-point read-out & 0.76 (90M), 0.889 / 0.928 (270M) \\
+6 & loss flattered by free player/\tok{eot} tokens (half of graded tokens) & our question while reviewing the metric & headline = move-token loss + a computed loss floor & random model is 0.057 nats from the best possible \\
+7 & seed 0 alone gave a wrong verdict on the same-position board comparison & seed 1 disagreed & every headline uses 2 seeds & H2 board conclusion corrected \\
+8 & random-data model under-trained & board still rising steeply at the end (Fig.~\ref{fig:scale}) & 3$\times$ training (270M); wider-model control (14.8M) & board 0.76$\to$0.89, legal 79\%$\to$99\%; H2 board verdict flipped in both seeds \\
+9 & headline still on the weaker 90M models & we challenged it & re-ran \emph{every} analysis on the 270M runs, both seeds & current headline (Table~\ref{tab:results}) \\
+10 & ``block'' edit barely specific at 90M & causal table & tested ``re-reads nearby tokens'' with a 4-token edit & specific with 4 tokens; at 270M one token suffices \\
+11 & causal test $\sim$2\,h per model & timing & GPU$\to$CPU sync only every 10 steps; 64k-token batches & $\sim$10 min per model, identical edits \\
+12 & black/white probe weak (0.60 / 0.67) & probe table & mine/theirs frame; XOR argument~\cite{nanda2023linear} & 0.889 / 0.928 \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.78\textwidth]{fig_scale_dynamics.png}
+\caption{Diagnosing under-training (Table~\ref{tab:debug}, item 8). Left: board read-out during training. The 90M-token random-data run (blue dashed) was still climbing steeply when it stopped. Right: validation loss was also still falling. Training the same model 3$\times$ longer (dotted) helped much more than making it 2.2$\times$ wider (solid).}
+\label{fig:scale}
+\end{figure*}
+
+\textbf{Key code.} Two short excerpts carry the main ideas. The masked loss (\texttt{bgpt/model.py}) grades only the positions the mask allows:
+\begin{lstlisting}
+per_token = F.cross_entropy(logits.reshape(-1, V),
+                targets.reshape(-1), reduction="none")
+m = loss_mask.reshape(-1).float()  # False: dice/result/pad
+loss = (per_token * m).sum() / m.sum().clamp(min=1.0)
+\end{lstlisting}
+The probe edit (\texttt{bgpt/intervene.py}) asks the probe to read the target at one point and its \emph{current} reading everywhere else:
+\begin{lstlisting}
+want = read(0).argmax(-1); want[rows, point] = target
+for step in range(301):          # Adam on dz, lr 0.02
+    logits = read(dz)            # [B, 24 points, 11]
+    # stop when P(target) >= 0.9, other 23 unchanged
+    ce = cross_entropy(logits, want)   # per point
+    loss = (ce[rows, point] + ce.mean(1)).sum()
+random_edit = rand_dir * dz.norm()   # same-size control
+\end{lstlisting}
+
+\subsubsection{Who did what: our decisions and the AI assistant}\label{sec:who}
+We used an AI coding agent, Claude Code~\cite{anthropic2026claudecode}, throughout. The course allows AI use, and we want the division of labour to be explicit. Per-file attribution is in the repository's \texttt{AUTHORSHIP.md}, and the prompts we used are in \texttt{PROMPTS.md}.
+
+\emph{What the AI did.} It wrote essentially all of the code and ran the jobs:
+\begin{itemize}
+\item the data foundation (16 Nov): generator, gnubg build, tokenisers, tests, pilot report and decision memo, from a written brief;
+\item the model, training loop, probes and evaluation (7 Dec);
+\item the causal test (8 Dec);
+\item the extra checks and the 270M reruns (10--13 Dec);
+\item most documentation and figure code.
+\end{itemize}
+
+\emph{What we did.}
+\begin{itemize}
+\item \emph{Design, before any code.} We set the research question, both hypotheses and the experimental design in the proposal: the 2$\times$2 grid of data type and seed, linear probes with random-weight and embedding controls, masked loss, the metrics, bootstrap CIs over games, constrained decoding with equity loss, and activation editing as a stretch goal.
+\item \emph{Scoping and constraining the AI.} We had the AI draft, and then approved, a brief that limited the AI to the data foundation, kept every design decision with us, required every reported number to come from a script, and told it never to guess facts about OpenSpiel or gnubg but to read the source or run it. For later overnight work we set the rule ``improve existing results; do not expand the scope''. It ruled out a third data regime and a tokenisation ablation.
+\item \emph{Decisions.} We froze nine design decisions by accepting the recommendations of a measured memo the AI wrote for us (tokens, context, loss mask, probe frame and classes, token budget, engine settings). We added the MLP backup probe after asking why Othello needed nonlinear probes. We chose the 270M runs as the headline.
+\item \emph{Checking the pipeline by questioning it.} Three of our questions changed the project. ``How do we know the replay won't play the game differently?'' led to the action-level replay check over 1.16M decision nodes. ``Why should predicting X/O or \tok{eot} count in our metric?'' led to move-token loss as the headline (item 6). ``Why does the brief report the weaker model?'' led to re-running every analysis on the 270M runs with both seeds (item 9).
+\item \emph{Interpretation and ownership.} We interpreted the results and asked for an honest novelty check (Section~\ref{sec:compare}). We built our understanding of the code through walkthrough exercises and 15 self-check questions.
+\end{itemize}
+
+\emph{Techniques the AI proposed and we accepted:} the decision-point read-out, length bucketing, the loss floor, the 4-token edit, and the small-model 270M control that separates training length from width. The honest limitation is that, because the AI wrote the code, our contribution lies in the design, the decisions, the checks and the interpretation, not in typing the implementation.
+
+\section{Comparison}\label{sec:compare}
+
+\begin{table*}[t]
+\caption{Headline results on held-out test games (270M tokens; mean of 2 seeds, with [min--max] where the seeds differ by more than 0.01; seed ranges of the causal rows are in \texttt{results/SUMMARY.md}) with baselines and the 90M-token / wider-model comparisons. Probe numbers are per-point accuracy (11 classes) of the best layer, read at the decision point unless stated.}
+\label{tab:results}
+\centering\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}lcc|l|cc|cc@{}}
+\toprule
+ & \multicolumn{2}{c|}{\textbf{headline: 270M tokens}} & & \multicolumn{2}{c|}{90M tokens} & \multicolumn{2}{c}{wider, 270M (1 seed)} \\
+measure & random data & engine data & reference (random / engine) & random & engine & random & engine \\
+\midrule
+move-token test loss (nats) & 1.124 & 0.344 & best possible 1.067 / 0 & 1.482 & 0.577 & 1.109 & 0.265 \\
+legal turns, model writes its own move & 98.7\% & 98.1\% & & 78.8\% & 94.6\% & 99.6\% & 99.8\% \\
+legal on the \emph{other} data's games & 98.8\% & 76.2\% [75.5--76.9] & & 82.9\% & 68.8\% & 99.3\% & 87.5\% \\
+picks gnubg's move (constrained) & 11.0\% & 72.5\% & random player 11.5\% / 12.7\% & 9.4\% & 60.0\% & 11.2\% & 77.5\% \\
+equity lost per move & 0.314 & 0.020 & random player 0.312 / 0.244 & 0.360 & 0.051 & 0.307 & 0.010 \\
+\midrule
+board, linear probe & 0.889 & 0.928 & untrained 0.494 / 0.588 & 0.759 & 0.890 & 0.927 & 0.963 \\
+\quad layer 0 / majority guess & 0.492 / 0.471 & 0.589 / 0.521 & & & & & \\
+\quad positions never seen in training & 0.886 & 0.923 & & 0.750 & 0.881 & 0.924 & 0.961 \\
+\quad whole board exactly right & 12.0\% [8.7--15.3] & 24.3\% [23.6--25.1] & untrained $\le$0.4\% & 2.9\% & 12.8\% & 26.1\% & 45.7\% \\
+\quad black/white labels instead & 0.598 & 0.668 & & 0.560 & 0.701 & 0.638 & 0.729 \\
+\quad read at end of turn (\tok{eot}) & 0.722 [0.711--0.733] & 0.722 [0.703--0.741] & untrained 0.500 / 0.600 & 0.558 & 0.736 & 0.602 & 0.755 \\
+pip-difference $R^2$ (ridge) & 0.891 [0.870--0.912] & 0.913 & untrained $\approx$0.00 & 0.800 & 0.882 & 0.938 & 0.938 \\
+\midrule
+\emph{remove}: P(move from point) & 0.481$\to$\textbf{0.278} & 0.845$\to$\textbf{0.572} & random edit 0.463 / 0.767 & 0.444$\to$0.298 & 0.761$\to$0.575 & 0.481$\to$0.287 & 0.875$\to$0.674 \\
+\emph{add}: P(move from point) & 0.000$\to$\textbf{0.044} & 0.000$\to$\textbf{0.033} & random edit 0.001 / 0.001 & 0.006$\to$0.066 & 0.002$\to$0.023 & 0.000$\to$0.009 & 0.000$\to$0.018 \\
+\emph{block}: P(move lands there) & 0.525$\to$\textbf{0.277} & 0.825$\to$\textbf{0.663} & random edit 0.474 / 0.748 & 0.455$\to$0.301 & 0.734$\to$0.649 & 0.527$\to$0.368 & 0.858$\to$0.755 \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.86\textwidth]{fig_probe_acc_dice.png}
+\caption{H1: the board is linearly readable at the decision point, and it is built up in the later layers. Per-point accuracy (11 classes) of a linear probe at each layer, trained model (band = range over 2 seeds) vs the same probe on an untrained copy and a majority guess. The label marks the best layer of the mean curve; Table~\ref{tab:results} averages each seed's own best layer (0.889).}
+\label{fig:probe}
+\end{figure*}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.92\textwidth]{fig_intervene.png}
+\caption{The model uses the board. Editing the probed board at the decision point (from the layer on the x-axis to the last) moves the model's first hop as the edited board says (coloured), far more than a random edit of the same size (grey dotted). Dashed: no edit. Top: random data; bottom: engine data; mean of 2 seeds (band = range).}
+\label{fig:causal}
+\end{figure*}
+
+\textbf{Our models against each other.} Table~\ref{tab:results} compares the two headline models, their 90M-token versions and a wider model.
+\begin{itemize}
+\item \emph{Move quality: engine data wins clearly.} 72.5\% agreement with gnubg against 11.0\%, and equity loss 0.020 against 0.314. The reason is the data, not the learning. Random play really is random: its move-token floor is 1.067 nats, and our random-data model is only 0.057 above it. So it is the \emph{closer} of the two to its best possible, yet a perfect copy of random play is still a random player. The engine-data model is 0.344 above a floor of 0, because gnubg's choice is fully determined by the position.
+\item \emph{Robustness: random data wins clearly.} On the other dataset's games, the random-data model stays 98.8\% legal, while the engine-data model falls to 76.2\%. Expert games stay in a narrow band of tidy positions (84\% distinct boards vs 93\%), so the engine-data model rarely saw the odd positions random play creates. A wider model narrows but does not close this gap (87.5\%).
+\item \emph{The board: it depends on how long you train.} At 90M tokens the engine-data model read the board better, even on random-game positions in our first seed. We think engine data gives a denser signal: every engine move depends on the board, while most of a random move is unpredictable noise that a better board cannot reduce. But the random-data model was simply under-trained. At 270M tokens, reading both models on the \emph{same} test positions, the random-data model's board is +0.125 better on random games and +0.013 better on engine games, with the same sign in both seeds (at 90M: +0.030 and $-$0.042). So given enough training, the variety of random games buys an equal or better board, as H2 predicted.
+\item \emph{Training length beats width.} The wider model (2.2$\times$ the parameters) improves every number, but most of the gain over the 90M runs already comes from training longer. For random data that is 96\% of the loss gain and 78\% of the board gain.
+\end{itemize}
+
+\textbf{What the probes say} (Fig.~\ref{fig:probe}). Both trained models beat all three controls by a wide margin: +0.40 (random) and +0.34 (engine) over the untrained copy. The controls are well above 1/11 because about half the points are empty and the last few move tokens reveal where checkers just landed. The board appears mainly in layers 5--7, keeps rising during training, and holds on unseen positions (within 0.005), so it is computed, not memorised. Three further checks support the reading:
+\begin{itemize}
+\item \emph{Linear is enough.} An MLP probe adds only about +0.03 at the same layer, and its best score is only about 0.005 (engine) and 0.03 (random) above the best linear probe.
+\item \emph{Mine/theirs.} Labels from the mover's point of view read 0.26--0.29 better than black/white, as Nanda et al. predicted.
+\item \emph{Errors are near-misses.} The three most common errors in the engine-data model are 3 opposing checkers read as 2, 4 read as 3, and a lone opposing checker read as empty. Lone checkers matter because hits are never written as tokens.
+\end{itemize}
+The pip-count difference is read with $R^2$ 0.89 / 0.91, so the model also tracks the race.
+
+\textbf{What the edits say} (Fig.~\ref{fig:causal}). All three edits move the model's move the way the edited board says, and far more than random edits of the same size.
+\begin{itemize}
+\item \emph{Remove:} the probe edit cuts 0.27 off the engine-data model's probability, against 0.08 for a random edit.
+\item \emph{Add:} moving from the new point rises from about 0 to 3--4\%; random edits leave it at 0.1\%.
+\item \emph{Block:} also specific at 270M.
+\end{itemize}
+After a probe edit the probe reads the new board in 100\% of cases with no other point changed. After a random edit it reads the target in at most 15\% of cases. Doubling the size of the edit gives a larger effect (a dose--response check). The effects are partial (0.57, not 0) because only the decision token is edited; attention can still look back at earlier tokens that hold the old board. They are therefore a lower bound. Even the random-data model uses its board, although it has no strategy: it needs it just to know which moves are legal.
+
+\textbf{Comparison with existing work.}
+\begin{itemize}
+\item \emph{Othello-GPT~\cite{li2023othello,nanda2023linear}.} Our results match the main Othello findings in a game with dice: the board is linear in the mine/theirs frame, a nonlinear probe adds little, and interventions change predictions. Two differences are new. First, in Othello every token is a move, so the board is always needed. In backgammon we can see it is built \emph{where it is needed}: strong at the decision token, much weaker one turn-boundary earlier. Second, Li et al.'s edits flip Othello predictions more completely than our single-token edits. We attribute this to our editing one token in a long history, not to a weaker board.
+\item \emph{Chess~\cite{toshniwal2022chess,karvonen2024chess}.} Chess models track the board from notation, and Karvonen also found player skill. Our engine/random contrast is a controlled version of ``skill'': the same architecture and budget, with only the player who made the training games changed.
+\item \emph{Poker~\cite{kamel2025poker}.} Kamel et al.\ needed mostly nonlinear probes. Our result suggests that chance alone does not make the representation nonlinear. Backgammon's dice decide \emph{which} move is played, but each move changes the board deterministically, so tracking the board is as easy as in Othello. The dice make \emph{predicting} the move hard (the 1.067-nat floor), not tracking the board.
+\item \emph{Backgammon engines~\cite{tesauro1995td,gnubg}.} TD-Gammon and gnubg are given the board and play far better than our model. Our engine-data model is, at best, a weak copy of gnubg 0-ply: copying a teacher cannot beat it. Our goal was not strength but finding out what a move-only model learns.
+\end{itemize}
+An honest summary is that this is a careful replication-and-extension to a new kind of game, with two new observations. It is not a new method.
+
+\section{Future Directions}
+With 6--12 more months we would:
+\begin{enumerate}
+\item \emph{Scale properly.} Train deeper (not only wider) models with more seeds until the loss levels off, on fresh games rather than repeated ones. Our 270M runs saw each game about 3 times, so they test ``more training'', not ``more data''.
+\item \emph{Separate notation from game.} Train the already-built absolute-numbering tokenisation (\texttt{split\_abs}). If black/white then becomes the readable frame, the mine/theirs board comes from how moves are written rather than from the game.
+\item \emph{Mix the data.} Add the built-in medium-strength heuristic player as a third dataset, and train on mixtures of random and engine games. The aim is a model that both plays well and stays robust in odd positions.
+\item \emph{Stronger causal tests and circuits.} Edit every token that carries the board, measure effects on the whole move rather than the first hop, and trace with path patching how attention rebuilds hits and the bar from move history.
+\item \emph{Beliefs about chance.} Probe for win probability, equity and dice-dependent features such as ``shots'' (how many rolls hit a blot), to compare with the poker study.
+\item \emph{Towards play.} Fine-tune the imitation model with reinforcement learning against gnubg, and add the doubling cube.
+\end{enumerate}
+
+\section{Conclusion}
+We trained a 6.75M-parameter GPT on nothing but backgammon move text and tested it with the full Othello-GPT toolkit: behavioural tests with constrained decoding and a loss floor, layer-wise linear probes against three controls, and causal edits against same-size random edits. The main hypothesis (H1) is well supported, and goes further than proposed.
+\begin{itemize}
+\item The model builds a linearly readable, mover-relative board (0.93 / 0.89 of points vs 0.59 / 0.49 untrained).
+\item It builds that board where it has to choose a move, and does so on positions it has never seen.
+\item It \emph{uses} that board to choose the move.
+\end{itemize}
+H2 holds with a twist. Engine data gives far better moves (72.5\% vs 11\% agreement with gnubg). Random data gives more robust rule-following and, once trained long enough, an equal or better board. Its advantage only appeared after we found and fixed under-training, which reversed our first conclusion.
+
+\emph{Which technique is most suitable?} For the scientific question, a GPT read by linear probes, checked against untrained and embedding controls and confirmed by causal edits, is the right combination. Each part closes a gap the others leave. For the data, the answer depends on the goal: engine games for play quality, varied random games (with enough training) for the board and robustness. \emph{Is the problem solved?} The question is answered for this model size. The representation is imperfect, though: only 24\% of whole boards are read exactly, and errors concentrate on stack counts and lone opposing checkers. Edits move the decision only part-way, and we tested one architecture. \emph{Better alternatives:} if the goal is playing strength, board-input networks trained by self-play (TD-Gammon, gnubg) remain far better. If the goal is understanding, larger and deeper models, more seeds and circuit-level tools are the natural next step.
+
+\textbf{Reproducibility.} Code, every saved result, all figures and step-by-step run instructions are in~\cite{herbert2026repo}. Every number in this report is generated from saved result files by \texttt{scripts/make\_figures.py} (\texttt{results/SUMMARY.md}). Compute: one Apple M5 Pro laptop (64\,GB), PyTorch on the Apple GPU (MPS), fp32, 20.5 GPU-hours in total.
+
+\bibliographystyle{IEEEtran}
+\bibliography{refs}
+
+
+\end{document}

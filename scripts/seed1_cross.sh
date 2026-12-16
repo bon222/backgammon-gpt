@@ -1,4 +1,7 @@
 #!/usr/bin/env bash
+# Author: Aaron Herbert (AIM 5007 final project, solo).
+# AI-generated: written by Claude Code (Anthropic), first on 2026-12-10, at Aaron's request.
+# Ours: design and direction by Aaron; no hand edits to this file are recorded. Full record: AUTHORSHIP.md.
 # Seed 1 on the other data type's games (added 2026-12-10), so the
 # same-positions comparison (H2 coverage) and cross-data legality rest on
 # both seeds instead of seed 0 only. Same settings as analyse_all.sh/dice_all.sh.

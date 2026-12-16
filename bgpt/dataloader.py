@@ -1,3 +1,6 @@
+# Author: Aaron Herbert (AIM 5007 final project, solo).
+# AI-generated: written by Claude Code (Anthropic), first on 2026-11-16, at Aaron's request.
+# Ours: design and direction by Aaron; no hand edits to this file are recorded. Full record: AUTHORSHIP.md.
 """Minimal data-loader stub: one split -> (input_ids, loss_mask) arrays.
 
 This is the hand-off point to Aaron's own training code. It does NOT batch,

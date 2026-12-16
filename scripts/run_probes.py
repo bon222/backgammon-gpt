@@ -1,3 +1,6 @@
+# Author: Aaron Herbert (AIM 5007 final project, solo).
+# AI-generated: written by Claude Code (Anthropic), first on 2026-12-07, at Aaron's request.
+# Ours: design and direction by Aaron; no hand edits to this file are recorded. Full record: AUTHORSHIP.md.
 """Fit linear board probes at every layer of one or more checkpoints.
 
     uv run python scripts/run_probes.py --run runs/random_seed0 \
@@ -50,15 +53,15 @@ def main():
     device = pick_device()
     data = load_cache(args.data, splits=("train", "test"))
     tr, te = data["train"], data["test"]
-    tr_games = np.sort(np.random.default_rng(0).choice(len(tr["offsets"]) - 1, args.train_games, replace=False))
-    te_games = np.sort(np.random.default_rng(1).choice(len(te["offsets"]) - 1, args.test_games, replace=False))
+    tr_games = np.sort(np.random.default_rng(0).choice(len(tr["offsets"]) - 1, min(args.train_games, len(tr["offsets"]) - 1), replace=False))
+    te_games = np.sort(np.random.default_rng(1).choice(len(te["offsets"]) - 1, min(args.test_games, len(te["offsets"]) - 1), replace=False))
     t0 = time.time()
     records = load_games_by_index(args.data, list(tr["game_index"][tr_games]) + list(te["game_index"][te_games]))
     print(f"loaded {len(records)} game records in {time.time() - t0:.0f}s", flush=True)
     # every position that occurs anywhere in the training games (decision 8.3)
     seen_keys = train_position_keys(args.data)
 
-    out_dir = Path(args.out)
+    out_dir = Path(args.out).resolve()
     out_dir.mkdir(parents=True, exist_ok=True)
     run, dataset = Path(args.run).name, Path(args.data).name
     for ck in args.ckpts.split(","):
@@ -89,7 +92,7 @@ def main():
             "layers": layers,
         }
         f.write_text(json.dumps(result, indent=1))
-        print(f"wrote {f.relative_to(REPO)}", flush=True)
+        print(f"wrote {f}", flush=True)
         del train, test
         torch.mps.empty_cache() if device == "mps" else None
 

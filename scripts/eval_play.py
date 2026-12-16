@@ -1,3 +1,6 @@
+# Author: Aaron Herbert (AIM 5007 final project, solo).
+# AI-generated: written by Claude Code (Anthropic), first on 2026-12-07, at Aaron's request.
+# Ours: design and direction by Aaron; no hand edits to this file are recorded. Full record: AUTHORSHIP.md.
 """Held-out loss + legal-turn rate + engine agreement for checkpoints.
 
     uv run python scripts/eval_play.py --run runs/gnubg_seed0 \
@@ -44,14 +47,14 @@ def main():
     data = load_cache(args.data, splits=("train", "test"))
     tr, te = data["train"], data["test"]
     n_test = len(te["offsets"]) - 1
-    play_games = np.sort(np.random.default_rng(2).choice(n_test, args.games, replace=False))
+    play_games = np.sort(np.random.default_rng(2).choice(n_test, min(args.games, n_test), replace=False))
     loss_games = list(np.random.default_rng(3).choice(n_test, min(args.loss_games, n_test), replace=False))
     records = load_games_by_index(args.data, te["game_index"][play_games])
     items = sample_turns(te, records, play_games, args.turns_per_game, seed=0)
     baseline = unigram_baseline(tr, te)
     oracle = None if args.no_gnubg or find_gnubg() is None else GnubgOracle(plies=0)
 
-    out_dir = Path(args.out)
+    out_dir = Path(args.out).resolve()
     out_dir.mkdir(parents=True, exist_ok=True)
     run, dataset = Path(args.run).name, Path(args.data).name
     for ck in args.ckpts.split(","):

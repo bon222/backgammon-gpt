@@ -1,3 +1,6 @@
+# Author: Aaron Herbert (AIM 5007 final project, solo).
+# AI-generated: written by Claude Code (Anthropic), first on 2026-11-16, at Aaron's request.
+# Ours: the two data regimes (random-legal vs gnubg) and per-game seeds from Aaron's proposal and brief. Full record: AUTHORSHIP.md.
 """Generate backgammon transcripts with OpenSpiel.
 
     uv run python -m bgpt.generate --regime random --games 5000 --seed 0

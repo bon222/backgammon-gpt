@@ -1,3 +1,6 @@
+# Author: Aaron Herbert (AIM 5007 final project, solo).
+# AI-generated: written by Claude Code (Anthropic), first on 2026-12-07, at Aaron's request.
+# Ours: design and direction by Aaron; no hand edits to this file are recorded. Full record: AUTHORSHIP.md.
 """Constrained decoding: the model picks among the legal turns (bgpt/constrained.py).
 
     uv run python scripts/eval_constrained.py --run runs/gnubg_seed0 \
@@ -42,12 +45,12 @@ def main():
     device = pick_device()
     te = load_cache(args.data, splits=("test",))["test"]
     n_test = len(te["offsets"]) - 1
-    games = np.sort(np.random.default_rng(2).choice(n_test, args.games, replace=False))  # as eval_play
+    games = np.sort(np.random.default_rng(2).choice(n_test, min(args.games, n_test), replace=False))  # as eval_play
     records = load_games_by_index(args.data, te["game_index"][games])
     items = sample_turns(te, records, games, args.turns_per_game, seed=0)
     oracle = GnubgOracle(plies=0)
 
-    out_dir = Path(args.out)
+    out_dir = Path(args.out).resolve()
     out_dir.mkdir(parents=True, exist_ok=True)
     run, dataset = Path(args.run).name, Path(args.data).name
     for ck in args.ckpts.split(","):

@@ -1,3 +1,6 @@
+# Author: Aaron Herbert (AIM 5007 final project, solo).
+# AI-generated: written by Claude Code (Anthropic), first on 2026-12-07, at Aaron's request.
+# Ours: legal-move rate and engine agreement are metrics from Aaron's proposal. Full record: AUTHORSHIP.md.
 """Behavioural evaluation: does the model PLAY legal (and good) backgammon?
 
 For a sample of turns from held-out test games:

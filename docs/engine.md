@@ -1,5 +1,7 @@
 # Engine: GNU Backgammon (working) + heuristic fallback
 
+> Author: Aaron Herbert. AI-generated: engine notes written by Claude Code (Anthropic) on 2026-11-16. See AUTHORSHIP.md.
+
 **Outcome:** GNU Backgammon 1.08.003 builds and runs headless on this Apple-silicon Mac. From our own Python, given a position and dice, we get:
 - gnubg's **best move** (≈0.05 ms per move at 0-ply);
 - its **win/gammon probabilities and cubeless equity**.

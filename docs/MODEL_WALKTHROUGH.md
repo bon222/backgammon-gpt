@@ -1,5 +1,7 @@
 # Model, training, probes and evaluation: a walkthrough for Aaron
 
+> Author: Aaron Herbert. AI-generated: explainer written by Claude Code (Anthropic) for Aaron, 2026-12-07 onward; §9 is the AI-use log. See AUTHORSHIP.md.
+
 Claude drafted these files on 2026-12-07, at your request ("Claude drafts, I own it"). **You have to own them**: be able to explain every line in the talk and in the paper. This tour goes file by file, in the order the data flows. It ends with the choices that were made for you and questions to check yourself. (§5c, the causal test, was added on 2026-12-08.)
 
 ```
@@ -273,4 +275,6 @@ It reads `results/probes`, `results/play` and the training logs, which it copies
   - running every job (including seed 1 of the 3×-training control, 11 Dec), and drafting the results write-ups.
   - Aaron decided to make move-token loss the headline loss (11 Dec).
 - **2026-12-13 (Claude Code, at Aaron's request):** `scripts/long_extra.sh` (the missing analyses on the 270M runs) and the `--headline` option in `make_figures.py`. Aaron decided the 270M runs are the headline (13 Dec). Claude also wrote a talk-prep page (a private web page, not in this repo) whose numbers are all filled in from the files in `results/`.
-- **Aaron:** the research question, the proposal and its design; freezing all decisions (2026-12-07); reviewing and owning the code; interpreting the results; the paper and the talk.
+- **2026-12-13/14 (Claude Code, at Aaron's request):** a narrated explainer video (`Backgammon GPT - explainer video.mp4`, outside this repo) following one test position from tokens to probe to causal edit. Then the final talk deck, `Backgammon GPT - Final Presentation.pptx` (outside this repo, 14 Dec): Aaron set the story and what each slide shows; Claude drew the slides, pictures and charts and wrote the speaker notes, with every number taken from `results/`.
+- **2026-12-16 (Claude Code, at Aaron's request):** the final report (`report/`, from the course's IEEE LaTeX template), `scripts/make_dataset_figure.py`, the author headers on every file, `AUTHORSHIP.md`, `PROMPTS.md`, `requirements.txt`, the rewritten README, and two small robustness fixes found while testing the README steps (the evaluation scripts now cap the number of sampled games at what a split holds, and accept a relative `--out` folder; results are unchanged). It also added one trained checkpoint (`checkpoints/long_random_seed0/`) so the README can show the model working on fresh games.
+- **Aaron:** the research question, the proposal and its design; freezing all decisions (2026-12-07); reviewing and owning the code; interpreting the results; the talk; the content and final check of the report.

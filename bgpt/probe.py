@@ -1,3 +1,6 @@
+# Author: Aaron Herbert (AIM 5007 final project, solo).
+# AI-generated: written by Claude Code (Anthropic), first on 2026-12-07, at Aaron's request.
+# Ours: linear probes with untrained/embedding controls (proposal); MLP backup probe added at Aaron's request. Full record: AUTHORSHIP.md.
 """Linear probes: can the board be READ from the model's residual stream?
 
 The pipeline, for one model checkpoint and one dataset:

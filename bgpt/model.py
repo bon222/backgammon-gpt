@@ -1,3 +1,6 @@
+# Author: Aaron Herbert (AIM 5007 final project, solo).
+# AI-generated: written by Claude Code (Anthropic), first on 2026-12-07, at Aaron's request.
+# Ours: architecture and size budget (decoder-only GPT, 5-8M params, masked loss) from Aaron's proposal. Full record: AUTHORSHIP.md.
 """A small GPT (decoder-only transformer), written to be read.
 
 This follows Karpathy's nanoGPT closely, with the choices from the proposal:

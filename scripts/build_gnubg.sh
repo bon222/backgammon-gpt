@@ -1,4 +1,7 @@
 #!/usr/bin/env bash
+# Author: Aaron Herbert (AIM 5007 final project, solo).
+# AI-generated: written by Claude Code (Anthropic), first on 2026-11-16, at Aaron's request.
+# Ours: design and direction by Aaron; no hand edits to this file are recorded. Full record: AUTHORSHIP.md.
 # Build GNU Backgammon 1.08.003 from the official GNU source on Apple-silicon macOS,
 # headless, with its embedded Python = our Python 3.12. See docs/engine.md for why
 # each flag is needed (every one of them fixes a build error we actually hit).

@@ -1,3 +1,6 @@
+# Author: Aaron Herbert (AIM 5007 final project, solo).
+# AI-generated: written by Claude Code (Anthropic), first on 2026-12-07, at Aaron's request.
+# Ours: equal token budget per run, 2 seeds per dataset, and the 90M -> 270M training length (Aaron's decisions). Full record: AUTHORSHIP.md.
 """Train the GPT on one dataset (next-token prediction with a loss mask).
 
     uv run python -m bgpt.train --data data/random_s1_n200000 --seed 0 \

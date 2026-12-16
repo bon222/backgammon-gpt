@@ -1,5 +1,7 @@
 # OpenSpiel backgammon: what we need to know
 
+> Author: Aaron Herbert. AI-generated: notes written by Claude Code (Anthropic) on 2026-11-16 from OpenSpiel's source and test runs. See AUTHORSHIP.md.
+
 OpenSpiel **2.0.2** (pip wheel). The wheel ships the C++ source, so every claim below was checked one of two ways:
 
 - **[source]**: read in `.venv/lib/python3.12/site-packages/open_spiel/games/backgammon/backgammon.cc` (and `.h`);

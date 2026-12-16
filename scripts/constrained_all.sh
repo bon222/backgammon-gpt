@@ -1,4 +1,7 @@
 #!/usr/bin/env bash
+# Author: Aaron Herbert (AIM 5007 final project, solo).
+# AI-generated: written by Claude Code (Anthropic), first on 2026-12-07, at Aaron's request.
+# Ours: design and direction by Aaron; no hand edits to this file are recorded. Full record: AUTHORSHIP.md.
 # Constrained decoding for every grid run, on BOTH regimes' test positions
 # (H2 needs both models scored on the same positions). Waits until each run
 # has been analysed by scripts/analyse_all.sh, to avoid three GPU jobs at once.

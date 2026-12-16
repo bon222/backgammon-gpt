@@ -1,4 +1,7 @@
 #!/usr/bin/env bash
+# Author: Aaron Herbert (AIM 5007 final project, solo).
+# AI-generated: written by Claude Code (Anthropic), first on 2026-12-10, at Aaron's request.
+# Ours: design and direction by Aaron; no hand edits to this file are recorded. Full record: AUTHORSHIP.md.
 # Scale check (added 2026-12-10): is the 6.75M model just undertrained?
 # One bigger model per data type (width 384, 8 layers, 14.8M params, 2.2x)
 # trained on 3x the tokens (270M; the train splits repeat about 3 times),

@@ -1,3 +1,6 @@
+# Author: Aaron Herbert (AIM 5007 final project, solo).
+# AI-generated: written by Claude Code (Anthropic), first on 2026-12-07, at Aaron's request.
+# Ours: design and direction by Aaron; no hand edits to this file are recorded. Full record: AUTHORSHIP.md.
 """Tokenise a dataset ONCE and store it as flat numpy arrays (the training cache).
 
 Why a cache? Training reads the same 200k+ games many times. Re-parsing the
