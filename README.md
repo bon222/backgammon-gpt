@@ -129,7 +129,7 @@ uv run pytest
 
 Expected: `133 passed`.
 
-### Step 3. Rebuild every figure and table from the saved results (about 1 minute; no GPU, no gnubg)
+### Step 3. Rebuild every figure and table from the saved results (a few seconds; no GPU, no gnubg)
 
 ```bash
 uv run python scripts/make_figures.py
@@ -139,7 +139,7 @@ uv run python scripts/make_figures.py
 uv run python scripts/make_dataset_figure.py
 ```
 
-This rewrites `results/figures/` and `results/SUMMARY.md` from the saved JSON files. `git diff --stat` should then show no changes to `results/SUMMARY.md`. Every number in the report comes from these files.
+This rewrites `results/figures/`, `results/SUMMARY.md` and the dataset figure from the saved files. `git status` should then show no changed files: the saved results reproduce exactly. Every number in the report comes from these files.
 
 ### Step 4. Check the trained model on games it has never seen (about 3 minutes; no gnubg)
 
