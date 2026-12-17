@@ -47,6 +47,8 @@ def to_gnubg_board(board, player):
 
 
 class GnubgOracle:
+    """Runs GNU Backgammon in a subprocess (with gnubg_server.py) and asks it for best moves
+    and position equities."""
     def __init__(self, plies=0, gnubg_path=None):
         self.plies = plies
         self.path = gnubg_path or find_gnubg()

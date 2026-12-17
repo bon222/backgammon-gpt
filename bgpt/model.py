@@ -33,6 +33,7 @@ from torch.nn import functional as F
 
 @dataclass
 class GPTConfig:
+    """Model shape. The defaults are the headline model (6,750,464 parameters)."""
     vocab_size: int = 151  # the "hop" vocabulary (bgpt/tokenizers.py)
     block_size: int = 1536  # context length: the longest sequence the model can read
     n_layer: int = 8  # number of transformer blocks
@@ -108,6 +109,8 @@ class Block(nn.Module):
 
 
 class GPT(nn.Module):
+    """The decoder-only transformer: token and position embeddings, n_layer blocks, a final
+    norm and an output layer tied to the token embeddings."""
     def __init__(self, cfg):
         super().__init__()
         self.cfg = cfg
@@ -140,6 +143,7 @@ class GPT(nn.Module):
             nn.init.normal_(module.weight, mean=0.0, std=0.02)
 
     def num_params(self, include_position=True):
+        """Number of parameters (tied weights counted once)."""
         n = sum(p.numel() for p in self.parameters())  # tied weights counted once
         return n if include_position else n - self.pos_emb.weight.numel()
 
@@ -192,11 +196,13 @@ def configure_optimizer(model, lr, weight_decay, betas=(0.9, 0.95)):
 
 
 def save_checkpoint(path, model, extra=None):
+    """Save the weights and config, plus any extra fields (e.g. tokens seen)."""
     torch.save({"config": model.cfg.to_dict(), "state_dict": model.state_dict(),
                 **(extra or {})}, path)
 
 
 def load_checkpoint(path, device="cpu"):
+    """Rebuild a GPT from a checkpoint file; returns (model, the full checkpoint dict)."""
     ckpt = torch.load(path, map_location=device, weights_only=False)
     model = GPT(GPTConfig(**ckpt["config"]))
     model.load_state_dict(ckpt["state_dict"])

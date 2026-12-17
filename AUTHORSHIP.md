@@ -9,7 +9,7 @@
 - **Design (October 2026, before any code).** Research question, hypotheses H1/H2, the 2×2 grid (data type × seed), the model size budget (5–8M parameters), linear probes with untrained and embedding controls, the masked loss, bootstrap CIs over games, constrained decoding with gnubg equity loss, and activation editing as a stretch goal (project proposal).
 - **Scoping the AI.** Approved the 16 Nov brief that limited the AI to the data foundation and kept every decision with Aaron. Set the 10 Dec rule "improve, don't expand the scope".
 - **Decisions.** Froze the nine design decisions on 7 Dec (`docs/decisions_needed.md`). Asked for the MLP backup probe. Chose the 270M-token runs as the headline.
-- **Questions that found problems.** The replay check (16 Nov), move-token loss as the headline (11 Dec), re-running everything on the 270M runs with both seeds (13 Dec). See `PROMPTS.md` §2.
+- **Questions that found problems.** The replay check (16 Nov), move-token loss as the headline (11 Dec), re-running everything on the 270M runs with both seeds (13 Dec). See `PROMPTS.md`.
 - **Interpretation and the talk.** Read and questioned every result, asked for an honest novelty check, and presented the work (14 Dec).
 
 ## File by file

@@ -39,6 +39,7 @@ _W = {}  # per-worker state (tokenizer, split lookup)
 
 
 def cache_dir(dataset_dir, scheme="hop", max_len=1536):
+    """Folder that holds the tokenised cache of one dataset."""
     return Path(dataset_dir) / f"cache_{scheme}_L{max_len}"
 
 
@@ -65,6 +66,8 @@ def _encode_line(line):
 
 def build_cache(dataset_dir, scheme="hop", max_len=1536, mask_kinds=DEFAULT_MASK_KINDS,
                 workers=8):
+    """Tokenise every game once and save each split as flat arrays; games longer than max_len
+    are dropped and counted in stats.json."""
     dataset_dir = Path(dataset_dir)
     splits = json.loads((dataset_dir / "splits.json").read_text())
     split_of = {i: s for s in SPLITS for i in splits[s]}
@@ -108,6 +111,7 @@ def build_cache(dataset_dir, scheme="hop", max_len=1536, mask_kinds=DEFAULT_MASK
 
 
 def load_cache(dataset_dir, scheme="hop", max_len=1536, splits=SPLITS):
+    """Load the cached splits (and their stats) written by build_cache."""
     out = cache_dir(dataset_dir, scheme, max_len)
     result = {}
     for s in splits:
@@ -118,6 +122,7 @@ def load_cache(dataset_dir, scheme="hop", max_len=1536, splits=SPLITS):
 
 
 def main(argv=None):
+    """Command line: build the cache for one or more dataset folders."""
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("datasets", nargs="+", help="dataset folders under data/")
     ap.add_argument("--scheme", default="hop")

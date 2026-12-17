@@ -305,6 +305,7 @@ def fit_mlp_classifier(x, y, n_classes, device, hidden=512, steps=3000, lr=3e-3,
 
 @torch.no_grad()
 def predict_classes(lin, x, n_classes, device, batch=16384):
+    """Run a fitted linear probe in batches; returns the predicted class of every point."""
     out = []
     for k in range(0, len(x), batch):
         logits = lin(torch.from_numpy(x[k:k + batch]).float().to(device))
@@ -321,6 +322,7 @@ def fit_ridge(x, y, lam=1e-2):
 
 
 def predict_ridge(w, x):
+    """Apply ridge-regression weights (last row = bias) to activations."""
     return np.hstack([x, np.ones((len(x), 1), dtype=x.dtype)]).astype(np.float64) @ w
 
 
@@ -384,6 +386,7 @@ def classification_metrics(pred, true, n_classes, types, games, seen=None):
 
 
 def regression_metrics(pred, true):
+    """R^2 and mean absolute error of a regression probe."""
     ss_res = ((pred - true) ** 2).sum()
     ss_tot = ((true - true.mean()) ** 2).sum()
     return {"r2": float(1 - ss_res / ss_tot), "mae": float(np.abs(pred - true).mean())}

@@ -38,10 +38,13 @@ CUBEINFO = gnubg.cubeinfo(1, -1, 1, 0, (0, 0), 0, 0)
 
 def evalcontext(plies):
     # positional args: cubeful, plies, deterministic, prune, noise
+    """gnubg evaluation settings: cubeless, deterministic, searching `plies` moves ahead."""
     return gnubg.evalcontext(0, plies, 1, 1, 0.0)
 
 
 def handle(req):
+    """Answer one request: gnubg's best move for a board and dice, plus the position's equity
+    if asked."""
     board = tuple(tuple(side) for side in req["board"])
     dice = tuple(req["dice"])
     ec = evalcontext(int(req.get("plies", 0)))
@@ -57,6 +60,7 @@ def handle(req):
 
 
 def main():
+    """Read JSON requests from stdin, one per line, and write the answers to stdout until QUIT."""
     sys.stdout.write(MARK + json.dumps({"ready": True}) + "\n")
     sys.stdout.flush()
     for line in sys.stdin:

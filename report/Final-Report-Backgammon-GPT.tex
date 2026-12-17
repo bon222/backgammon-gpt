@@ -1,5 +1,5 @@
 % Author: Aaron Herbert (AIM 5007 final project, solo). AI-generated: drafted by Claude Code (Anthropic) on 2026-12-16
-% from the course IEEE template, at Aaron's request; every number comes from ../results/. See ../AUTHORSHIP.md.
+% from the course IEEE template, at Aaron's request; every number comes from ../results/. Full record: ../AUTHORSHIP.md.
 \documentclass[conference]{IEEEtran}
 %\documentclass[sigconf]{acmart}
 \makeatletter
@@ -77,7 +77,7 @@ Does a language model that predicts text well understand the world behind the te
 \section{Introduction}
 \textbf{The problem.} Large language models are trained only to predict the next token, yet they often seem to ``know'' about the world the text describes. Whether they build an internal model of that world, or only memorise surface patterns, is hard to test on natural language, because there is no answer key. Games solve this. A game transcript is text, and the true state of the game after every move can be computed exactly. Othello-GPT~\cite{li2023othello} showed that a transformer trained only on lists of Othello moves forms an internal board, and Nanda et al.~\cite{nanda2023linear} showed that this board can be read with a simple linear classifier if squares are labelled ``mine/theirs'' rather than ``black/white''. Chess models show the same~\cite{toshniwal2022chess,karvonen2024chess}. But Othello and chess are deterministic. Backgammon adds chance (two dice every turn), stacks of up to 15 checkers per point, hitting (a lone checker is sent to the ``bar''), re-entering from the bar and bearing off. None of this bookkeeping is written in the move text: a hop such as \tok{13/8} looks the same whether or not it hits a checker.
 
-\textbf{Research question} (from our proposal): \emph{Does a small transformer trained only on backgammon transcripts learn a linearly decodable representation of board state, and how does engine-guided versus random-legal training data affect that representation and move quality?} Hypothesis \textbf{H1}: a trained model's board can be read by a linear probe clearly better than from an untrained model or from the input embeddings. Hypothesis \textbf{H2} (exploratory): random-legal games cover more kinds of positions, while engine games give better moves.
+\textbf{Research question} (set in our project proposal, before any code was written): \emph{Does a small transformer trained only on backgammon transcripts learn a linearly decodable representation of board state, and how does engine-guided versus random-legal training data affect that representation and move quality?} Hypothesis \textbf{H1}: a trained model's board can be read by a linear probe clearly better than from an untrained model or from the input embeddings. Hypothesis \textbf{H2} (exploratory): random-legal games cover more kinds of positions, while engine games give better moves.
 
 \textbf{Our approach in seven steps.} (1)~Generate games with the OpenSpiel game library~\cite{lanctot2019openspiel}: 200k random-legal games and 300k games in which GNU Backgammon (gnubg)~\cite{gnubg} picks every move, saving the exact board after every turn as a hidden answer key. (2)~Write each game as one line of tokens, e.g. \tok{X d6 d4 13/7 8/4 eot}. (3)~Train a decoder-only transformer (GPT) to predict the next token, once per dataset and seed. (4)~Check that it plays: legal moves, and agreement with gnubg. (5)~Record its internal activations and fit a \emph{linear probe} that tries to read the board from them. (6)~Compare against controls: an untrained copy, the embedding layer, and a majority guess. (7)~Edit the board inside the model and see whether its move changes.
 
@@ -103,12 +103,12 @@ The methods are not new; they come from Othello-GPT and its follow-ups. What is 
 \section{Our Solution}
 
 \subsection{Description of Dataset}
-\textbf{Source.} No external dataset exists for this question, so we generated our own (all code in~\cite{herbert2026repo}). OpenSpiel 2.0.2~\cite{lanctot2019openspiel} supplies the rules, legal moves and dice. Games are cubeless (no doubling cube). Two kinds of player give two datasets:
+\textbf{Source.} No external dataset exists for this question, so we generated our own. OpenSpiel 2.0.2~\cite{lanctot2019openspiel} supplies the rules, legal moves and dice. Games are cubeless (no doubling cube). Two kinds of player give two datasets:
 \begin{itemize}
 \item \emph{Random-legal}: at every decision, pick uniformly among the distinct legal plays. These games teach the rules but no strategy.
-\item \emph{Engine-guided}: gnubg 0-ply chooses every move. We chose 0-ply because it is fast (0.05\,ms per move) and 1-ply was no stronger in a 400-game match (46.2\%\,$\pm$\,4.9\% wins for 1-ply). gnubg 0-ply beat our documented fallback heuristic player in 88.2\%\,$\pm$\,2.0\% of 1,000 games.
+\item \emph{Engine-guided}: gnubg 0-ply chooses every move. We chose 0-ply because it is fast (0.05\,ms per move) and 1-ply was no stronger in a 400-game match (46.2\%\,$\pm$\,4.9\% wins for 1-ply). gnubg 0-ply beat a simple hand-written heuristic player in 88.2\%\,$\pm$\,2.0\% of 1,000 games.
 \end{itemize}
-Every game record holds each turn's player, dice and checker hops, plus the \emph{exact board after the turn}: 24 points, bar and borne-off checkers for both players. This board is the answer key. The GPT never sees it; it is used only to fit and score probes. Every game has its own seed, so the data can be regenerated exactly, and a manifest (seed, git commit, settings, timing) is committed. Table~\ref{tab:data} summarises both datasets.
+Every game record holds each turn's player, dice and checker hops, plus the \emph{exact board after the turn}: 24 points, bar and borne-off checkers for both players. This board is the answer key. The GPT never sees it; it is used only to fit and score probes. Every game has its own seed, so the data can be regenerated exactly, and each dataset records its seed, code version, settings and timing. Table~\ref{tab:data} summarises both datasets.
 
 \begin{table}[t]
 \caption{The two generated datasets (after preprocessing). Rows marked * come from the 5,000-game pilots; ``distinct boards'' is the share of all saved boards that are unique.}
@@ -137,7 +137,7 @@ test positions unseen in training & 95.8\% & 87.9\% \\
 \begin{figure*}[t]
 \centering
 \includegraphics[width=\textwidth]{fig_dataset.png}
-\caption{How the two datasets differ. (a)~Random games are about 1.75$\times$ longer, so we give every run the same number of \emph{tokens}, not games. (b)~About half of all points are empty, so guessing ``empty'' is already right half the time. This is why every probe score is compared with a majority guess and an untrained model. Engine games hold more made points (2 checkers), random games more lone checkers. (c)~Random games contain about twice as many hits and bar entries; engine games have more bear-offs and passes. Panel (a): full training sets; (b, c): 5,000-game pilots. Built by \texttt{scripts/make\_dataset\_figure.py}.}
+\caption{How the two datasets differ. (a)~Random games are about 1.75$\times$ longer, so we give every run the same number of \emph{tokens}, not games. (b)~About half of all points are empty, so guessing ``empty'' is already right half the time. This is why every probe score is compared with a majority guess and an untrained model. Engine games hold more made points (2 checkers), random games more lone checkers. (c)~Random games contain about twice as many hits and bar entries; engine games have more bear-offs and passes. Panel (a): full training sets; (b, c): 5,000-game pilots.}
 \label{fig:data}
 \end{figure*}
 
@@ -218,7 +218,7 @@ The selected models are the 270M-token runs (2 seeds per dataset; 123--192 minut
 \toprule
 \# & Problem & How we noticed & Fix & Effect \\
 \midrule
-1 & gnubg not packaged; 4 build errors (one from spaces in our folder path); a 12\,ms-per-move floor & install time-box; timing each move & built from source outside the repo; ran it as a small JSON server; single-threaded rebuild (the thread pool polled with sleeps) & 0.05\,ms per move (240$\times$ faster): 300k engine games in 7 min \\
+1 & gnubg not packaged; 4 build errors (one from spaces in our folder path); a 12\,ms-per-move floor & install time-box; timing each move & built from source; ran it as a small JSON server; single-threaded rebuild (the thread pool polled with sleeps) & 0.05\,ms per move (240$\times$ faster): 300k engine games in 7 min \\
 2 & proposal's 25k games = only 5--21\% of the $\sim$20 tokens/parameter rule~\cite{hoffmann2022chinchilla} & pilot measurements & generated 200k random and 300k engine games & 107.5M / 92.4M training tokens \\
 3 & random games 1.75$\times$ longer & pilot statistics & equal \emph{token} budget per run & a fair data comparison \\
 4 & 23.6 action ids per 13.0 distinct plays & reading OpenSpiel's source & random player samples distinct plays & unbiased random games \\
@@ -241,14 +241,14 @@ The selected models are the 270M-token runs (2 seeds per dataset; 123--192 minut
 \label{fig:scale}
 \end{figure*}
 
-\textbf{Key code.} Two short excerpts carry the main ideas. The masked loss (\texttt{bgpt/model.py}) grades only the positions the mask allows:
+\textbf{Key code.} Two short excerpts carry the main ideas. The masked loss grades only the positions the mask allows:
 \begin{lstlisting}
 per_token = F.cross_entropy(logits.reshape(-1, V),
                 targets.reshape(-1), reduction="none")
 m = loss_mask.reshape(-1).float()  # False: dice/result/pad
 loss = (per_token * m).sum() / m.sum().clamp(min=1.0)
 \end{lstlisting}
-The probe edit (\texttt{bgpt/intervene.py}) asks the probe to read the target at one point and its \emph{current} reading everywhere else:
+The probe edit asks the probe to read the target at one point and its \emph{current} reading everywhere else:
 \begin{lstlisting}
 want = read(0).argmax(-1); want[rows, point] = target
 for step in range(301):          # Adam on dz, lr 0.02
@@ -260,7 +260,7 @@ random_edit = rand_dir * dz.norm()   # same-size control
 \end{lstlisting}
 
 \subsubsection{Who did what: our decisions and the AI assistant}\label{sec:who}
-We used an AI coding agent, Claude Code~\cite{anthropic2026claudecode}, throughout. The course allows AI use, and we want the division of labour to be explicit. Per-file attribution is in the repository's \texttt{AUTHORSHIP.md}, and the prompts we used are in \texttt{PROMPTS.md}.
+We used an AI coding agent, Claude Code~\cite{anthropic2026claudecode}, throughout. The course allows AI use, and we want the division of labour to be explicit.
 
 \emph{What the AI did.} It wrote essentially all of the code and ran the jobs:
 \begin{itemize}
@@ -276,7 +276,7 @@ We used an AI coding agent, Claude Code~\cite{anthropic2026claudecode}, througho
 \item \emph{Design, before any code.} We set the research question, both hypotheses and the experimental design in the proposal: the 2$\times$2 grid of data type and seed, linear probes with random-weight and embedding controls, masked loss, the metrics, bootstrap CIs over games, constrained decoding with equity loss, and activation editing as a stretch goal.
 \item \emph{Scoping and constraining the AI.} We had the AI draft, and then approved, a brief that limited the AI to the data foundation, kept every design decision with us, required every reported number to come from a script, and told it never to guess facts about OpenSpiel or gnubg but to read the source or run it. For later overnight work we set the rule ``improve existing results; do not expand the scope''. It ruled out a third data regime and a tokenisation ablation.
 \item \emph{Decisions.} We froze nine design decisions by accepting the recommendations of a measured memo the AI wrote for us (tokens, context, loss mask, probe frame and classes, token budget, engine settings). We added the MLP backup probe after asking why Othello needed nonlinear probes. We chose the 270M runs as the headline.
-\item \emph{Checking the pipeline by questioning it.} Three of our questions changed the project. ``How do we know the replay won't play the game differently?'' led to the action-level replay check over 1.16M decision nodes. ``Why should predicting X/O or \tok{eot} count in our metric?'' led to move-token loss as the headline (item 6). ``Why does the brief report the weaker model?'' led to re-running every analysis on the 270M runs with both seeds (item 9).
+\item \emph{Checking the pipeline by questioning it.} Three of our questions changed the project. ``How do we know the replay won't play the game differently?'' led to the action-level replay check over 1.16M decision nodes. ``Why should predicting X/O or \tok{eot} count in our metric?'' led to move-token loss as the headline (item 6). ``Shouldn't the numbers we report come from the best-trained model?'' led to re-running every analysis on the 270M runs with both seeds (item 9).
 \item \emph{Interpretation and ownership.} We interpreted the results and asked for an honest novelty check (Section~\ref{sec:compare}). We built our understanding of the code through walkthrough exercises and 15 self-check questions.
 \end{itemize}
 
@@ -285,7 +285,7 @@ We used an AI coding agent, Claude Code~\cite{anthropic2026claudecode}, througho
 \section{Comparison}\label{sec:compare}
 
 \begin{table*}[t]
-\caption{Headline results on held-out test games (270M tokens; mean of 2 seeds, with [min--max] where the seeds differ by more than 0.01; seed ranges of the causal rows are in \texttt{results/SUMMARY.md}) with baselines and the 90M-token / wider-model comparisons. Probe numbers are per-point accuracy (11 classes) of the best layer, read at the decision point unless stated.}
+\caption{Headline results on held-out test games (270M tokens; mean of 2 seeds, with [min--max] where the seeds differ by more than 0.01; causal rows show means only) with baselines and the 90M-token / wider-model comparisons. Probe numbers are per-point accuracy (11 classes) of the best layer, read at the decision point unless stated.}
 \label{tab:results}
 \centering\scriptsize
 \setlength{\tabcolsep}{3.5pt}
@@ -366,7 +366,7 @@ An honest summary is that this is a careful replication-and-extension to a new k
 With 6--12 more months we would:
 \begin{enumerate}
 \item \emph{Scale properly.} Train deeper (not only wider) models with more seeds until the loss levels off, on fresh games rather than repeated ones. Our 270M runs saw each game about 3 times, so they test ``more training'', not ``more data''.
-\item \emph{Separate notation from game.} Train the already-built absolute-numbering tokenisation (\texttt{split\_abs}). If black/white then becomes the readable frame, the mine/theirs board comes from how moves are written rather than from the game.
+\item \emph{Separate notation from game.} Train on a tokenisation we already built that numbers points from one fixed side instead of from the mover's. If black/white then becomes the readable frame, the mine/theirs board comes from how moves are written rather than from the game.
 \item \emph{Mix the data.} Add the built-in medium-strength heuristic player as a third dataset, and train on mixtures of random and engine games. The aim is a model that both plays well and stays robust in odd positions.
 \item \emph{Stronger causal tests and circuits.} Edit every token that carries the board, measure effects on the whole move rather than the first hop, and trace with path patching how attention rebuilds hits and the bar from move history.
 \item \emph{Beliefs about chance.} Probe for win probability, equity and dice-dependent features such as ``shots'' (how many rolls hit a blot), to compare with the poker study.
@@ -384,7 +384,7 @@ H2 holds with a twist. Engine data gives far better moves (72.5\% vs 11\% agreem
 
 \emph{Which technique is most suitable?} For the scientific question, a GPT read by linear probes, checked against untrained and embedding controls and confirmed by causal edits, is the right combination. Each part closes a gap the others leave. For the data, the answer depends on the goal: engine games for play quality, varied random games (with enough training) for the board and robustness. \emph{Is the problem solved?} The question is answered for this model size. The representation is imperfect, though: only 24\% of whole boards are read exactly, and errors concentrate on stack counts and lone opposing checkers. Edits move the decision only part-way, and we tested one architecture. \emph{Better alternatives:} if the goal is playing strength, board-input networks trained by self-play (TD-Gammon, gnubg) remain far better. If the goal is understanding, larger and deeper models, more seeds and circuit-level tools are the natural next step.
 
-\textbf{Reproducibility.} Code, every saved result, all figures and step-by-step run instructions are in~\cite{herbert2026repo}. Every number in this report is generated from saved result files by \texttt{scripts/make\_figures.py} (\texttt{results/SUMMARY.md}). Compute: one Apple M5 Pro laptop (64\,GB), PyTorch on the Apple GPU (MPS), fp32, 20.5 GPU-hours in total.
+\textbf{Compute and reproducibility.} All training ran on one Apple M5 Pro laptop (64\,GB) with PyTorch~\cite{paszke2019pytorch} on the Apple GPU (MPS) in fp32: 20.5 GPU-hours in total. Data generation used 8 CPU cores. Every number in this report is produced by a script from saved result files, never typed by hand, and every dataset can be regenerated exactly from its seed.
 
 \bibliographystyle{IEEEtran}
 \bibliography{refs}

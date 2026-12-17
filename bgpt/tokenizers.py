@@ -235,6 +235,7 @@ SCHEMES = {cls.name: cls for cls in (HopTokenizer, SplitTokenizer, SplitAbsToken
 
 
 def get_tokenizer(name):
+    """Return a tokenizer by scheme name: hop (used), split or split_abs."""
     return SCHEMES[name]()
 
 

@@ -192,6 +192,8 @@ def mover_equity(oracle, player, board_after):
 
 
 def equity_loss(oracle, player, model_after, best_after):
+    """Equity (points per game) lost by the model's move against gnubg's best move; never
+    negative."""
     return max(0.0, mover_equity(oracle, player, best_after) - mover_equity(oracle, player, model_after))
 
 

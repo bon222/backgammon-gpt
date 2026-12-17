@@ -56,6 +56,7 @@ DEFAULT_MAX_TURNS = 500
 
 
 def make_player(regime, gnubg_plies=0):
+    """Return the player that makes every move for a data regime (random, heuristic or gnubg)."""
     if regime == "random":
         return RandomPlayer(mode="play")
     if regime == "heuristic":
@@ -159,6 +160,8 @@ def git_info():
 def generate(regime, num_games, seed, out_root=REPO / "data", workers=None,
              gnubg_plies=0, max_turns=DEFAULT_MAX_TURNS, split_fracs=(0.90, 0.05, 0.05),
              name=None):
+    """Play num_games games in parallel and save games.jsonl.gz, splits.json and manifest.json
+    (see the module docstring)."""
     name = name or f"{regime}_s{seed}_n{num_games}"
     out = Path(out_root) / name
     out.mkdir(parents=True, exist_ok=True)
@@ -236,6 +239,7 @@ def load_games(dataset_dir):
 
 
 def main(argv=None):
+    """Command line for generate()."""
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--regime", choices=REGIMES, required=True)
     ap.add_argument("--games", type=int, required=True)

@@ -123,6 +123,7 @@ def features(board, me, bar_before_opp):
 
 
 def heuristic_score(board, me, bar_before_opp):
+    """Score a board for player `me` as a weighted sum of simple features (higher is better)."""
     f = features(board, me, bar_before_opp)
     return sum(WEIGHTS[k] * f[k] for k in WEIGHTS)
 

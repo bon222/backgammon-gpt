@@ -129,6 +129,8 @@ def evaluate_item(model, item, device, oracle=None):
 
 
 def summarise_constrained(rows, seed=0):
+    """Average per-turn results (gnubg agreement, equity loss, random-player reference) with
+    bootstrap CIs over games."""
     from .probe import bootstrap_ci
 
     dec = [r for r in rows if r["n_turns"] >= 2 and "matches_gnubg" in r]

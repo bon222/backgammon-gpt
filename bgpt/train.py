@@ -44,6 +44,7 @@ REPO = Path(__file__).resolve().parent.parent
 
 
 def pick_device():
+    """Use the Apple GPU (MPS) if present, else CUDA, else the CPU."""
     if torch.backends.mps.is_available():
         return "mps"
     return "cuda" if torch.cuda.is_available() else "cpu"
@@ -146,6 +147,7 @@ def evaluate(model, split, games, device, max_batch_tokens):
 
 
 def git_commit():
+    """The repo's current git commit (saved in each run's config), or None."""
     try:
         return subprocess.run(["git", "rev-parse", "HEAD"], cwd=REPO, capture_output=True,
                               text=True, check=True).stdout.strip()
@@ -155,6 +157,8 @@ def git_commit():
 
 # ------------------------------------------------------------------ main loop
 def train(args):
+    """Train one model and write its run folder: config, init/snapshot/final checkpoints,
+    metrics.jsonl and summary.json."""
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
     device = pick_device()
@@ -278,6 +282,7 @@ def bench(args):
 
 
 def main(argv=None):
+    """Command line for train()."""
     ap = argparse.ArgumentParser(description="Train the backgammon GPT.")
     ap.add_argument("--data", required=True, help="dataset folder with a hop cache")
     ap.add_argument("--out", help="run folder, e.g. runs/random_seed0")
