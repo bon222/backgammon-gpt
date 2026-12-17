@@ -27,7 +27,7 @@ uv run python scripts/engine_match.py             # regenerate docs/engine_stren
 
 1. **`clang: error: unsupported option '-mfpu='`**. gnubg's configure adds the 32-bit-ARM flag `-mfpu=neon`, but NEON is always on for arm64. Fix: `--enable-simd=neon SIMD_CFLAGS=" "`.
 2. **`sgf_y.y: syntax error`** after `make distclean`. The tarball ships pre-generated parser files; `distclean` and `clean` delete them, and macOS's bison 2.3 is too old to regenerate them. Fix: always build from a **fresh extract**, never `make clean`.
-3. **`libtool: cd: /Users/bon/University/Neural: No such file`**. libtool breaks on paths with spaces, and this project's path has several. Fix: build in `~/.local/opt/gnubg-src` and install to `~/.local/opt/gnubg`. This is outside the repo, so it is logged in `PROGRESS.md`.
+3. **`libtool: cd: .../Neural: No such file`**. libtool breaks on paths with spaces, and this project's path has several. Fix: build in `~/.local/opt/gnubg-src` and install to `~/.local/opt/gnubg`, outside the repo (`scripts/build_gnubg.sh` does this).
 4. **`use of undeclared identifier 'rl_filename_quote_characters'`**. configure found macOS's libedit, which pretends to be readline. Fix: point at Homebrew's real readline with `CPPFLAGS=-I…/readline/include LDFLAGS=-L…/readline/lib`.
 
 **Speed fix.** The first working build took a flat **~12 ms per move at any ply**. That came from gnubg's thread pool, which polls for finished work with a sleep (`WaitForAllTasks` → `g_usleep` in `multithread.c`). Rebuilding with `--disable-threads` brought it to **0.05 ms (0-ply), 0.94 ms (1-ply) and 14.6 ms (2-ply)** per move, measured on the opening position over all 36 rolls.

@@ -38,4 +38,4 @@ Many prompts were questions to understand the work rather than build it. Example
 - whether a probe is just supervised learning on the true board;
 - how an edit inside the model shows the model uses its board.
 
-The answers became `docs/WALKTHROUGH.md` and `docs/MODEL_WALKTHROUGH.md`, which include exercises and self-check questions. A session-by-session AI-use log is in §9 of the latter.
+The answers became code walkthroughs with exercises and self-check questions, which Aaron studied from. They are his study notes, so they are not in this repo.

@@ -26,7 +26,7 @@ One game record:
     ...                                  # "board" = exact board AFTER this turn
   ]
 }
-A turn with no hops is a pass (no legal move). See docs/WALKTHROUGH.md.
+A turn with no hops is a pass (no legal move).
 """
 
 import argparse

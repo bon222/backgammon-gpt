@@ -7,7 +7,6 @@
     uv run python scripts/trace_game.py --turns 10 --scheme split
 
 Uses samples/gnubg_games.json (committed), so it works without data/.
-docs/WALKTHROUGH.md shows this script's output.
 """
 
 import argparse

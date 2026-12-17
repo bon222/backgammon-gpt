@@ -1,0 +1,5 @@
+# Batch-size benchmark (author: Aaron Herbert; produced by bgpt/train.py --bench, which is AI-generated; see AUTHORSHIP.md).
+# Run on 2026-12-16, Apple M5 Pro, MPS, fp32, random-legal training set; 18 timed steps after 3 warm-up steps, including the longest batch.
+# Commands: uv run python -m bgpt.train --data data/random_s1_n200000 --bench --batch-tokens 16384   (then 32768)
+{"device": "mps", "params": 6750464, "batch_tokens": 16384, "steps_timed": 18, "tokens_per_s": 41643.809547559154, "loss": 3.134481430053711, "driver_memory_gb": 13.03}
+{"device": "mps", "params": 6750464, "batch_tokens": 32768, "steps_timed": 18, "tokens_per_s": 37940.54739506889, "loss": 3.1378424167633057, "driver_memory_gb": 32.13}

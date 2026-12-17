@@ -196,7 +196,7 @@ where $z^{(\ell)}$ is $h^{(\ell)}$ standardised with training statistics. In tot
 
 \emph{Hyperparameters.} With one laptop GPU (Apple M5 Pro, PyTorch~\cite{paszke2019pytorch} on MPS; 20.5 GPU-hours over 10 runs) a full grid search was impossible. The architecture and optimiser follow nanoGPT/GPT-2 defaults inside the proposal's parameter budget. We tuned what mattered most, by measurement:
 \begin{itemize}
-\item \emph{Batch size}, by benchmark: 16k tokens gave about 36k tokens/s at 10.6\,GB, and 32k tokens was no faster at 32\,GB.
+\item \emph{Batch size}, by benchmark: 16k-token batches ran at about 42k tokens/s in 13\,GB; 32k-token batches were slower (38k tokens/s) and needed 32\,GB.
 \item \emph{Training length}: 90M tokens, then 270M after diagnosing under-training (item 8 below). A wider model (width 384, 14.8M parameters) was a control.
 \item \emph{Read-out position} (item 5 below).
 \end{itemize}

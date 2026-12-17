@@ -64,7 +64,6 @@ All of these are saved in `results/` and summarised in `results/SUMMARY.md`. Not
 - **Causal edit variants**: a single layer instead of onward (`fig_intervene_single.png`), a 4-token edit (`fig_intervene_span4.png`), and a double-size edit (`fig_intervene_x2.png`).
 - **Data checks**: an independent rules implementation agreed with OpenSpiel on 98,953 turns (`docs/rules_check_output.txt`); replay of all 15,000 pilot games from their tokens, matching every board and every action (`docs/replay_check_output.txt`); a heuristic-engine pilot; engine strength matches (`docs/engine_strength.md`); the full pilot measurements (`docs/pilot_report.md`).
 - **Design memo**: the measured options behind each frozen decision (`docs/decisions_needed.md`).
-- **Code walkthroughs with exercises**: `docs/WALKTHROUGH.md` (data) and `docs/MODEL_WALKTHROUGH.md` (model, training, probes and causal test).
 
 ## Repository structure
 
@@ -86,7 +85,7 @@ results/     every saved result: JSON per run and test, logs, figures, SUMMARY.m
              and SUMMARY_90M.md, figures_90M/ (the 90M runs); dataset_stats.json
 tests/       133 pytest tests (round trips, replay, model causality, probes, edits)
 examples/    four small runnable OpenSpiel examples
-docs/        notes, pilot report, decision memo, walkthroughs
+docs/        OpenSpiel and gnubg notes, pilot report, decision memo, check outputs
 manifests/   each dataset's manifest (seed, git commit, settings, timing)
 samples/     3 games per data type, as JSON and as tokens
 data/ runs/  generated datasets and all other checkpoints (git-ignored; regenerate with the steps below)
